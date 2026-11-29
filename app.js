@@ -93,7 +93,7 @@ function setLangs(target, sup) { TARGET = target; LANG = sup; LANG_SET = true; t
 function lGram(l) { var v = l.variants; if (TARGET === 'en' && v && v['grammar_' + LANG]) return v['grammar_' + LANG]; return (TARGET !== 'en' && v && (v[TARGET + '_grammar_' + LANG] || v[TARGET + '_grammar'])) || l.grammar; }
 var CAB_T = null, LAST_TIMES = null;
 function tx(o) { return o[LANG] || o.uk; }
-function mbox(html) { var old = document.getElementById('mBox'); if (old) old.remove(); var w = document.createElement('div'); w.id = 'mBox'; w.className = 'lmodal'; w.innerHTML = '<div class="lbox" role="dialog" aria-modal="true">' + html + '</div>'; w.onclick = function (e) { if (e.target === w) w.remove(); }; document.body.appendChild(w); return w; }
+function mbox(html) { var old = document.getElementById('mBox'); if (old) old.remove(); var w = document.createElement('div'); w.id = 'mBox'; w.className = 'lmodal'; w.innerHTML = '<div class="lbox" role="dialog" aria-modal="true">' + html + '</div>'; w.onclick = function (e) { if (e.target === w) w.remove(); }; document.body.appendChild(w); var hc = function () { w.remove(); window.removeEventListener('hashchange', hc); }; window.addEventListener('hashchange', hc); return w; }
 function pickTargetModal(title, exclude, cb) {
   var opts = LANGS.filter(function (l) { return (exclude || []).indexOf(l) < 0; });
   var w = mbox('<h3>' + esc(title) + '</h3><div class="lrow" style="margin-top:14px">' + opts.map(function (l) { return '<button type="button" class="lopt" data-pk="' + l + '"><b>' + FLAG[l] + '</b><span>' + esc(langName(l)) + '</span></button>'; }).join('') + '</div>');
@@ -3128,6 +3128,7 @@ function wRitual(c, onDone) {
   var body = box.querySelector('#wrBody');
   function step() {
     if (i >= qs.length) return reveal();
+    var rit = box.querySelector('.w-rit'); if (rit) rit.classList.toggle('go', i > 0);
     var qq = qs[i], cur = i, qT = TG === 'en' ? qq.q : ((qq.hint && qq.hint[TG]) || qq.q);
     var hintT = TG === 'en' ? (LANG !== 'en' ? wl(qq.hint) : '') : (LANG !== TG ? ((qq.hint && qq.hint[LANG]) || qq.q) : '');
     var order = shuffle(qq.a.map(function (a, k) { return k; }));
