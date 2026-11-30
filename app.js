@@ -409,7 +409,11 @@ function DemoBackend() {
 
 /* ================= Supabase backend ================= */
 function SupabaseBackend(url, key) {
-  var sb = window.supabase.createClient(url, key);
+  /* Własna blokada w obrębie karty zamiast navigator.locks: w niektórych przeglądarkach (WebView, kilka kart)
+     navigator.locks wisi i getSession() nigdy się nie kończy — strona stoi na «Ładowanie…». */
+  var lockQ = Promise.resolve();
+  function tabLock(name, timeout, fn) { var run = lockQ.then(function () { return fn(); }); lockQ = run.catch(function () {}); return run; }
+  var sb = window.supabase.createClient(url, key, {auth:{lock:tabLock, persistSession:true, autoRefreshToken:true, detectSessionInUrl:true}});
   var cachedUser;
   function ok(r) { if (r.error) throw new Error(r.error.message); return r.data; }
   var _uP = null;
