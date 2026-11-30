@@ -93,7 +93,39 @@ function setLangs(target, sup) { TARGET = target; LANG = sup; LANG_SET = true; t
 function lGram(l) { var v = l.variants; if (TARGET === 'en' && v && v['grammar_' + LANG]) return v['grammar_' + LANG]; return (TARGET !== 'en' && v && (v[TARGET + '_grammar_' + LANG] || v[TARGET + '_grammar'])) || l.grammar; }
 var CAB_T = null, LAST_TIMES = null;
 function tx(o) { return o[LANG] || o.uk; }
-function mbox(html) { var old = document.getElementById('mBox'); if (old) old.remove(); var w = document.createElement('div'); w.id = 'mBox'; w.className = 'lmodal'; w.innerHTML = '<div class="lbox" role="dialog" aria-modal="true">' + html + '</div>'; w.onclick = function (e) { if (e.target === w) w.remove(); }; document.body.appendChild(w); var hc = function () { w.remove(); window.removeEventListener('hashchange', hc); }; window.addEventListener('hashchange', hc); return w; }
+function mbox(html) { var old = document.getElementById('mBox'); if (old) old.remove(); var w = document.createElement('div'); w.id = 'mBox'; w.className = 'lmodal'; w.innerHTML = '<div class="lbox" role="dialog" aria-modal="true">' + html + '</div>'; w.onclick = function (e) { if (e.target === w) w.remove(); }; document.body.appendChild(w); var hc = function () { w.remove(); window.removeEventListener('hashchange', hc); }; window.addEventListener('hashchange', hc); setTimeout(function () { sheetDrag(w); }, 0); return w; }
+
+/* ---- блокування прокрутки фону, поки відкрита будь-яка модалка/шторка ---- */
+(function () {
+  var locked = false, y = 0, B = document.body;
+  function sync() {
+    var open = !!document.querySelector('.lmodal, .eco-modal');
+    if (open === locked) return; locked = open;
+    if (open) { y = window.scrollY; B.style.position = 'fixed'; B.style.top = -y + 'px'; B.style.left = '0'; B.style.right = '0'; B.style.width = '100%'; document.documentElement.classList.add('ml-lock'); }
+    else { B.style.position = ''; B.style.top = ''; B.style.left = ''; B.style.right = ''; B.style.width = ''; document.documentElement.classList.remove('ml-lock'); window.scrollTo(0, y); }
+  }
+  new MutationObserver(sync).observe(B, {childList:true});
+})();
+/* ---- шторка знизу на телефоні: свайп униз закриває (як у меню) ---- */
+function sheetDrag(w) {
+  if (!w || !w.isConnected || w.classList.contains('msheetw') || !window.matchMedia('(max-width:640px)').matches) return;
+  var box = w.querySelector('.lbox'); if (!box) return;
+  w.classList.add('lsheet'); if (!box.querySelector('.ls-grip')) box.insertAdjacentHTML('afterbegin', '<div class="ls-grip" aria-hidden="true"></div>');
+  var d = null, pos = 0;
+  function set(y, anim) { pos = y; box.style.transition = anim ? 'transform .32s cubic-bezier(.22,1,.36,1)' : 'none'; box.style.transform = y ? 'translate3d(0,' + y + 'px,0)' : ''; w.style.backgroundColor = 'rgba(0,0,0,' + (0.55 * Math.max(0, 1 - y / (box.offsetHeight || 400))).toFixed(3) + ')'; }
+  function close() { set(box.offsetHeight + 40, true); w.style.transition = 'opacity .3s'; w.style.opacity = '0'; setTimeout(function () { w.remove(); }, 300); }
+  box.addEventListener('touchstart', function (e) { if (box.scrollTop > 0 && !e.target.closest('.ls-grip')) { d = null; return; } d = {y0:e.touches[0].clientY, s:[{y:e.touches[0].clientY, t:performance.now()}], dec:false}; }, {passive:true});
+  box.addEventListener('touchmove', function (e) {
+    if (!d) return; var y = e.touches[0].clientY, dy = y - d.y0;
+    if (!d.dec) { if (Math.abs(dy) < 5) return; d.dec = true; if (dy < 0) { d = null; return; } }
+    if (e.cancelable) e.preventDefault();
+    set(Math.max(0, dy), false); d.s.push({y:y, t:performance.now()}); if (d.s.length > 5) d.s.shift();
+  }, {passive:false});
+  function end() { if (!d) return; var x = d; d = null; if (!x.dec) return; var a = x.s[0], z = x.s[x.s.length - 1], v = (z.t - a.t) > 0 ? (z.y - a.y) / (z.t - a.t) : 0;
+    if (v > 0.5 || pos > Math.min(160, box.offsetHeight * 0.35)) close(); else set(0, true); }
+  box.addEventListener('touchend', end); box.addEventListener('touchcancel', end);
+  w.onclick = function (e) { if (e.target === w) close(); };
+}
 function pickTargetModal(title, exclude, cb) {
   var opts = LANGS.filter(function (l) { return (exclude || []).indexOf(l) < 0; });
   var w = mbox('<h3>' + esc(title) + '</h3><div class="lrow" style="margin-top:14px">' + opts.map(function (l) { return '<button type="button" class="lopt" data-pk="' + l + '"><b>' + FLAG[l] + '</b><span>' + esc(langName(l)) + '</span></button>'; }).join('') + '</div>');

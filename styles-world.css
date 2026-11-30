@@ -177,3 +177,14 @@
   .lvltest .lvl-q{font-size:20px}
   .lvltest .lvl-opts .btn{width:100%;padding:12px 14px}
 }
+
+/* ===== шторки знизу на телефоні ===== */
+html.ml-lock,html.ml-lock body{overscroll-behavior:none}
+.lmodal,.eco-modal{overscroll-behavior:contain;touch-action:none}
+.lmodal .lbox,.eco-modal .eco-mbox{touch-action:pan-y}
+@media(max-width:640px){
+  .lmodal.lsheet{align-items:flex-end;padding:0}
+  .lmodal.lsheet .lbox{width:100%;border-radius:22px 22px 0 0;padding:10px 16px calc(16px + env(safe-area-inset-bottom,0px));max-height:92svh;animation:sheetUp .3s cubic-bezier(.22,1,.36,1) both;will-change:transform}
+  .ls-grip{width:42px;height:5px;border-radius:3px;background:rgba(255,255,255,.28);margin:0 auto 10px;padding:0}
+  .ls-grip::after{content:"";display:block;height:28px;margin-top:-14px}
+}
