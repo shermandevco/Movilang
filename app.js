@@ -89,7 +89,7 @@ function t(s) {
 }
 function langName(l) { return t({en:'англійська', pl:'польська', uk:'українська'}[l]); }
 function setLang(l) { LANG = l; try { localStorage.setItem('ml_lang', l); } catch (e) {} applyStatic(); renderNav(); route(); }
-function setLangs(target, sup) { TARGET = target; LANG = sup; LANG_SET = true; try { localStorage.setItem('ml_target', target); localStorage.setItem('ml_lang', sup); } catch (e) {} applyStatic(); renderNav(); route(); }
+function setLangs(target, sup) { TARGET = target; LANG = sup; LANG_SET = true; try { localStorage.setItem('ml_target', target); localStorage.setItem('ml_lang', sup); } catch (e) {} applyStatic(); renderNav(); route(); var af = window.ML_AFTER_LANG; if (af) { window.ML_AFTER_LANG = null; setTimeout(af, 700); } }
 function lGram(l) { var v = l.variants; if (TARGET === 'en' && v && v['grammar_' + LANG]) return v['grammar_' + LANG]; return (TARGET !== 'en' && v && (v[TARGET + '_grammar_' + LANG] || v[TARGET + '_grammar'])) || l.grammar; }
 var CAB_T = null, LAST_TIMES = null;
 function tx(o) { return o[LANG] || o.uk; }
@@ -3115,10 +3115,15 @@ document.addEventListener('click', function (e) { var b = e.target.closest && e.
   var f = document.querySelector('footer');
   if (f && !document.getElementById('legalLinks')) f.insertAdjacentHTML('beforeend', '<span id="legalLinks" class="legal"><a href="/privacy.html">Polityka prywatności</a> · <a href="/terms.html">Regulamin</a> · <a href="/blog/">Blog</a> · <a href="#/support">Pomoc</a> · <a href="#/gift">🎁 Prezent</a></span>');
   if (lsGet('ml_cookie_ok', null)) return;
+  /* pierwsza wizyta: najpierw okno wyboru języków, baner cookies dopiero po nim (nie dwa okna naraz) */
+  if (!LANG_SET) { window.ML_AFTER_LANG = show; return; }
+  show();
+  function show() {
   var b = document.createElement('div'); b.className = 'cookiebar'; b.setAttribute('role', 'dialog');
   b.innerHTML = '<span>' + L3('Ми використовуємо лише необхідні файли cookie та локальне сховище браузера (вхід, налаштування, прогрес). Без реклами й трекерів.', 'Używamy wyłącznie niezbędnych plików cookie i pamięci przeglądarki (logowanie, ustawienia, postęp). Bez reklam i trackerów.', 'We only use essential cookies and browser storage (login, settings, progress). No ads or trackers.') + ' <a href="/privacy.html">' + L3('Детальніше', 'Więcej', 'More') + '</a></span><button class="btn btn-red btn-sm" type="button">OK</button>';
   b.querySelector('button').onclick = function () { lsSet('ml_cookie_ok', Date.now()); b.remove(); };
   document.body.appendChild(b);
+  }
 })();
 
 
@@ -3720,7 +3725,7 @@ function wtShow(hit) {
   dst = src === TARGET ? LANG : TARGET; if (dst === src) dst = src === 'en' ? (LANG === 'en' ? 'uk' : LANG) : 'en';
   var pop = document.createElement('div'); pop.id = 'wtPop'; pop.className = 'wtpop'; pop.setAttribute('role', 'dialog');
   var hl = sent ? esc(sent).replace(new RegExp('(^|[^\\p{L}])(' + raw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')(?![\\p{L}])', 'u'), '$1<mark>$2</mark>') : '';
-  pop.innerHTML = '<div class="wt-h"><b>' + esc(raw) + '</b> <span class="muted small wt-dir">' + FLAG[src] + ' → ' + FLAG[dst] + '</span><button type="button" class="wt-x" aria-label="✕">✕</button></div>' +
+  pop.innerHTML = '<div class="wt-h"><b>' + esc(raw) + '</b> <span class="muted small wt-dir">' + FLAG[src] + ' → ' + FLAG[dst] + '</span><button type="button" class="wt-x" aria-label="' + esc(L3('Закрити', 'Zamknij', 'Close')) + '">✕</button></div>' +
     '<div class="wt-b"><div class="wt-ctx"><span class="muted small">…</span></div><div class="wt-dict"></div></div>' +
     (sent ? '<div class="wt-s"><div class="wt-src">' + hl + '</div><div class="wt-st"></div><button type="button" class="linkbtn small" data-wt-sent>↪ ' + L3('Перекласти все речення', 'Przetłumacz całe zdanie', 'Translate the whole sentence') + '</button></div>' : '') +
     '<div class="wt-f"><button type="button" class="tgl" data-wt-say>🔊</button>' + (sent ? '<button type="button" class="tgl" data-wt-say2>🔊 ' + L3('речення', 'zdanie', 'sentence') + '</button>' : '') + '<button type="button" class="tgl" data-wt-add hidden>＋ ' + L3('у повторення', 'do powtórek', 'to review') + '</button></div>';
@@ -4037,7 +4042,7 @@ function route() {
     case 'top': p = viewTop(); break;
     case 'gift': p = viewGift(parts[1]); break;
     case 'support': p = viewSupport(); break;
-    case 'world': p = viewWorld(parts[1], parts[2]); break;
+    case 'world': if (!parts[1]) { location.replace('#/catalog'); p = Promise.resolve(); break; } p = viewWorld(parts[1], parts[2]); break;
     default: $app.innerHTML = t('<div class="page"><div class="empty">Сторінку не знайдено. <a href="#/">На головну</a></div></div>'); p = Promise.resolve();
   }
   if (nav) { var fxFirst = $app.firstElementChild, fxDoneP = false; Promise.resolve(p).then(function () { fxDoneP = true; }, function () { fxDoneP = true; });
@@ -4373,7 +4378,7 @@ function fxEnhance() {
     if (pl && !bar) {
       var back = app.querySelector('.sec-head a[href^="#/course/"]');
       bar = document.createElement('div'); bar.id = 'fxFocusBar'; bar.className = 'fx-fbar';
-      bar.innerHTML = '<a class="fx-x" href="' + (back ? back.getAttribute('href') : '#/') + '" aria-label="' + esc(L3('Вийти з уроку', 'Wyjdź z lekcji', 'Leave the lesson')) + '">✕</a><div class="fx-fprog"><i></i></div><button type="button" class="fx-side-b" id="fxSideB">☰ <span>' + L3('Завдання', 'Zadania', 'Tasks') + '</span></button>';
+      bar.innerHTML = '<a class="fx-x" href="' + (back ? back.getAttribute('href') : '#/') + '" aria-label="' + esc(L3('Вийти з уроку', 'Wyjdź z lekcji', 'Leave the lesson')) + '">✕</a><div class="fx-fprog"><i></i></div><button type="button" class="fx-side-b" id="fxSideB" aria-label="' + esc(L3('Завдання', 'Zadania', 'Tasks')) + '"><span aria-hidden="true">☰</span> <span>' + L3('Завдання', 'Zadania', 'Tasks') + '</span></button>';
       pl.parentNode.insertBefore(bar, pl.parentNode.firstChild);
       bar.querySelector('#fxSideB').onclick = function () { var on = document.documentElement.classList.toggle('fx-side'); if (window.innerWidth > 900) lsSet('ml_fx_side', on ? '1' : '0'); };
     }
@@ -4971,6 +4976,24 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') window.addEv
         '<div class="x-plan hot" data-r data-tilt style="--d:120ms"><span class="x-badge">' + L('Найвигідніше', 'Najkorzystniej', 'Best value') + '</span><span class="x-k">' + L('Усі курси', 'Wszystkie kursy', 'All courses') + '</span><div class="x-price">' + esc(bundle) + '</div><ul><li>' + IC.check + courses.length + ' ' + kursyN(courses.length) + L(' + нові прем’єри', ' + nowe premiery', ' + new releases') + '</li><li>' + IC.check + L('Англійська, польська, українська', 'Angielski, polski, ukraiński', 'English, Polish, Ukrainian') + '</li><li>' + IC.check + L('Без підписки', 'Bez subskrypcji', 'No subscription') + '</li></ul><button type="button" class="x-btn x-btn-a" data-buy-bundle>' + L('Купити пакет', 'Kup pakiet', 'Buy the bundle') + '</button></div>' +
         '</div><p class="x-pay">' + L('Картка · Apple Pay · Google Pay', 'Karta · Apple Pay · Google Pay', 'Card · Apple Pay · Google Pay') + ' · <a href="#/gift">' + L('Подарувати курс', 'Podaruj kurs', 'Gift a course') + '</a></p></section>' +
         '<section class="x-sec x-faq">' + (typeof faqHtml === 'function' ? faqHtml() : '') + '</section></div>';
+      life($app);
+    });
+  };
+  /* zakup klucza: te same ceny co w cenniku (stary widok miał inne plany i przyciski prowadzące w kółko na #/buy) */
+  viewBuy = function () {
+    return viewPricing().then(function () {
+      var k = $app.querySelector('#pricing .x-k'), h = $app.querySelector('#pricing .x-h2'), pay = $app.querySelector('#pricing .x-pay');
+      if (k) k.textContent = L('Купівля доступу', 'Zakup dostępu', 'Get access');
+      if (h) h.textContent = L('Як отримати доступ до курсу', 'Jak uzyskać dostęp do kursu', 'How to get access to a course');
+      var info = String(LS().buy_info || '').trim();
+      if (pay) pay.insertAdjacentHTML('afterend', '<div class="x-plans x-buyhow" style="margin-top:22px">' +
+        '<div class="x-plan" data-r><span class="x-k">' + L('Як це працює', 'Jak to działa', 'How it works') + '</span><ul>' +
+          '<li>' + IC.check + L('Обери курс або пакет і заплати онлайн (картка, BLIK, Przelewy24).', 'Wybierz kurs lub pakiet i zapłać online (karta, BLIK, Przelewy24).', 'Pick a course or the bundle and pay online (card, BLIK, Przelewy24).') + '</li>' +
+          '<li>' + IC.check + L('Курс одразу з’явиться в твоєму кабінеті — ключ вводити не треба.', 'Kurs od razu pojawi się na Twoim koncie — bez wpisywania klucza.', 'The course appears in your account right away, no key needed.') + '</li>' +
+          (info ? '<li>' + IC.check + L('Інший спосіб: ', 'Inny sposób: ', 'Another way: ') + esc(info) + '</li>' : '') +
+        '</ul></div>' +
+        '<div class="x-plan" data-r style="--d:120ms"><span class="x-k">' + L('Уже маєш ключ?', 'Masz już klucz?', 'Already have a key?') + '</span><ul><li>' + IC.check + L('Активуй його в особистому кабінеті.', 'Aktywuj go w swoim koncie.', 'Activate it in your account.') + '</li></ul>' +
+          '<a class="x-btn x-btn-g" href="' + (USER ? '#/cabinet' : '#/register') + '">' + (USER ? L('Перейти до кабінету', 'Przejdź do konta', 'Go to my account') : L('Створити кабінет', 'Załóż konto', 'Create an account')) + '</a></div></div>');
       life($app);
     });
   };

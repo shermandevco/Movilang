@@ -62,4 +62,21 @@ open('kursy/index.html','w').write(f'''<!doctype html><html lang="pl"><head><met
 sm = open('sitemap.xml').read()
 add = ''.join(f'  <url><loc>{B}/kursy/{u}</loc><lastmod>2026-11-07</lastmod></url>\n' for u in [''] + [c['url']+'.html' for c in C] if f'/kursy/{u}<' not in sm)
 open('sitemap.xml','w').write(sm.replace('</urlset>', add + '</urlset>'))
+# index.html: список курсів для Google (JSON-LD) і статичний абзац для пошуковиків — з тих самих даних, щоб не розходилися з каталогом
+import re
+LVL = lambda c: (c['lv'].replace('–', '-'), c['t'])
+ix = open('index.html', encoding='utf-8').read()
+items = [{"@type": "ListItem", "position": i + 1, "item": {"@type": "Course", "name": f"{c['t']} — angielski przez kino ({c['lv']})",
+          "description": f"36 interaktywnych lekcji angielskiego na podstawie scen: słownictwo z kontekstu, gramatyka {c['lv']}, słuchanie i mówienie.",
+          "inLanguage": "en", "educationalLevel": c['lv'], "provider": {"@id": B + "/#org"},
+          "offers": {"@type": "Offer", "category": "Paid", "price": c['p'], "priceCurrency": "PLN"},
+          "hasCourseInstance": {"@type": "CourseInstance", "courseMode": "online", "courseWorkload": "PT6H"}}} for i, c in enumerate(C)]
+il = json.dumps({"@type": "ItemList", "name": "Kursy MoviLang", "itemListElement": items}, ensure_ascii=False)
+ix, n1 = re.subn(r'\{"@type": "ItemList", "name": "Kursy MoviLang".*\]\}(?=\n\]\})', lambda m: il, ix)
+lv = sorted({c['lv'] for c in C}); rng = lv[0].split('–')[0] + '–' + lv[-1].split('–')[-1]
+links = ', '.join(f'<a href="/kursy/{c["url"]}.html">{E(c["t"])} ({c["lv"]})</a>' for c in sorted(C, key=LVL))
+para = f'<p>{len(C)} kursów po 36 lekcji, poziomy {rng}: {links}. <a href="/kursy/">Wszystkie kursy</a>. Darmowa lekcja próbna bez rejestracji.</p>'
+ix, n2 = re.subn(r'(<h2>Kursy angielskiego z filmów i seriali</h2>\n  )<p>.*?</p>', lambda m: m.group(1) + para, ix)
+assert n1 == 1 and n2 == 1, ('index.html: nie znaleziono miejsca na listę kursów', n1, n2)
+open('index.html', 'w', encoding='utf-8').write(ix)
 print('ok', len(C))

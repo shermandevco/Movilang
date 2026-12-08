@@ -91,3 +91,8 @@
 2. Edge Function `translate` (код: `supabase/functions/translate/index.ts`), Verify JWT можна лишити ввімкненим.
 3. Secret: `DEEPL_API_KEY` (deepl.com → API Free, 500 000 символів/міс. безкоштовно; ключ закінчується на `:fx`) **або** `GOOGLE_TRANSLATE_KEY`.
 Без ключа сайт працює як раніше: словник курсів + MyMemory без контексту.
+
+## Стилі й шрифти (з 2026-12-08)
+- Сайт підключає один файл `app.css`. Його збирає `python3 tools/build_css.py` з `styles*.css` (порядок каскаду — у скрипті). Після правок у `styles*.css` запустіть скрипт і збільште `?v=` у посиланні на `app.css` в `index.html`.
+- Шрифти Onest і Bricolage Grotesque лежать у `assets/fonts` (ліцензія OFL), бібліотека Supabase — у `vendor/supabase.js`: сайт не залежить від Google Fonts і jsDelivr.
+- Список курсів для Google в `index.html` (JSON-LD і абзац для пошуковиків) генерує `python3 tools/build_course_pages.py` з `tools/courses_seo.json` разом зі сторінками `kursy/`. Рівні й ціни міняйте в JSON, а не вручну на сторінках.
