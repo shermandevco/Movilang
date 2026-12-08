@@ -504,6 +504,8 @@ function SupabaseBackend(url, key) {
 /* ================= init ================= */
 var cfg = window.MOVILANG_CONFIG || {};
 var API = (cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY && window.supabase) ? SupabaseBackend(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY) : DemoBackend();
+/* Baza skonfigurowana, ale biblioteka Supabase się nie wczytała (bloker, sieć): nie wpadamy po cichu w tryb demo z fałszywymi kursami i kontem admina — pokazujemy komunikat. */
+if (cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY && !window.supabase) API.libFail = true;
 /* ---- kopia ciężkich danych w Cloudflare R2 (functions/l): lekcje i plakaty bez transferu Supabase ---- */
 if (API.mode === 'supabase' && API.sb) (function () {
   function token() { return API.sb.auth.getSession().then(function (r) { return r && r.data && r.data.session ? r.data.session.access_token : null; }).catch(function () { return null; }); }
@@ -548,7 +550,7 @@ function cdnPoster(u) { var m = String(u || '').match(/\/storage\/v1\/object\/pu
   API.clearCache = function () { C = {}; window.CHK_CACHE = null; };
   API.prefetch = function () { Promise.all([API.listCourses(false), API.myEnrollments().catch(function () { return []; })]).then(function (r) { var mine = r[1] || []; r[0].forEach(function (c) { if (c.lessons_count && mine.indexOf(c.id) > -1) API.listLessons(c.id); }); }).catch(function () {}); };
 })();
-if (API.mode === 'demo') document.getElementById('demoBar').hidden = false;
+if (API.mode === 'demo' && !API.libFail) document.getElementById('demoBar').hidden = false;
 var USER = null, SETTINGS = DEFAULT_SETTINGS;
 var ADMIN_MODE = true; try { ADMIN_MODE = localStorage.getItem('ml_admin_mode') !== '0'; } catch (e) {}
 function isAdm() { return !!(USER && USER.role === 'admin' && ADMIN_MODE); }
@@ -4009,7 +4011,8 @@ function route() {
   var nav = ROUTE_LAST !== h; ROUTE_LAST = h;
   if (nav && parts[0] !== 'course' && parts[0] !== 'lesson') setAmbient(null);
   if (nav) { $app.classList.remove('pg-in'); $app.classList.add('pg-leave'); window.scrollTo(0, 0); }
-  switch (parts[0]) {
+  if (API.libFail) p = Promise.reject(new Error('Failed to fetch'));
+  else switch (parts[0]) {
     case '': p = viewHome(); break;
     case 'catalog': p = viewCatalog(); break;
     case 'pricing': p = viewPricing(); break;
