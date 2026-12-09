@@ -9,3 +9,13 @@ wypełnij sekcję 0 propozycjami i zacznij od G1.
 
 Powiązane: `tools/course-std/SPEC.md` (format danych), `tools/course-std/PROGRESS.md`
 (stan prac — aktualizuj), generator lekcji `tri.py` + `lib.py`, publikacja `publish.sh`.
+
+## Limity Supabase — pilnuj ZAWSZE (plan Free)
+Właściciel prosi: pilnuj limitów i zatrzymaj się, zanim się zbliżymy.
+- Przed każdą większą operacją na bazie (masowe UPDATE/INSERT lekcji, kopie w `lesson_backups`, import kursu, nowe tabele)
+  sprawdź: `select public.usage_report();` (baza 500 MB, Storage 1 GB, MAU 50 000).
+- Transfer (egress 5 GB/mies.) i wywołania funkcji Edge (500 000/mies.) widać tylko w panelu Supabase → Usage;
+  lekcje i plakaty idą przez kopię w Cloudflare R2 (`functions/l`), żeby oszczędzać transfer — nie omijaj jej.
+- Progi: **≥ 70%** dowolnego limitu → powiedz właścicielowi wprost i zaproponuj sprzątanie (np. stare kopie w `lesson_backups`);
+  **≥ 80%** → ZATRZYMAJ pracę, która zwiększa zużycie, i czekaj na decyzję właściciela.
+- Masowa zmiana lekcji = najpierw oszacuj przyrost (kopia ≈ rozmiar zmienianych wierszy), potem działaj.
