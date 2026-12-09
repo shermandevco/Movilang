@@ -83,7 +83,7 @@ for n in range(1, 37):
             else: rest.append(x)
         for sl in 'ABC':
             if sl not in slots and rest: slots[sl] = rest.pop(0)
-        out.append({'slots': slots, 'num': n, 'tg': tg, 'cold': cold, 'choice': ch, 'cliff': cliff, 'alt': alt, 'combo': combo, 'cards': {x: cards[x] for x in combo if x in cards}})
+        out.append({'slots': slots, 'num': n, 'tg': tg, 'cold': cold, 'choice': ch, 'cliff': cliff, 'alt': alt, 'combo': combo, 'cards': cards})
 os.makedirs('/home/claude/movilang/tools/fixes', exist_ok=True)
 json.dump(out, open('/home/claude/movilang/tools/fixes/hp-creative.json', 'w'), ensure_ascii=False)
 print(len(out), os.path.getsize('/home/claude/movilang/tools/fixes/hp-creative.json'))
