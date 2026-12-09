@@ -3211,3 +3211,17 @@ html[data-arc] .x-card-p{border-radius:12px!important;font-weight:900}
 @media (prefers-reduced-motion:reduce){.arc-pp{animation:none}}
 html[data-arc] .x-btn:not(.x-btn-a):not(.x-btn-g){box-shadow:0 5px 0 #a99bd6!important}
 html[data-arc] .x-btn:not(.x-btn-a):not(.x-btn-g):active{transform:translateY(4px);box-shadow:0 1px 0 #a99bd6!important}
+
+/* ---------- світ курсу: акцент курсу лишається, форма — аркадна ---------- */
+html[data-arc] .wx-tabs-in{background:var(--x-glass)!important;border-radius:22px!important}
+html[data-arc] .wx-tabs a{font:800 14px var(--x-b)!important;border-radius:16px!important}
+html[data-arc] .wx-tabs a:hover{transform:translateY(-2px)}
+html[data-arc] .wx-hero h1,html[data-arc] .wx-hero h2,html[data-arc] .wx-ht{font-family:var(--x-d)!important}
+html[data-arc] .eco-item{border-radius:20px!important;border:2px solid var(--x-line)!important;background:var(--x-card)!important;box-shadow:0 6px 0 var(--a-shadow)}
+html[data-arc] .eco-item:hover{transform:translateY(-3px)}
+html[data-arc] .eco-buy{border-radius:14px!important;font-weight:900!important;background:var(--cc,var(--a-yel))!important;color:#1d1440!important;border:0!important;box-shadow:0 4px 0 color-mix(in srgb,var(--cc,var(--a-yel)) 55%,#000)!important}
+html[data-arc] .eco-buy:active{transform:translateY(3px);box-shadow:0 1px 0 color-mix(in srgb,var(--cc,var(--a-yel)) 55%,#000)!important}
+html[data-arc] .w-cta,html[data-arc] .eco-pet,html[data-arc] .wx-stats > *{border-radius:24px!important}
+html[data-arc] .eco-wallet,html[data-arc] .eco-chip{border-radius:14px!important;font-weight:900}
+html[data-arc] .eco-modal .eco-mbox,html[data-arc] .lmodal > div{border-radius:26px 26px 0 0}
+@media (min-width:861px){html[data-arc] .eco-modal .eco-mbox,html[data-arc] .lmodal > div{border-radius:26px}}
