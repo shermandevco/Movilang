@@ -1844,8 +1844,16 @@ function viewGuide(tg, id) {
   });
 }
 
+/* українська версія: «з Польщі» → «з України» у прикладах уроку (тільки показ, урок у базі не змінюється) */
+function uaLocalLesson(l) {
+  if (!l || LANG !== 'uk') return l;
+  try {
+    var j = JSON.stringify(l), j2 = j.replace(/\bfrom Poland\b/g, 'from Ukraine').replace(/\bfriends in Poland\b/g, 'friends in Ukraine').replace(/з Польщі/g, 'з України').replace(/із Польщі/g, 'з України');
+    return j2 === j ? l : JSON.parse(j2);
+  } catch (e) { return l; }
+}
 function viewLesson(id) {
-  return loadDefs().then(function () { return API.getLesson(id); }).then(function (l) {
+  return loadDefs().then(function () { return API.getLesson(id); }).then(uaLocalLesson).then(function (l) {
     if (!l) { $app.innerHTML = '<div class="page"><div class="empty">' + tx({uk:'Цей урок відкривається після покупки курсу або активації ключа.', pl:'Ta lekcja otwiera się po zakupie kursu lub aktywacji klucza.', en:'This lesson unlocks once you buy the course or activate a key.'}) + ' <a href="#/catalog">' + tx({uk:'До каталогу', pl:'Do katalogu', en:'To the catalogue'}) + '</a></div></div>'; return; }
     return Promise.all([API.getCourse(l.course_id), API.listLessons(l.course_id), API.myEnrollments(), API.myProgress().catch(function () { return []; })]).then(function (r) {
       var prevDone = {}; (r[3] || []).forEach(function (p) { prevDone[p.lesson_id] = p; });

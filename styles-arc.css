@@ -226,8 +226,14 @@ html[data-arc] .x-tile b,html[data-arc] .x-ring-t{font-family:var(--x-b)!importa
 /* ---------- шапка: посилання не залазять під пошук / монети ---------- */
 html[data-arc] nav.top .navlinks{min-width:0;flex-wrap:nowrap;overflow:hidden;margin-right:8px}
 html[data-arc] .navlinks a{white-space:nowrap;flex:none}
-html[data-arc] .navlinks a{padding:7px 10px!important;font-size:14.5px!important}html[data-arc] .navlinks{gap:0!important}
+html[data-arc] .navlinks a{padding:7px 8px!important;font-size:14px!important}html[data-arc] .navlinks{gap:0!important}
 html[data-arc] .navlinks a[href="#/cabinet"]{display:none!important}html[data-arc] .userchip > span:not(.ava),html[data-arc] .userchip > svg{display:none!important}
 html[data-arc] nav.top{max-width:1320px}
 @media (max-width:1380px){html[data-arc] .navlinks a[href="#/guide"],html[data-arc] .navlinks a[href="#/test"]{display:none!important}}
 @media (max-width:1180px){html[data-arc] .navlinks a[href="#/words"],html[data-arc] .navlinks a[href="#/chats"]{display:none!important}}
+
+/* ---------- урок у режимі фокусу: верхня смуга як скляна капсула ---------- */
+html[data-arc] .fx-fbar{background:var(--x-glass)!important;border:1px solid var(--x-line);border-radius:22px;padding:8px 10px!important;margin-top:8px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+html[data-arc] .fx-fprog{border-radius:99px!important;background:color-mix(in srgb,var(--x-fg) 10%,transparent)!important;height:12px!important;overflow:hidden}
+html[data-arc] .fx-fprog i{background:linear-gradient(90deg,var(--a-sky),var(--a-lime))!important;border-radius:99px!important}
+html[data-arc] .fx-x{border-radius:14px!important}
