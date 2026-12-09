@@ -17,3 +17,8 @@
   Źródła: harry-potter-1/creative.py → gen_creative.py → tools/fixes/hp-creative.json → tools/fixes/2026-12-09-hp-creative.sql
   (kto/dubbing budowane w SQL z glosariuszy; tabela pomocnicza tmp_hp_names). Kopia: lesson_backups note='pre-creative-2026-12-09'.
   UWAGA: NIE importuj ponownie content/std/harry-potter-1 (nadpisze karty „cx”).
+- 09.12.2026 KREATYWNE ZADANIA dla WSZYSTKICH 10 kursów (36 × 3 języki): himym-s1, friends-s1, vampire-diaries-1, home-alone,
+  zootopia, game-of-thrones-1, dune-1, mentalist-1, cars (+ harry-potter-1). Ogólny pipeline: <slug>/creative.py →
+  `python3 gen_creative.py <slug> <prefix>` → tools/fixes/creative-<slug>.json → push → w bazie
+  `select public.apply_creative('<slug>','<raw url @sha>')` (kopia note='pre-creative', pomija lekcje z „cx”). Potem podbij BUST w functions/l.
+  UWAGA: NIE importuj ponownie content/std dla tych kursów (nadpisze karty „cx”). Baza po wszystkim: ~26% limitu.

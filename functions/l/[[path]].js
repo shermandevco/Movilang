@@ -14,7 +14,7 @@ const JSON_H = { "Content-Type": "application/json; charset=utf-8", "Cache-Contr
 function sbHeaders(auth) { return { apikey: SB_ANON, Authorization: /^Bearer\s+\S+/.test(auth || "") ? auth : "Bearer " + SB_ANON }; }
 async function sbJson(path, auth) { const r = await fetch(SB_URL + path, { headers: sbHeaders(auth) }); if (!r.ok) throw new Error("sb " + r.status); return r.json(); }
 // BUST: kopie starsze niż ta chwila są nieaktualne (masowa zmiana lekcji bezpośrednio w bazie).
-const BUST = Date.parse("2026-12-09T22:55:00Z");
+const BUST = Date.parse("2026-12-09T23:28:00Z");
 function fresh(obj) { const ts = Number(obj && obj.customMetadata && obj.customMetadata.ts || 0); return ts && ts > BUST && Date.now() - ts < TTL; }
 
 async function access(cid, auth) {
