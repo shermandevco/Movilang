@@ -1,10 +1,18 @@
-/* ЗГЕНЕРОВАНО tools/build_css.py з styles.css, styles-v2.css, styles-v3.css, styles-ux.css, styles-kino.css, styles-v5.css, styles-eco.css, styles-world.css. Не редагуйте вручну. */
+/* ЗГЕНЕРОВАНО tools/build_css.py з styles.css, styles-v2.css, styles-v3.css, styles-ux.css, styles-kino.css, styles-v5.css, styles-eco.css, styles-world.css, styles-arc.css. Не редагуйте вручну. */
 @font-face{font-family:'Onest';font-style:normal;font-display:swap;font-weight:100 900;src:url(/assets/fonts/onest-cyrillic-ext-wght-normal.woff2) format('woff2');unicode-range:U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F}
 @font-face{font-family:'Onest';font-style:normal;font-display:swap;font-weight:100 900;src:url(/assets/fonts/onest-cyrillic-wght-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 @font-face{font-family:'Onest';font-style:normal;font-display:swap;font-weight:100 900;src:url(/assets/fonts/onest-latin-ext-wght-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:'Onest';font-style:normal;font-display:swap;font-weight:100 900;src:url(/assets/fonts/onest-latin-wght-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:'Bricolage Grotesque';font-style:normal;font-display:swap;font-weight:200 800;src:url(/assets/fonts/bricolage-grotesque-latin-ext-standard-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:'Bricolage Grotesque';font-style:normal;font-display:swap;font-weight:200 800;src:url(/assets/fonts/bricolage-grotesque-latin-standard-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Nunito';font-style:normal;font-display:swap;font-weight:200 1000;src:url(/assets/fonts/nunito-cyrillic-ext-wght-normal.woff2) format('woff2');unicode-range:U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F}
+@font-face{font-family:'Nunito';font-style:normal;font-display:swap;font-weight:200 1000;src:url(/assets/fonts/nunito-cyrillic-wght-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Nunito';font-style:normal;font-display:swap;font-weight:200 1000;src:url(/assets/fonts/nunito-latin-ext-wght-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Nunito';font-style:normal;font-display:swap;font-weight:200 1000;src:url(/assets/fonts/nunito-latin-wght-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Unbounded';font-style:normal;font-display:swap;font-weight:200 900;src:url(/assets/fonts/unbounded-cyrillic-ext-wght-normal.woff2) format('woff2');unicode-range:U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F}
+@font-face{font-family:'Unbounded';font-style:normal;font-display:swap;font-weight:200 900;src:url(/assets/fonts/unbounded-cyrillic-wght-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Unbounded';font-style:normal;font-display:swap;font-weight:200 900;src:url(/assets/fonts/unbounded-latin-ext-wght-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Unbounded';font-style:normal;font-display:swap;font-weight:200 900;src:url(/assets/fonts/unbounded-latin-wght-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 
 /* ===== styles.css ===== */
 /* Layout: кінозал — темний екран, сцени-«кадри» з таймкодом, субтитри як головний UI-мотив; секції йдуть як сеанси */
@@ -3031,3 +3039,123 @@ html.ml-lock,html.ml-lock body{overscroll-behavior:none}
   .ls-grip{width:42px;height:5px;border-radius:3px;background:rgba(255,255,255,.28);margin:0 auto 10px;padding:0}
   .ls-grip::after{content:"";display:block;height:28px;margin-top:-14px}
 }
+
+/* ===== styles-arc.css ===== */
+/* =====================================================================
+   MoviLang · дизайн «Аркада» — html[data-arc] (поверх v5 «Kinowa noc»)
+   Ігровий світ: глибокий фіолет, соковиті «цукеркові» акценти, кнопки з об’ємом,
+   мапа рівнів, спутники. Вимкнути: localStorage ml_arc = "0".
+   ===================================================================== */
+
+html[data-arc],html[data-arc][data-theme="dark"],html[data-arc][data-theme="light"]{
+  --a-lime:#b8f34a; --a-lime-d:#6f9a1f; --a-pink:#ff5fa2; --a-pink-d:#a3245e; --a-sky:#5ad1ff; --a-sky-d:#2a8ab3; --a-yel:#ffd23a; --a-yel-d:#b38900; --a-vio:#a78bff;
+  --x-ac:#b8f34a; --x-ac2:#e8ff7a; --x-vi:#a78bff; --x-ok:#7be05a; --x-bad:#ff5fa2; --x-on:#1d2a05;
+  --x-r:26px; --x-d:"Unbounded","Nunito",system-ui,sans-serif; --x-b:"Nunito",system-ui,sans-serif;
+  --f-display:"Unbounded","Nunito",system-ui,sans-serif; --f-body:"Nunito",system-ui,sans-serif;
+  --red:#ff5fa2; --neon:#5ad1ff; --gold:#ffd23a; --ok:#7be05a; --success:#7be05a; --error:#ff5fa2; --violet:#a78bff; --coral:#ff5fa2; --btnfg:#1d2a05;
+  --r-l:26px; --r-m:20px; --r-s:14px;
+}
+html[data-arc],html[data-arc][data-theme="dark"]{
+  --x-bg:#160d2e; --x-bg2:#1d1240; --x-card:#2a1c5c; --x-card2:#33246b; --x-line:rgba(255,255,255,.1); --x-line2:rgba(255,255,255,.18);
+  --x-fg:#f4efff; --x-mu:#b7a9e0; --x-dim:#8577b6; --x-glass:rgba(29,18,64,.78); --a-shadow:#120a28;
+  --bg:#160d2e; --bg2:#21154a; --panel:#2a1c5c; --line:#3d2c7a; --fg:#f4efff; --muted:#b7a9e0; --dim:#8577b6;
+  --page-bg:#160d2e; --panel-bg:#2a1c5c; --card-bg:#2a1c5c; --border:#3d2c7a; --text:#f4efff; --text-2:#b7a9e0; --heading:#f4efff; --input-bg:#1d1440; --input-border:#3d2c7a; --nav-bg:rgba(29,18,64,.78);
+  --screen:#1d1240; --screen-fg:#f4efff; --screen-line:#3d2c7a; --screen-muted:#b7a9e0;
+}
+html[data-arc][data-theme="light"]{
+  --x-bg:#f3eeff; --x-bg2:#ffffff; --x-card:#ffffff; --x-card2:#efe8ff; --x-line:rgba(40,20,90,.1); --x-line2:rgba(40,20,90,.2);
+  --x-fg:#1d1440; --x-mu:#5d5290; --x-dim:#8a80b5; --x-glass:rgba(255,255,255,.82); --a-shadow:#cfc4f0;
+  --x-ac:#7cc420; --x-on:#ffffff; --a-lime:#8fd12a; --a-lime-d:#5a8a12;
+  --bg:#f3eeff; --bg2:#ffffff; --panel:#f6f2ff; --line:#e1d8f8; --fg:#1d1440; --muted:#5d5290; --dim:#8a80b5;
+  --page-bg:#f3eeff; --panel-bg:#ffffff; --card-bg:#ffffff; --border:#e1d8f8; --text:#1d1440; --text-2:#5d5290; --heading:#1d1440; --input-bg:#ffffff; --input-border:#d6cbf5; --nav-bg:rgba(255,255,255,.82);
+}
+html[data-arc] body{background:radial-gradient(1100px 700px at 85% -10%,color-mix(in srgb,var(--a-vio) 30%,transparent) 0,transparent 60%),radial-gradient(900px 600px at -10% 35%,color-mix(in srgb,var(--a-sky) 14%,transparent) 0,transparent 60%),var(--x-bg)!important;background-attachment:fixed!important;font-family:var(--x-b);font-weight:600}
+html[data-arc] h1,html[data-arc] h2,html[data-arc] h3,html[data-arc] .x-h1,html[data-arc] .x-h2{font-family:var(--x-d);letter-spacing:-.025em}
+
+/* ---------- шапка: плаваюча скляна панель ---------- */
+html[data-arc] nav.top{top:10px!important;margin:10px auto 0;width:calc(100% - 24px);max-width:1220px;border-radius:22px;border:1px solid var(--x-line)!important;background:var(--x-glass)!important;box-shadow:0 12px 34px rgba(0,0,0,.28)!important}
+html[data-arc] .navlinks a{border-radius:14px!important;font-weight:800}
+html[data-arc] .navlinks a:hover{transform:translateY(-2px)}
+html[data-arc] .navlinks a[aria-current],html[data-arc] .navlinks a.on{background:color-mix(in srgb,var(--a-lime) 16%,transparent);color:var(--a-lime)!important}
+html[data-arc] .logo,html[data-arc] .brand{font-family:var(--x-d)!important}
+html[data-arc] .tgl{border-radius:14px!important}
+html[data-arc] .userchip .ava{border-radius:12px!important;background:var(--a-pink)!important;color:#fff!important;font-family:var(--x-d)}
+
+/* ---------- кнопки з об’ємом ---------- */
+html[data-arc] .x-btn,html[data-arc] .btn{border-radius:18px!important;font-family:var(--x-b)!important;font-weight:900!important;transition:transform .12s,box-shadow .12s,filter .2s!important}
+html[data-arc] .x-btn-a,html[data-arc] .btn-red,html[data-arc] .btn-primary{background:var(--a-lime)!important;color:#1d2a05!important;border:0!important;box-shadow:0 6px 0 var(--a-lime-d)!important}
+html[data-arc] .x-btn-a:hover,html[data-arc] .btn-red:hover,html[data-arc] .btn-primary:hover{filter:brightness(1.06);transform:translateY(-2px);box-shadow:0 8px 0 var(--a-lime-d)!important}
+html[data-arc] .x-btn-a:active,html[data-arc] .btn-red:active,html[data-arc] .btn-primary:active{transform:translateY(5px)!important;box-shadow:0 1px 0 var(--a-lime-d)!important}
+html[data-arc] .x-btn-a::after{display:none}
+html[data-arc] .x-btn-g,html[data-arc] .btn-ghost{background:var(--x-card2)!important;color:var(--x-fg)!important;border:0!important;box-shadow:0 5px 0 var(--a-shadow)!important}
+html[data-arc] .x-btn-g:hover,html[data-arc] .btn-ghost:hover{transform:translateY(-2px);box-shadow:0 7px 0 var(--a-shadow)!important}
+html[data-arc] .x-btn-g:active,html[data-arc] .btn-ghost:active{transform:translateY(4px)!important;box-shadow:0 1px 0 var(--a-shadow)!important}
+html[data-arc] .btn-danger{background:var(--a-pink)!important;color:#fff!important;box-shadow:0 5px 0 var(--a-pink-d)!important;border:0!important}
+
+/* ---------- картки, чіпи, поля ---------- */
+html[data-arc] .x-card,html[data-arc] .x-tile,html[data-arc] .x-arc,html[data-arc] .panel,html[data-arc] .box,html[data-arc] .stat,html[data-arc] .tcard,html[data-arc] details{border-radius:var(--x-r)!important}
+html[data-arc] .x-tile,html[data-arc] .x-card{transition:transform .35s cubic-bezier(.2,1.5,.4,1),box-shadow .3s!important}
+html[data-arc] .x-tile:hover,html[data-arc] .x-card:hover{transform:translateY(-6px)}
+html[data-arc] .x-chip,html[data-arc] .x-pill{border-radius:999px;font-weight:900;background:color-mix(in srgb,var(--x-fg) 8%,transparent);border-color:var(--x-line)}
+html[data-arc] input,html[data-arc] textarea,html[data-arc] select{border-radius:16px!important;font-family:var(--x-b)!important;font-weight:700}
+html[data-arc] .x-k{color:var(--a-lime)!important;font-family:var(--x-d);font-size:12px;letter-spacing:.06em}
+html[data-arc] .x-bar i,html[data-arc] .c3-prog i,html[data-arc] .bar i{background:linear-gradient(90deg,var(--a-lime),var(--x-ac2))!important;border-radius:99px}
+html[data-arc] .x-bar,html[data-arc] .c3-prog{border-radius:99px!important;overflow:hidden}
+
+/* ---------- урок ---------- */
+html[data-arc] .tcard{background:var(--x-card)!important;border:2px solid var(--x-line)!important;box-shadow:0 10px 0 var(--a-shadow)!important}
+html[data-arc] .topt{border-radius:20px!important;border:2px solid var(--x-line)!important;background:var(--x-card2)!important;font:800 17px var(--x-b)!important;padding:16px 18px!important;box-shadow:0 5px 0 var(--a-shadow)!important;transition:transform .12s,box-shadow .12s,background .2s!important}
+html[data-arc] .topt:hover:not(:disabled){transform:translateY(-2px);border-color:var(--a-sky)!important}
+html[data-arc] .topt:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 var(--a-shadow)!important}
+html[data-arc] .topt.right{background:color-mix(in srgb,var(--a-lime) 26%,var(--x-card))!important;border-color:var(--a-lime)!important;animation:arcRight .45s cubic-bezier(.2,1.6,.4,1)}
+html[data-arc] .topt.wrong{background:color-mix(in srgb,var(--a-pink) 24%,var(--x-card))!important;border-color:var(--a-pink)!important;animation:arcShake .4s}
+@keyframes arcRight{40%{transform:scale(1.04)}}
+@keyframes arcShake{25%{transform:translateX(-7px) rotate(-1deg)}50%{transform:translateX(7px) rotate(1deg)}75%{transform:translateX(-3px)}}
+html[data-arc] .tfb{border-radius:20px!important}
+html[data-arc] .sayline,html[data-arc] .spk{border-radius:14px!important}
+
+/* ---------- нижня навігація: центральна кнопка «грати» ---------- */
+@media (max-width:860px){
+  html[data-arc] nav.top{top:0!important;margin:0;width:100%;border-radius:0 0 20px 20px}
+  html[data-arc] .mnav{left:10px!important;right:10px!important;border-radius:24px!important;background:var(--x-glass)!important;overflow:visible!important}
+  html[data-arc] .mnav a,html[data-arc] .mnav button{font-weight:800!important;border-radius:16px}
+  html[data-arc] .mnav a.on{color:var(--a-lime)!important;background:color-mix(in srgb,var(--a-lime) 12%,transparent)}
+  html[data-arc] .mnav a[data-m="#/trial"] svg{box-sizing:content-box;width:24px;height:24px;padding:14px;margin-top:-30px;margin-bottom:2px;border-radius:18px;background:var(--a-lime);color:#1d2a05;box-shadow:0 5px 0 var(--a-lime-d);transition:transform .15s}
+  html[data-arc] .mnav a[data-m="#/trial"]:active svg{transform:translateY(4px);box-shadow:0 1px 0 var(--a-lime-d)}
+}
+
+/* ---------- мапа рівнів курсу ---------- */
+.arc-map{position:relative;display:flex;justify-content:center;padding:20px 0 40px}
+.arc-path{position:relative;width:360px;max-width:100%}
+.arc-path svg{position:absolute;inset:0;overflow:visible}
+.arc-road{fill:none;stroke:var(--x-line2);stroke-width:14;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:2 22}
+.arc-road-done{fill:none;stroke:var(--a-lime);stroke-width:8;stroke-linecap:round;stroke-linejoin:round;opacity:.75}
+.arc-node{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;display:grid;place-items:center;text-decoration:none;font:900 20px var(--x-d);color:var(--x-fg);background:var(--x-card2);box-shadow:0 7px 0 var(--a-shadow);transition:transform .2s;z-index:1}
+a.arc-node:hover{transform:translateY(-4px) scale(1.06)}a.arc-node:active{transform:translateY(4px)}
+.arc-node.done{background:var(--a-yel);color:#4a3200;box-shadow:0 7px 0 var(--a-yel-d)}
+.arc-node.locked{opacity:.5}
+.arc-node.boss{width:84px;height:84px;margin:-42px 0 0 -42px;background:var(--a-pink);color:#fff;box-shadow:0 8px 0 var(--a-pink-d);font-size:30px}
+.arc-node.boss.done{background:linear-gradient(135deg,var(--a-yel),var(--a-pink))}
+.arc-node.now{background:var(--a-lime);color:#1d2a05;box-shadow:0 7px 0 var(--a-lime-d),0 0 0 8px color-mix(in srgb,var(--a-lime) 22%,transparent);animation:arcNow 1.6s ease-in-out infinite}
+@keyframes arcNow{50%{box-shadow:0 7px 0 var(--a-lime-d),0 0 0 18px transparent}}
+.arc-tip{position:absolute;left:78px;top:50%;transform:translateY(-50%);width:210px;padding:12px 14px;border-radius:18px;background:#fff;color:#1d1440;text-align:left;font:800 14px var(--x-b);box-shadow:0 12px 30px rgba(0,0,0,.3);animation:arcPop .5s .4s cubic-bezier(.2,1.6,.4,1) both;z-index:3}
+.arc-tip.l{left:auto;right:78px}
+.arc-pet.l{right:auto;left:74px}
+.arc-tip b{display:block;line-height:1.25}.arc-tip small{display:block;color:#6a5ca0}.arc-tip em{display:inline-block;margin-top:6px;padding:4px 10px;border-radius:8px;background:var(--a-lime);font-style:normal}
+.arc-pet{position:absolute;right:74px;top:-34px;width:96px;height:96px;pointer-events:none}
+@keyframes arcPop{from{opacity:0;transform:translateY(-50%) scale(.6)}}
+.arc-zone{position:absolute;left:calc(50% - 360px);width:150px;text-align:right}
+.arc-zone span{display:block;font:900 11px var(--x-d);color:var(--a-lime);text-transform:uppercase;letter-spacing:.06em}.arc-zone b{font:700 15px/1.25 var(--x-d)}.arc-zone small{display:block;color:var(--x-mu);font-weight:800}
+.arc-zone-m{display:none}
+@media (max-width:860px){
+  .arc-zone{display:none}.arc-pet{display:none}
+  .arc-zone-m{display:block;position:absolute;left:0;right:0;text-align:center;font:700 13px var(--x-d);color:var(--a-lime)}
+  .arc-zone-m span{display:inline-block;padding:6px 14px;border-radius:999px;background:var(--x-card);border:1px solid var(--x-line)}
+  .arc-tip{width:150px;left:70px}.arc-tip.l{left:auto;right:70px}
+}
+html[data-arc] .x-arcs .x-arc{display:none}
+html[data-arc] .x-arcs.arc-off .x-arc{display:block}
+.arc-sw{display:flex;justify-content:center;gap:8px;margin:6px 0 0}
+.arc-sw button{padding:9px 16px;border-radius:14px;border:0;background:var(--x-card2);color:var(--x-fg);font:900 14px var(--x-b);box-shadow:0 4px 0 var(--a-shadow)}
+.arc-sw button.on{background:var(--a-lime);color:#1d2a05;box-shadow:0 4px 0 var(--a-lime-d)}
+@media (prefers-reduced-motion:reduce){.arc-node.now{animation:none}}

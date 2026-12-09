@@ -4709,6 +4709,8 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') window.addEv
 (function () {
   if (String(lsGet('ml_v5', '1')) === '0') { setTimeout(function () { var f = document.querySelector('footer'); if (!f) return; var a = document.createElement('a'); a.href = '#'; a.className = 'x-sw'; a.textContent = tx({uk:'Новий вигляд (демо)', pl:'Nowy wygląd (demo)', en:'New look (demo)'}); a.onclick = function (e) { e.preventDefault(); lsSet('ml_v5', '1'); location.reload(); }; f.appendChild(a); }, 1500); return; }
   var R = document.documentElement; R.setAttribute('data-v5', '1');
+  /* дизайн «Аркада» поверх v5 (вимкнути: ml_arc = "0") */
+  if (String(lsGet('ml_arc', '1')) !== '0') R.setAttribute('data-arc', '1');
   var L = function (u, p, e) { return tx({uk:u, pl:p, en:e}); };
   var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var LVS = ['A1', 'A2', 'B1', 'B2', 'C1'];
@@ -4930,10 +4932,45 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') window.addEv
           }).join('') + '</section>') +
         (isAdm() ? '<p class="x-hint"><a href="#" id="xOldCourse">' + L('Старий вигляд сторінки (інструменти адміна)', 'Stary widok strony (narzędzia admina)', 'Old page view (admin tools)') + '</a></p>' : '') +
       '</div>';
+      if (R.hasAttribute('data-arc')) arcMap(c, ls, done, enrolled, arcs);
       life($app);
       if (document.getElementById('xWorld')) worldPanel(c, ls, done, enrolled);
       var oc = document.getElementById('xOldCourse'); if (oc) oc.onclick = function (e) { e.preventDefault(); OLD_ONCE = true; ROUTE_LAST = null; route(); };
     });
+  }
+
+
+  /* =================== «АРКАДА»: мапа рівнів замість списку уроків =================== */
+  function arcMap(c, ls, done, enrolled, arcs) {
+    var sec = $app.querySelector('.x-arcs'); if (!sec || !ls.length) return;
+    var E = ecoOf(c), W = 360, y = 90, pts = [], nodes = '', idx = 0, nowI = -1;
+    var isBoss = function (l) { return /boss|egzamin|exam|іспит|бос/i.test(tr(l, 'title')); };
+    ls.forEach(function (l, i) { if (nowI < 0 && !done[l.id] && lessonTasks(l)) nowI = i; });
+    arcs.forEach(function (a, ai) {
+      y += ai ? 70 : 0;
+      nodes += '<div class="arc-zone" style="top:' + (y - 14) + 'px"><span>' + L('Зона', 'Strefa', 'Zone') + ' ' + (ai + 1) + '</span><b>' + esc(a.t) + '</b><small>' + a.ls.filter(function (x) { return done[x.l.id]; }).length + ' / ' + a.ls.length + '</small></div>' +
+        '<div class="arc-zone-m" style="top:' + (y - 78) + 'px"><span>' + (ai + 1) + ' · ' + esc(a.t) + '</span></div>';
+      a.ls.forEach(function (x) {
+        var l = x.l, i = x.i, b = isBoss(l), xx = W / 2 + Math.sin(idx * .9) * 110, avail = !!lessonTasks(l), free0 = i === 0 && c.free_first !== false, open = (enrolled || free0) && avail, d = !!done[l.id], now = i === nowI && open;
+        pts.push([xx, y]);
+        var cls = 'arc-node' + (d ? ' done' : '') + (b ? ' boss' : '') + (now ? ' now' : '') + (!open ? ' locked' : '');
+        var lab = b ? '👑' : d ? '★' : !open ? '🔒' : l.num;
+        var tip = now ? '<div class="arc-tip' + (xx > W / 2 ? ' l' : '') + '"><b>' + esc(tr(l, 'title')) + '</b><small>' + esc(lGram(l) || '') + '</small><em>' + L('Грати', 'Graj', 'Play') + ' ▶</em></div>' + (E && window.MLPET && E.pet.sp ? '<div class="arc-pet' + (xx > W / 2 ? ' l' : '') + '">' + MLPET.svg(E.pet.sp, 2, 'happy', null) + '</div>' : '') : '';
+        nodes += open ? '<a class="' + cls + '" href="#/lesson/' + esc(l.id) + '" style="left:' + xx.toFixed(0) + 'px;top:' + y + 'px" title="' + esc(tr(l, 'title')) + '"><span>' + lab + '</span>' + tip + '</a>'
+          : '<div class="' + cls + '" style="left:' + xx.toFixed(0) + 'px;top:' + y + 'px" title="' + esc(tr(l, 'title')) + '"><span>' + lab + '</span></div>';
+        y += b ? 120 : 92; idx++;
+      });
+    });
+    var H = y + 10, path = 'M' + pts.map(function (p) { return p[0].toFixed(0) + ' ' + p[1]; }).join(' L');
+    var doneLen = 0; for (var k = 1; k < pts.length && done[ls[k - 1].id] && done[ls[k].id]; k++) doneLen += Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]);
+    var box = document.createElement('div');
+    box.innerHTML = '<div class="arc-sw"><button type="button" class="on" data-v="map">🗺️ ' + L('Мапа', 'Mapa', 'Map') + '</button><button type="button" data-v="list">☰ ' + L('Список', 'Lista', 'List') + '</button></div>' +
+      '<div class="arc-map"><div class="arc-path" style="height:' + H + 'px"><svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '"><path d="' + path + '" class="arc-road"/>' + (doneLen ? '<path d="' + path + '" class="arc-road-done" style="stroke-dasharray:' + doneLen.toFixed(0) + ' 99999"/>' : '') + '</svg>' + nodes + '</div></div>';
+    var head = sec.querySelector('.x-head'); (head ? head.nextSibling : sec.firstChild) ? sec.insertBefore(box, head ? head.nextSibling : sec.firstChild) : sec.appendChild(box);
+    var map = box.querySelector('.arc-map');
+    box.querySelectorAll('.arc-sw button').forEach(function (b) { b.onclick = function () { box.querySelectorAll('.arc-sw button').forEach(function (x) { x.classList.toggle('on', x === b); }); var list = b.dataset.v === 'list'; sec.classList.toggle('arc-off', list); map.style.display = list ? 'none' : ''; lsSet('ml_arc_list', list ? 1 : 0); }; });
+    if (lsGet('ml_arc_list', 0)) box.querySelector('[data-v="list"]').click();
+    var now = box.querySelector('.arc-node.now'); if (now && !lsGet('ml_arc_list', 0)) setTimeout(function () { var r = now.getBoundingClientRect(); if (r.top > innerHeight) window.scrollTo({top:scrollY + r.top - innerHeight / 2, behavior:'smooth'}); }, 900);
   }
 
   /* =================== KABINET: nowy nagłówek =================== */
@@ -5004,7 +5041,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') window.addEv
   window.addEventListener('hashchange', function () { setTimeout(function () { if (!$app.querySelector('.x')) { scrollFns = scrollFns.filter(function () { return false; }); life($app); } }, 400); });
   /* przełącznik w stopce */
   document.addEventListener('DOMContentLoaded', addSwitch); setTimeout(addSwitch, 1500);
-  function addSwitch() { var f = document.querySelector('footer'); if (!f || document.getElementById('xSw')) return; var a = document.createElement('a'); a.id = 'xSw'; a.href = '#'; a.className = 'x-sw'; a.textContent = L('Повернути старий вигляд', 'Wróć do starego wyglądu', 'Back to the old look'); a.onclick = function (e) { e.preventDefault(); lsSet('ml_v5', '0'); location.reload(); }; f.appendChild(a); }
+  function addSwitch() { var f = document.querySelector('footer'); if (!f || document.getElementById('xSw')) return; var a = document.createElement('a'); a.id = 'xSw'; a.href = '#'; a.className = 'x-sw'; a.textContent = L('Повернути старий вигляд', 'Wróć do starego wyglądu', 'Back to the old look'); a.onclick = function (e) { e.preventDefault(); lsSet('ml_v5', '0'); location.reload(); }; f.appendChild(a); var b = document.createElement('a'); b.id = 'arcSw'; b.href = '#'; b.className = 'x-sw'; var on = R.hasAttribute('data-arc'); b.textContent = on ? L('Дизайн «Кіноніч»', 'Wygląd «Kinowa noc»', '«Movie night» look') : L('Дизайн «Аркада» 🎮', 'Wygląd «Arkada» 🎮', '«Arcade» look 🎮'); b.style.marginLeft = '14px'; b.onclick = function (e) { e.preventDefault(); lsSet('ml_arc', on ? '0' : '1'); location.reload(); }; f.appendChild(b); }
   try { ROUTE_LAST = null; } catch (e) {}
 })();
 

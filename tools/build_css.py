@@ -10,7 +10,7 @@
 import os
 
 ORDER = ['styles.css', 'styles-v2.css', 'styles-v3.css', 'styles-ux.css', 'styles-kino.css',
-         'styles-v5.css', 'styles-eco.css', 'styles-world.css']
+         'styles-v5.css', 'styles-eco.css', 'styles-world.css', 'styles-arc.css']
 
 LATIN = 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD'
 LATIN_EXT = 'U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF'
@@ -24,6 +24,14 @@ FACES = [
     ('Onest', '100 900', 'onest-latin-wght-normal.woff2', LATIN),
     ('Bricolage Grotesque', '200 800', 'bricolage-grotesque-latin-ext-standard-normal.woff2', LATIN_EXT),
     ('Bricolage Grotesque', '200 800', 'bricolage-grotesque-latin-standard-normal.woff2', LATIN),
+    ('Nunito', '200 1000', 'nunito-cyrillic-ext-wght-normal.woff2', CYR_EXT),
+    ('Nunito', '200 1000', 'nunito-cyrillic-wght-normal.woff2', CYR),
+    ('Nunito', '200 1000', 'nunito-latin-ext-wght-normal.woff2', LATIN_EXT),
+    ('Nunito', '200 1000', 'nunito-latin-wght-normal.woff2', LATIN),
+    ('Unbounded', '200 900', 'unbounded-cyrillic-ext-wght-normal.woff2', CYR_EXT),
+    ('Unbounded', '200 900', 'unbounded-cyrillic-wght-normal.woff2', CYR),
+    ('Unbounded', '200 900', 'unbounded-latin-ext-wght-normal.woff2', LATIN_EXT),
+    ('Unbounded', '200 900', 'unbounded-latin-wght-normal.woff2', LATIN),
 ]
 
 
