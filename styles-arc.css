@@ -222,3 +222,12 @@ html[data-arc] .x-t-streak .x-ti svg{animation:arcFlame 1.1s ease-in-out infinit
 @media (prefers-reduced-motion:reduce){.arc-pg-c,.arc-a,.arc-lg-i,.arc-flame span,.arc-q-bar i{animation:none!important}}
 html[data-arc] .x-cab .x-h1{font-size:clamp(24px,6.6vw,52px)!important;overflow-wrap:anywhere}
 html[data-arc] .x-tile b,html[data-arc] .x-ring-t{font-family:var(--x-b)!important;font-weight:900!important}
+
+/* ---------- шапка: посилання не залазять під пошук / монети ---------- */
+html[data-arc] nav.top .navlinks{min-width:0;flex-wrap:nowrap;overflow:hidden;margin-right:8px}
+html[data-arc] .navlinks a{white-space:nowrap;flex:none}
+html[data-arc] .navlinks a{padding:7px 10px!important;font-size:14.5px!important}html[data-arc] .navlinks{gap:0!important}
+html[data-arc] .navlinks a[href="#/cabinet"]{display:none!important}html[data-arc] .userchip > span:not(.ava),html[data-arc] .userchip > svg{display:none!important}
+html[data-arc] nav.top{max-width:1320px}
+@media (max-width:1380px){html[data-arc] .navlinks a[href="#/guide"],html[data-arc] .navlinks a[href="#/test"]{display:none!important}}
+@media (max-width:1180px){html[data-arc] .navlinks a[href="#/words"],html[data-arc] .navlinks a[href="#/chats"]{display:none!important}}

@@ -414,6 +414,7 @@ function SupabaseBackend(url, key) {
   var lockQ = Promise.resolve();
   function tabLock(name, timeout, fn) { var run = lockQ.then(function () { return fn(); }); lockQ = run.catch(function () {}); return run; }
   var sb = window.supabase.createClient(url, key, {auth:{lock:tabLock, persistSession:true, autoRefreshToken:true, detectSessionInUrl:true}});
+   var LLC = {}; function llClear() { LLC = {}; try { Object.keys(sessionStorage).forEach(function (k) { if (k.indexOf('ml_ll_') === 0) sessionStorage.removeItem(k); }); } catch (e) {} }
   var cachedUser;
   function ok(r) { if (r.error) throw new Error(r.error.message); return r.data; }
   var _uP = null;
@@ -455,11 +456,16 @@ function SupabaseBackend(url, key) {
     getCourse: function (id) { return sb.from('courses').select('*').eq('id', id).maybeSingle().then(ok); },
     saveCourse: function (c) { var row = {slug:c.slug, title:c.title, title_pl:c.title_pl || null, description_pl:c.description_pl || null, kind:c.kind, level:c.level, price:c.price, poster:c.poster, published:!!c.published, description:c.description}; if (c.id) row.id = c.id; return sb.from('courses').upsert(row).select().single().then(ok); },
     deleteCourse: function (id) { return sb.from('courses').delete().eq('id', id).then(ok); },
-    listLessons: function (courseId) { return sb.rpc('list_lessons_lite', {p_course: courseId, p_target: TARGET}).then(ok).then(function (r) { return r || []; }); },
+    listLessons: function (courseId) {
+      var k = 'ml_ll_' + TARGET + '_' + courseId, now = Date.now(), hit = LLC[k];
+      if (!hit) try { hit = JSON.parse(sessionStorage.getItem(k) || 'null'); } catch (e) {}
+      if (hit && now - hit.t < 600000) { LLC[k] = hit; return Promise.resolve(JSON.parse(JSON.stringify(hit.r))); }
+      return sb.rpc('list_lessons_lite', {p_course: courseId, p_target: TARGET}).then(ok).then(function (r) { r = r || []; var v = {t:Date.now(), r:r}; LLC[k] = v; try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) {} return JSON.parse(JSON.stringify(r)); });
+    },
     listLessonsFull: function (courseId) { return sb.from('lessons').select('*').eq('course_id', courseId).order('num').then(ok); },
     getLesson: function (id) { return sb.from('lessons').select('*').eq('id', id).maybeSingle().then(ok); },
-    saveLesson: function (l) { if (l && l._lite) return Promise.reject(new Error('lite lesson — reload page')); var row = {course_id:l.course_id, num:l.num, title:l.title, title_pl:l.title_pl || null, scene_pl:l.scene_pl || null, grammar:l.grammar}; if (l.title_en !== undefined) { row.title_en = l.title_en; row.scene_en = l.scene_en; } row = Object.assign(row, {scene:l.scene, tasks:l.tasks}); if (l.variants !== undefined) row.variants = l.variants; if (l.id) row.id = l.id; return sb.from('lessons').upsert(row).select().single().then(ok); },
-    deleteLesson: function (id) { return sb.from('lessons').delete().eq('id', id).then(ok); },
+    saveLesson: function (l) { llClear(); if (l && l._lite) return Promise.reject(new Error('lite lesson — reload page')); var row = {course_id:l.course_id, num:l.num, title:l.title, title_pl:l.title_pl || null, scene_pl:l.scene_pl || null, grammar:l.grammar}; if (l.title_en !== undefined) { row.title_en = l.title_en; row.scene_en = l.scene_en; } row = Object.assign(row, {scene:l.scene, tasks:l.tasks}); if (l.variants !== undefined) row.variants = l.variants; if (l.id) row.id = l.id; return sb.from('lessons').upsert(row).select().single().then(ok); },
+    deleteLesson: function (id) { llClear(); return sb.from('lessons').delete().eq('id', id).then(ok); },
     myEnrollments: function () { return waitU().then(function () { if (!cachedUser) return []; return sb.from('enrollments').select('course_id').eq('user_id', cachedUser.id).then(ok).then(function (r) { return r.map(function (x) { return x.course_id; }); }); }); },
     ttsList: function () { var out = []; function pg(o) { return sb.from('tts_clips').select('path').range(o, o + 999).then(function (r) { if (r.error) throw r.error; out = out.concat(r.data.map(function (x) { return x.path; })); return r.data.length === 1000 ? pg(o + 1000) : out; }); } return pg(0); },
     ttsAdd: function (row) { return sb.from('tts_clips').upsert(row).then(function (r) { if (r.error) throw r.error; }); },
@@ -4903,10 +4909,18 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') window.addEv
       '</div>';
       life($app);
       /* następna lekcja */
-      var nx = null, nc = null;
-      var tasks = mine.map(function (c) { return API.listLessons(c.id).then(function (ls) { var d = ls.filter(function (l) { return done[l.id]; }).length, el = $app.querySelector('.x-mc[data-cid="' + c.id + '"]'); if (el) { el.querySelector('[data-n]').textContent = d + ' / ' + ls.length; el.querySelector('.x-bar i').style.width = (ls.length ? d / ls.length * 100 : 0) + '%'; } if (!nx) { var n = ls.filter(function (l) { return !done[l.id] && lessonTasks(l); })[0]; if (n && (d > 0 || !nx)) { nx = n; nc = c; nx._d = d; nx._n = ls.length; } } }).catch(function () {}); });
+      var nx = null, nc = null, nkey = 'ml_next_' + (USER.id || '') + '_' + TARGET, nbox = document.getElementById('xNext');
+      var nprev = lsGet(nkey, null); if (nbox && nprev && nprev.h) nbox.innerHTML = nprev.h;
+      var drawNext = function () {
+        var box = document.getElementById('xNext'); if (!box || !nx) return;
+        var h = '<a class="x-next-c" href="#/lesson/' + esc(nx.id) + '"><div class="x-next-p">' + pst(nc) + '</div><div class="x-next-b"><span class="x-k">' + (nx._d ? L('Продовжити', 'Kontynuuj', 'Continue') : L('Почати', 'Zacznij', 'Start')) + ' · ' + esc(tr(nc, 'title')) + '</span><b>' + L('Урок', 'Lekcja', 'Lesson') + ' ' + nx.num + ' · ' + esc(tr(nx, 'title')) + '</b><small>' + esc(lGram(nx) || '') + '</small><span class="x-bar"><i style="width:' + (nx._n ? nx._d / nx._n * 100 : 0) + '%"></i></span></div><span class="x-next-go">' + IC.play + '</span></a>';
+        if (box.innerHTML !== h) box.innerHTML = h; lsSet(nkey, {h:h});
+      };
+      /* картку «далі» показуємо, щойно завантажиться курс, де вже є прогрес */
+      var tasks = mine.map(function (c) { return API.listLessons(c.id).then(function (ls) { var d = ls.filter(function (l) { return done[l.id]; }).length, el = $app.querySelector('.x-mc[data-cid="' + c.id + '"]'); if (el) { el.querySelector('[data-n]').textContent = d + ' / ' + ls.length; el.querySelector('.x-bar i').style.width = (ls.length ? d / ls.length * 100 : 0) + '%'; } if (!nx || (!nx._d && d > 0)) { var n = ls.filter(function (l) { return !done[l.id] && lessonTasks(l); })[0]; if (n && (d > 0 || !nx)) { nx = n; nc = c; nx._d = d; nx._n = ls.length; if (d > 0) drawNext(); } } }).catch(function () {}); });
       Promise.all(tasks).then(function () {
         var box = document.getElementById('xNext'); if (!box) return;
+        if (nx) return drawNext();
         if (!nx) { box.innerHTML = '<a class="x-next-c x-next-empty" href="#/catalog"><div class="x-next-b"><span class="x-k">' + L('Почни нову історію', 'Zacznij nową historię', 'Start a new story') + '</span><b>' + L('Обери курс у каталозі', 'Wybierz kurs w katalogu', 'Pick a course in the catalogue') + '</b></div><span class="x-next-go">' + IC.arrow + '</span></a>'; return; }
         box.innerHTML = '<a class="x-next-c" href="#/lesson/' + esc(nx.id) + '"><div class="x-next-p">' + pst(nc) + '</div><div class="x-next-b"><span class="x-k">' + (nx._d ? L('Продовжити', 'Kontynuuj', 'Continue') : L('Почати', 'Zacznij', 'Start')) + ' · ' + esc(tr(nc, 'title')) + '</span><b>' + L('Урок', 'Lekcja', 'Lesson') + ' ' + nx.num + ' · ' + esc(tr(nx, 'title')) + '</b><small>' + esc(lGram(nx) || '') + '</small><span class="x-bar"><i style="width:' + (nx._n ? nx._d / nx._n * 100 : 0) + '%"></i></span></div><span class="x-next-go">' + IC.play + '</span></a>';
       });
