@@ -4271,8 +4271,37 @@ function fxConfetti() {
     document.body.appendChild(s); setTimeout(function (x) { x.remove(); }.bind(null, s), 3800);
   }
 }
+/* «Аркада» в уроці: комбо, улюбленець реагує на відповіді, зірки на фініші */
+var ARC_COMBO = 0, ARC_BEST = 0;
+window.addEventListener('hashchange', function () { ARC_COMBO = 0; ARC_BEST = 0; });
+function arcPetEl() {
+  var el = document.getElementById('arcLPet'); if (el && document.body.contains(el)) return el;
+  ARC_COMBO = 0; ARC_BEST = 0;
+  var c = window.ECO_LASTC, E = c && typeof ecoOf === 'function' ? ecoOf(c) : null;
+  el = document.createElement('div'); el.id = 'arcLPet'; el.className = 'arc-lpet';
+  el.innerHTML = '<div class="arc-lpet-b"></div><div class="arc-combo" aria-live="polite"></div>';
+  el.dataset.sp = E && E.pet && E.pet.sp ? E.pet.sp : '';
+  arcPetDraw(el, 'happy'); (document.getElementById('app') || document.body).appendChild(el); return el;
+}
+function arcPetDraw(el, mood) { var b = el.querySelector('.arc-lpet-b'); b.innerHTML = el.dataset.sp && window.MLPET ? MLPET.svg(el.dataset.sp, 2, mood, null) : '<span>🎬</span>'; }
+function arcHit(ok) {
+  var el = arcPetEl(), cb = el.querySelector('.arc-combo');
+  ARC_COMBO = ok ? ARC_COMBO + 1 : 0; ARC_BEST = Math.max(ARC_BEST, ARC_COMBO);
+  arcPetDraw(el, ok ? 'happy' : 'sad');
+  el.classList.remove('jump', 'oops'); void el.offsetWidth; el.classList.add(ok ? 'jump' : 'oops');
+  if (ARC_COMBO >= 2) { cb.textContent = '🔥 ×' + ARC_COMBO; cb.classList.remove('pop'); void cb.offsetWidth; cb.classList.add('pop', 'on'); }
+  else cb.classList.remove('on');
+}
+function arcStars(card, pct) {
+  var n = pct >= 95 ? 3 : pct >= 70 ? 2 : pct >= 40 ? 1 : 0, box = document.createElement('div'); box.className = 'arc-stars';
+  for (var i = 0; i < 3; i++) box.innerHTML += '<i class="' + (i < n ? 'on' : '') + '" style="--sd:' + (0.25 + i * 0.22) + 's">★</i>';
+  if (ARC_BEST >= 3) box.innerHTML += '<div class="arc-best">🔥 ' + L3x('Найкраще комбо', 'Najlepsze combo', 'Best combo') + ': ×' + ARC_BEST + '</div>';
+  var big = card.querySelector('.tres .big'); if (big) big.insertAdjacentElement('beforebegin', box); else card.prepend(box);
+  var p = document.getElementById('arcLPet'); if (p) { arcPetDraw(p, n >= 2 ? 'happy' : 'sleepy'); p.classList.add('win'); }
+}
 /* wywoływane z done() w odtwarzaczu lekcji */
 function fxDone(ok, card) {
+  if (document.documentElement.hasAttribute('data-arc')) try { arcHit(ok); } catch (e) {}
   fxSound(ok ? 'ok' : 'bad');
   if (ok) { var t = card.querySelector('.topt.right,.dr-o.right,.ochip-line.good,.oline.good') || card.querySelector('#tfb'); fxSparks(t, 16, 60); }
   else if (!FX_RM) { card.classList.remove('fx-shake'); void card.offsetWidth; card.classList.add('fx-shake'); setTimeout(function () { card.classList.remove('fx-shake'); }, 500); }
@@ -4290,6 +4319,7 @@ function fxCount(el, to, suffix) {
   requestAnimationFrame(st);
 }
 function fxFinish(card, sc, scored, pct, lesson) {
+  if (document.documentElement.hasAttribute('data-arc')) try { arcStars(card, pct); } catch (e) {}
   var big = card.querySelector('.tres .big'); if (big) { big.innerHTML = '<span class="fx-n">0</span> / ' + scored; fxCount(big.querySelector('.fx-n'), sc); }
   var bar = document.createElement('div'); bar.className = 'fx-resbar'; bar.innerHTML = '<i style="--p:' + pct + '%"></i>';
   if (big) big.insertAdjacentElement('afterend', bar);

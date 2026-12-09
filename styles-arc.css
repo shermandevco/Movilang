@@ -116,3 +116,33 @@ html[data-arc] .x-arcs.arc-off .x-arc{display:block}
 .arc-sw button{padding:9px 16px;border-radius:14px;border:0;background:var(--x-card2);color:var(--x-fg);font:900 14px var(--x-b);box-shadow:0 4px 0 var(--a-shadow)}
 .arc-sw button.on{background:var(--a-lime);color:#1d2a05;box-shadow:0 4px 0 var(--a-lime-d)}
 @media (prefers-reduced-motion:reduce){.arc-node.now{animation:none}}
+
+/* ---------- урок: улюбленець, комбо, зірки ---------- */
+.arc-lpet{display:none}
+html[data-arc] .arc-lpet{display:block;position:fixed;right:18px;bottom:22px;width:92px;height:92px;z-index:40;pointer-events:none;filter:drop-shadow(0 8px 14px rgba(0,0,0,.35))}
+html[data-arc] .arc-lpet-b{width:100%;height:100%;display:grid;place-items:center;font-size:52px}
+html[data-arc] .arc-lpet-b svg{width:100%;height:100%}
+html[data-arc] .arc-lpet.jump .arc-lpet-b{animation:arcJump .6s cubic-bezier(.2,1.6,.4,1)}
+html[data-arc] .arc-lpet.oops .arc-lpet-b{animation:arcShake .45s}
+html[data-arc] .arc-lpet.win .arc-lpet-b{animation:arcJump .7s cubic-bezier(.2,1.6,.4,1) 3}
+@keyframes arcJump{0%{transform:translateY(0) scale(1,1)}20%{transform:translateY(4px) scale(1.12,.86)}50%{transform:translateY(-34px) scale(.94,1.08) rotate(-6deg)}80%{transform:translateY(2px) scale(1.06,.94)}100%{transform:none}}
+html[data-arc] .arc-combo{position:absolute;right:70px;top:-8px;padding:6px 12px;border-radius:14px;background:var(--a-yel);color:#4a3200;font:900 16px var(--x-d);white-space:nowrap;box-shadow:0 4px 0 var(--a-yel-d);opacity:0;transform:scale(.4);transition:opacity .2s,transform .2s}
+html[data-arc] .arc-combo.on{opacity:1;transform:none}
+html[data-arc] .arc-combo.pop{animation:arcPopC .45s cubic-bezier(.2,1.8,.4,1)}
+@keyframes arcPopC{0%{transform:scale(.5) rotate(-12deg)}60%{transform:scale(1.25) rotate(4deg)}}
+html[data-arc] .arc-stars{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:6px 0 12px}
+html[data-arc] .arc-stars i{font-style:normal;font-size:54px;line-height:1;color:var(--x-card2);text-shadow:0 5px 0 var(--a-shadow);animation:arcStar .6s var(--sd) cubic-bezier(.2,1.8,.4,1) both}
+html[data-arc] .arc-stars i:nth-child(2){font-size:70px;margin-top:-12px}
+html[data-arc] .arc-stars i.on{color:var(--a-yel);text-shadow:0 5px 0 var(--a-yel-d),0 0 26px color-mix(in srgb,var(--a-yel) 60%,transparent)}
+@keyframes arcStar{from{opacity:0;transform:scale(0) rotate(-90deg)}}
+html[data-arc] .arc-best{flex-basis:100%;text-align:center;font:800 14px var(--x-b);color:var(--a-yel)}
+@media (max-width:860px){html[data-arc] .arc-lpet{width:64px;height:64px;right:10px;bottom:96px}html[data-arc] .arc-combo{right:54px}}
+@media (prefers-reduced-motion:reduce){html[data-arc] .arc-lpet .arc-lpet-b,html[data-arc] .arc-stars i{animation:none!important}}
+html[data-arc].fx-focus .tcard:has(#tnext) .tfb.ok:not(:empty),html[data-arc].fx-focus .tcard:has(.tfb.ok:not(:empty)) .tnav:has(#tnext){background:var(--a-lime)!important}
+html[data-arc].fx-focus .tcard:has(#tnext) .tfb.err:not(:empty),html[data-arc].fx-focus .tcard:has(.tfb.err:not(:empty)) .tnav:has(#tnext){background:#ff9cc6!important}
+html[data-arc].fx-focus .tcard:has(.tfb.ok:not(:empty)) #tnext,html[data-arc].fx-focus .tcard:has(.tfb.err:not(:empty)) #tnext{background:#1d1440!important;color:#fff!important;box-shadow:0 5px 0 #0b0618!important}
+html[data-arc] .topt.right{color:var(--x-fg)!important}
+html[data-arc].fx-focus .tcard .tfb:not(:empty),html[data-arc].fx-focus .tcard .tfb:not(:empty) *,html[data-arc].fx-focus .tcard:has(.tfb:not(:empty)) .tnav .tmeta{color:#1d1440!important}
+html[data-arc].fx-focus .tcard .tfb:not(:empty){padding:10px 14px;font-weight:800}
+html[data-arc] .topt.right{background:color-mix(in srgb,var(--a-lime) 34%,#1d1440)!important}
+html[data-arc][data-theme="light"] .topt.right{background:color-mix(in srgb,var(--a-lime) 30%,#fff)!important}
