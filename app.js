@@ -5031,7 +5031,19 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') window.addEv
   /* ---------- podpięcie widoków ---------- */
   var OLD_ONCE = false;
   var _home = viewHome, _cat = viewCatalog, _course = viewCourse, _cab = viewCabinet;
-  viewHome = function () { return USER ? viewDashX() : viewHomeX(); };
+  viewHome = function () { return USER ? viewDashX().then(arcDash) : viewHomeX().then(arcHome); };
+  /* «Аркада»: парад улюбленців курсів у hero головної та на дашборді */
+  function arcParade(courses) {
+    var seen = {}, out = '';
+    courses.forEach(function (c, i) { var E = ecoOf(c); if (!E || !E.pet || !E.pet.sp || seen[E.pet.sp]) return; seen[E.pet.sp] = 1;
+      out += '<a class="arc-pp" href="#/course/' + esc(c.id) + '" style="--pd:' + (Object.keys(seen).length * 0.18).toFixed(2) + 's" title="' + esc(tr(c, 'title')) + '">' + MLPET.svg(E.pet.sp, 2, 'happy', null) + '<span>' + esc(tr(c, 'title')) + '</span></a>'; });
+    return out ? '<div class="arc-parade" aria-label="' + esc(L('Улюбленці курсів', 'Zwierzaki kursów', 'Course pets')) + '">' + out + '</div>' : '';
+  }
+  function arcHome() {
+    if (!R.hasAttribute('data-arc') || !window.MLPET) return;
+    return API.listCourses(false).then(function (cs) { var h = $app.querySelector('.x-hero-in'); if (!h || h.querySelector('.arc-parade')) return; var n = h.querySelector('.x-cta-note') || h.querySelector('.x-cta'); if (n) n.insertAdjacentHTML('afterend', arcParade(cs)); else h.insertAdjacentHTML('beforeend', arcParade(cs)); });
+  }
+  function arcDash() { return arcHome(); }
   viewCatalog = function () { return viewCatalogX(); };
   /* cennik: aktualne ceny (kurs + pakiet), płatność przez Stripe */
   viewPricing = function () {

@@ -155,3 +155,16 @@ html[data-arc] .x-card > img,html[data-arc] .x-card .x-poster,html[data-arc] .x-
 html[data-arc] .x-card:hover .arc-cpet{transform:translateY(-8px) rotate(-8deg) scale(1.08)}
 html[data-arc] .x-card-p{border-radius:12px!important;font-weight:900}
 @media (max-width:600px){.arc-cpet{width:48px;height:48px;top:6px;right:6px}}
+
+/* ---------- головна: парад улюбленців ---------- */
+.arc-parade{display:flex;flex-wrap:wrap;gap:6px;margin-top:22px;align-items:flex-end}
+.arc-pp{position:relative;width:62px;height:62px;display:block;animation:arcBob 2.4s var(--pd) ease-in-out infinite;transition:transform .3s cubic-bezier(.2,1.8,.4,1);filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
+.arc-pp svg{width:100%;height:100%}
+.arc-pp span{position:absolute;left:50%;bottom:100%;transform:translate(-50%,6px) scale(.8);opacity:0;white-space:nowrap;padding:5px 10px;border-radius:10px;background:#fff;color:#1d1440;font:800 12px var(--x-b);pointer-events:none;transition:.2s}
+.arc-pp:hover{transform:translateY(-10px) scale(1.15) rotate(-6deg);animation-play-state:paused}
+.arc-pp:hover span,.arc-pp:focus-visible span{opacity:1;transform:translate(-50%,-4px)}
+@keyframes arcBob{50%{transform:translateY(-8px)}}
+@media (max-width:600px){.arc-pp{width:46px;height:46px}.arc-parade{gap:2px;margin-top:16px}}
+@media (prefers-reduced-motion:reduce){.arc-pp{animation:none}}
+html[data-arc] .x-btn:not(.x-btn-a):not(.x-btn-g){box-shadow:0 5px 0 #a99bd6!important}
+html[data-arc] .x-btn:not(.x-btn-a):not(.x-btn-g):active{transform:translateY(4px);box-shadow:0 1px 0 #a99bd6!important}
