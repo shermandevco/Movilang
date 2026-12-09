@@ -1952,7 +1952,14 @@ function viewAdmin() {
   $app.querySelectorAll('.tab').forEach(function (b) { b.onclick = function () { adminTab = b.dataset.t; ADM_UID = null; viewAdmin(); }; });
   var body = document.getElementById('adminBody');
   var f = {stats:adminStats, users:adminUsers, courses:adminCourses, keys:adminKeys, site:adminSite, look:adminLook, times:adminTimes, analytics:adminAnalytics, sales:adminSales}[adminTab] || function () { return Promise.resolve(); };
-  return f(body).catch(function (e) { body.innerHTML = t('<div class="empty">Помилка: ') + esc(e.message) + '</div>'; });
+  /* запобіжник: якщо вкладка не відповіла за 12 с — показати причину й кнопку «Спробувати ще», а не вічне «Завантаження…» */
+  var tab0 = adminTab, slow = setTimeout(function () {
+    if (!document.body.contains(body) || adminTab !== tab0 || !/^<p class="muted">/.test(body.innerHTML.trim())) return;
+    try { console.warn('[admin] tab', tab0, 'still loading after 12s'); } catch (e) {}
+    body.innerHTML = '<div class="empty">' + L3('Панель довго не відповідає (вкладка «' + tab0 + '»). Найчастіше це завислий сеанс входу.', 'Panel długo nie odpowiada (zakładka «' + tab0 + '»). Najczęściej to zawieszona sesja logowania.', 'The panel is not responding (tab «' + tab0 + '»). Usually a stuck sign-in session.') + '<br><br><button type="button" class="btn btn-red btn-sm" id="admRetry">' + L3('Спробувати ще', 'Spróbuj ponownie', 'Try again') + '</button></div>';
+    document.getElementById('admRetry').onclick = function () { API.clearCache && API.clearCache(); location.reload(); };
+  }, 12000);
+  return f(body).then(function (r) { clearTimeout(slow); return r; }, function (e) { clearTimeout(slow); body.innerHTML = t('<div class="empty">Помилка: ') + esc(e.message) + '</div>'; });
 }
 
 function adminStats(body) {
