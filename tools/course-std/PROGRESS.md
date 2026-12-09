@@ -11,3 +11,9 @@
 - UWAGA Zootopia: luki UA muszą testować formy ukraińskie (rodzaj/przypadek/czas), nie „—” dla być.
 - Dune Part One (B1–B2): dune-1/d01..d36.py. KOMPLET, opublikowane.
 - The Mentalist S1 (B2–C1): mentalist-1/m01..m36.py, ./mrun.sh N (img=letter, 100 słów, bossy 120, egzamin 150). Rola: stażysta w zespole Lisbon (CBI). KOMPLET 1-36 + journal-mentalist.js, plakat, world.js, migration-mentalist.sql. Czeka na merge i ładowanie do bazy (decyzja właściciela).
+- 09.12.2026 Harry Potter: KREATYWNE ZADANIA (sekcja 9a PROMPT.md) wgrane do bazy dla 36 lekcji × 3 języki:
+  cold open + echo wyboru, „Ty decydujesz”, cliffhanger, 3 zadania z puli (kto to powiedział / dubbing / napraw scenariusz /
+  montażysta / szybka runda / przesłuchanie w lekcjach 14,18,24,27,28,32), „dziennik postaci” w finale.
+  Źródła: harry-potter-1/creative.py → gen_creative.py → tools/fixes/hp-creative.json → tools/fixes/2026-12-09-hp-creative.sql
+  (kto/dubbing budowane w SQL z glosariuszy; tabela pomocnicza tmp_hp_names). Kopia: lesson_backups note='pre-creative-2026-12-09'.
+  UWAGA: NIE importuj ponownie content/std/harry-potter-1 (nadpisze karty „cx”).
