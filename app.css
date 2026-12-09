@@ -3189,3 +3189,12 @@ html[data-arc].fx-focus .tcard .tfb:not(:empty),html[data-arc].fx-focus .tcard .
 html[data-arc].fx-focus .tcard .tfb:not(:empty){padding:10px 14px;font-weight:800}
 html[data-arc] .topt.right{background:color-mix(in srgb,var(--a-lime) 34%,#1d1440)!important}
 html[data-arc][data-theme="light"] .topt.right{background:color-mix(in srgb,var(--a-lime) 30%,#fff)!important}
+
+/* ---------- каталог: улюбленець курсу визирає з картки ---------- */
+html[data-arc] .x-card{border:2px solid var(--x-line)!important;box-shadow:0 8px 0 var(--a-shadow)!important}
+html[data-arc] .x-card > img,html[data-arc] .x-card .x-poster,html[data-arc] .x-card picture{border-radius:calc(var(--x-r) - 2px) calc(var(--x-r) - 2px) 0 0}
+.arc-cpet{position:absolute;right:8px;top:8px;width:64px;height:64px;z-index:3;pointer-events:none;filter:drop-shadow(0 6px 8px rgba(0,0,0,.4));transform-origin:50% 100%;transition:transform .4s cubic-bezier(.2,1.8,.4,1)}
+.arc-cpet svg{width:100%;height:100%}
+html[data-arc] .x-card:hover .arc-cpet{transform:translateY(-8px) rotate(-8deg) scale(1.08)}
+html[data-arc] .x-card-p{border-radius:12px!important;font-weight:900}
+@media (max-width:600px){.arc-cpet{width:48px;height:48px;top:6px;right:6px}}

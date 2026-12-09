@@ -4793,10 +4793,11 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') window.addEv
     root.querySelectorAll('[data-tilt]').forEach(function (c) { if (RM || matchMedia('(hover: none)').matches) return; c.addEventListener('pointermove', function (e) { var r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, yy = (e.clientY - r.top) / r.height - 0.5; c.style.transform = 'perspective(800px) rotateY(' + (x * 10).toFixed(2) + 'deg) rotateX(' + (-yy * 10).toFixed(2) + 'deg) translateY(-4px)'; c.style.setProperty('--mx', (x + 0.5) * 100 + '%'); c.style.setProperty('--my', (yy + 0.5) * 100 + '%'); }); c.addEventListener('pointerleave', function () { c.style.transform = ''; }); });
     onScroll();
   }
+  function arcCardPet(c) { if (!R.hasAttribute('data-arc') || !window.MLPET) return ''; var E = ecoOf(c); return E && E.pet && E.pet.sp ? '<span class="arc-cpet" aria-hidden="true">' + MLPET.svg(E.pet.sp, 2, 'happy', null) + '</span>' : ''; }
   function card(c, extra) {
     var lv = courseLevels(c), own = OWNED && OWNED[c.id];
     return '<a class="x-card" data-tilt data-r href="#/course/' + esc(c.id) + '" data-lv="' + lv.join(' ') + '" data-kind="' + esc(c.kind || '') + '" data-q="' + esc((tr(c, 'title') + ' ' + (c.title || '') + ' ' + (c.title_pl || '')).toLowerCase()) + '">' + pst(c) +
-      '<span class="x-card-g" aria-hidden="true"></span><div class="x-card-b"><span class="x-chip">' + esc(c.level || '') + '</span><b>' + esc(tr(c, 'title')) + '</b><span class="x-card-m">' + (c.kind === 'series' ? L('Серіал', 'Serial', 'Series') : L('Фільм', 'Film', 'Film')) + ' · ' + (c.lessons_count || 0) + ' ' + L('уроків', 'lekcji', 'lessons') + '</span>' +
+      '<span class="x-card-g" aria-hidden="true"></span>' + arcCardPet(c) + '<div class="x-card-b"><span class="x-chip">' + esc(c.level || '') + '</span><b>' + esc(tr(c, 'title')) + '</b><span class="x-card-m">' + (c.kind === 'series' ? L('Серіал', 'Serial', 'Series') : L('Фільм', 'Film', 'Film')) + ' · ' + (c.lessons_count || 0) + ' ' + L('уроків', 'lekcji', 'lessons') + '</span>' +
       (extra || '<span class="x-card-p' + (own ? ' own' : '') + '">' + esc(priceTxt(c)) + '</span>') + '</div></a>';
   }
   function bindFilter(root) {
