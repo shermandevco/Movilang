@@ -15,7 +15,7 @@ THEME = getattr(CR, 'THEME', 'std')
 cap = {}
 tri.build = lambda num, d, tgs, boss=False: cap.__setitem__(num, d)
 import glob
-for f in sorted(glob.glob(os.path.join(HERE, SLUG, PRE + '[0-9][0-9].py'))):
+for f in sorted(glob.glob(os.path.join(HERE, SLUG, PRE + '[0-9][0-9]*.py'))):
     exec(compile(open(f).read(), f, 'exec'), {'__name__': 'x'})
 M = re.compile(r'\[([^\]]+)\]')
 def tl(tri3, tg):  # tekst w języku nauki + tłumaczenia dla interfejsu
