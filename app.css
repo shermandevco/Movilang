@@ -3280,3 +3280,22 @@ html[data-arc] .fx-fbar{background:var(--x-glass)!important;border:1px solid var
 html[data-arc] .fx-fprog{border-radius:99px!important;background:color-mix(in srgb,var(--x-fg) 10%,transparent)!important;height:12px!important;overflow:hidden}
 html[data-arc] .fx-fprog i{background:linear-gradient(90deg,var(--a-sky),var(--a-lime))!important;border-radius:99px!important}
 html[data-arc] .fx-x{border-radius:14px!important}
+
+/* ---------- кабінет: один заголовок (новий), без дублів старого ---------- */
+html[data-arc] .x-cab ~ .page > .sec-head,html[data-arc] .x-cab ~ .page .dside > .user,html[data-arc] .x-cab .x-cab-s{display:none!important}
+html[data-arc] .x-cab ~ .arc-prog{margin-top:0}
+html[data-arc] .x-cab ~ .page{padding-top:8px}
+html[data-arc] .x-cab ~ .page .today .streak,html[data-arc] .x-cab ~ .page .today .wkdots,html[data-arc] .x-cab ~ .page .bdgs{display:none!important}
+html[data-arc] .x-cab ~ .page .today-top{justify-content:flex-start}
+html[data-arc] .x-cab ~ .page .badges,html[data-arc] .x-cab ~ .page .box:has(.ach-go) > h4:first-child{display:none!important}
+
+/* ---------- каталог: пропорційні картки однакової висоти ---------- */
+html[data-arc] .x-grid{gap:26px 20px;align-items:stretch}
+html[data-arc] .x-grid .x-card{display:flex!important;flex-direction:column;height:100%;background:var(--x-card);overflow:hidden!important;box-shadow:0 6px 0 var(--a-shadow)!important}
+html[data-arc] .x-card-b{flex:1;display:flex!important;flex-direction:column;align-items:flex-start;gap:6px;padding:14px 16px 16px!important}
+html[data-arc] .x-card-b b{font:700 16px/1.25 var(--x-d)!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.5em}
+html[data-arc] .x-card-m{font-size:13.5px;font-weight:700}
+html[data-arc] .x-card-p{margin-top:auto;font-size:15px}
+html[data-arc] .x-card .x-poster,html[data-arc] .x-card > img,html[data-arc] .x-card picture{border-radius:0!important}
+html[data-arc] .x-cab ~ .page .box:has(.ach-go) > .ach{display:none!important}
+html[data-arc] .x-cab ~ .page .box:has(.ach-go) > .ach-go{margin-bottom:14px}
