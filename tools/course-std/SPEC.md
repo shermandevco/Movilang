@@ -54,6 +54,16 @@ Karta zestawu: `{"type":"drill","kind":"set","label*","q*" (krótki opis sytuacj
 - `final`: `answer` (min. słów), `img`, `label*`, `q*`, `ins*`, `tip*`.
 (`*` = pole bazowe + `_pl` + `_en`.)
 
+## Kreatywne typy (od 12.2026; wszystkie mają `"cx":1`, wstawiane bez `ref`)
+- `cold` / `cliff` (info, bez punktów): `label*`, `lines:[{t (język nauki), tr, tr_pl, tr_en}]`; `cold.echo = {from: nr_poprzedniej_lekcji, opts:[{t,tr*}, {t,tr*}]}` — tekst zależny od wyboru ucznia.
+- `choice` (info): `label*`, `q*` (język interfejsu), `opts:[{t, tr*, fb*}] ×2`. Wybór zapisuje się w przeglądarce (`ml_ch_<course_id>_<num>`).
+- `fix` (napraw scenariusz): `items:[{tok:[słowa], bad: indeks|null, blen: długość błędnego fragmentu, fix: poprawna forma, opts:[warianty]}]` (4 z błędem, 2 bez), `label* q* ins* tip*`.
+- `montage`: `items:[zdania w POPRAWNEJ kolejności]` (6), gracz dostaje je pomieszane.
+- `speed`: `pairs/pairs_pl/pairs_en: ["słowo=tłumaczenie"]` (10), `sec` (45), `theme`.
+- `drill` `kind:"set"` + `fx:"who"|"dub"|"interro"` — zwykły zestaw MC ze stylizacją; `interro`: `q` = zeznanie postaci w języku nauki.
+- `final.alt = {who*, q*, tip}` — wariant „dziennik postaci”.
+
+
 ## Role ucznia (pierwsza osoba) i poziomy
 | kurs (slug) | poziom | rola ucznia |
 |---|---|---|

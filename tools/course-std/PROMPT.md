@@ -215,6 +215,24 @@ W KAŻDEJ lekcji co najmniej:
 Zakazy: powtarzanie tych samych schematów zdań, „Today is…” na początku każdej lekcji,
 banalne pytania („What colour is…?”) bez związku z fabułą, morały wprost.
 
+9a. KREATYWNE MECHANIKI I RYTM LEKCJI (OBOWIĄZKOWE, od 12.2026; wzorzec: Harry Potter,
+    pliki harry-potter-1/creative.py + gen_creative.py, format w SPEC.md „Kreatywne typy”)
+- Rytm każdej lekcji: COLD OPEN (2 zdania napięcia, przed rolą; podejmuje wybór ucznia
+  z poprzedniej lekcji przez `echo`) → … → TY DECYDUJESZ (wybór 1 z 2, zapisywany, wraca
+  w następnej lekcji) → … → CLIFFHANGER (1 zdanie po finale, zapowiada następną lekcję).
+- W każdej lekcji 3 zadania kreatywne spoza „wybierz odpowiedź”, rotacyjnie z puli:
+  KTO TO POWIEDZIAŁ (kwestia → postać), DUBBING (sytuacja → kwestia, która pasuje do głosu
+  postaci), NAPRAW SCENARIUSZ (fix: 4 kwestie z błędem gramatyki lekcji + 2 poprawne),
+  MONTAŻYSTA (montage: 6 kadrów sceny do ułożenia), SZYBKA RUNDA (speed: 10 słów na czas),
+  PRZESŁUCHANIE (interro: zeznanie postaci + 4 pytania, w lekcjach-zagadkach).
+  Żadne dwie kolejne lekcje nie mają identycznego zestawu; żadne dwa zadania z rzędu tej samej mechaniki.
+- FINAŁ ma alternatywę „DZIENNIK POSTACI” (`alt`): to samo wypracowanie z perspektywy bohatera.
+- Jeden twist na lekcję: informacja, która zmienia rozumienie sceny, ujawniona w czytaniu,
+  queście albo przesłuchaniu — nie w pierwszym zadaniu.
+- Dystraktory mają być zabawne lub podchwytliwe (np. kwestia, którą powiedziałaby INNA postać),
+  nie losowe.
+- Test autokontroli: „Czy uczeń zgadnie odpowiedź bez czytania sceny?” Jeśli tak — przepisz.
+
 ══════════════════════════════════════════════
 10. AUTOKONTROLA PRZED ODDANIEM KAŻDEJ LEKCJI (OBOWIĄZKOWE)
 ══════════════════════════════════════════════
@@ -229,6 +247,7 @@ Odhacz każdą pozycję; jeśli coś nie spełnia — popraw przed oddaniem.
 [ ] Poziom CEFR: słownictwo i długość zdań pasują (A: ≤12 słów/zdanie, B: ≤22).
 [ ] Wymagania kreatywne z sekcji 9 spełnione.
 [ ] Cliffhanger łączy się z następną lekcją wg planu.
+[ ] Sekcja 9a: cold open + echo, wybór, cliffhanger, 3 zadania kreatywne z puli (rotacja), alt w finale.
 Następnie: walidator (0 błędów) → stress test kursu (duplikaty, łatwe odpowiedzi,
 spójność języków).
 
