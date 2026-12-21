@@ -12,3 +12,15 @@ window.MOVILANG_CONFIG = {
 };
 // Перекидання зі старих адрес на головну. Тут, а не в index.html: CSP (файл _headers) блокує вбудовані <script>.
 (function () { var S = window.MOVILANG_SITE || {}; try { if (S.URL && (S.REDIRECT_FROM || []).indexOf(location.hostname) > -1) { location.replace(S.URL.replace(/\/$/, '') + location.pathname + location.search + location.hash); } } catch (e) {} })();
+/* Перший кадр: тема, мова й вигляд сторінки відомі ще до малювання — без «стрибка» макета (CSP не дозволяє вбудований <script>). */
+(function () {
+  var R = document.documentElement, g = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  var nv = String(navigator.language || '').slice(0, 2).toLowerCase(), l = g('ml_lang') || (nv === 'pl' || nv === 'en' ? nv : 'uk');
+  R.lang = l; R.setAttribute('data-target', g('ml_target') || 'en'); R.setAttribute('data-theme', g('ml_theme') || 'dark');
+  if (String(g('ml_v5') || '1') === '0') return;
+  R.setAttribute('data-v5', '1');
+  if (String(g('ml_arc') || '1') !== '0') R.setAttribute('data-arc', '1');
+  if (String(g('ml_ek') || '1') !== '0') R.setAttribute('data-ek', '1');
+  var u = g('ml_boot_u'), h = location.hash.replace(/^#\/?/, '');
+  if (!h && (!u || u === 'null')) R.setAttribute('data-shell', '1');
+})();

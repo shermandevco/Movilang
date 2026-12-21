@@ -172,8 +172,10 @@ try { THEME = localStorage.getItem('ml_theme') || 'dark'; } catch (e) {}
 function applyTheme() { document.documentElement.setAttribute('data-theme', THEME); }
 function toggleTheme() { THEME = THEME === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('ml_theme', THEME); } catch (e) {} applyTheme(); renderNav(); }
 applyTheme();
+function legalLinks() { var f = document.querySelector('footer'), o = document.getElementById('legalLinks'); if (!f) return; var h = '<span id="legalLinks" class="legal"><a href="/privacy.html">' + tx({uk:'Політика приватності', pl:'Polityka prywatności', en:'Privacy'}) + '</a> · <a href="/terms.html">' + tx({uk:'Умови', pl:'Regulamin', en:'Terms'}) + '</a> · <a href="/blog/">Blog</a> · <a href="#/support">' + tx({uk:'Допомога', pl:'Pomoc', en:'Help'}) + '</a> · <a href="#/gift">' + tx({uk:'Подарувати курс', pl:'Podaruj kurs', en:'Gift a course'}) + '</a></span>'; if (o) o.outerHTML = h; else f.insertAdjacentHTML('beforeend', h); }
 function applyStatic() {
-  document.documentElement.lang = LANG;
+  if (document.getElementById('legalLinks')) legalLinks();
+  document.documentElement.lang = LANG; document.documentElement.setAttribute('data-target', TARGET);
   var sl = tx({uk:'МОВИ ЧЕРЕЗ КІНО', pl:'JĘZYKI PRZEZ KINO', en:'LANGUAGES THROUGH CINEMA'}); var lg = document.querySelector('.logo small'); if (lg) lg.textContent = sl; var fs = document.getElementById('footSlogan'); if (fs) fs.textContent = '© 2026 MoviLang · ' + sl.charAt(0) + sl.slice(1).toLowerCase();
   var d = document.getElementById('discl'); if (d) d.textContent = LANG === 'pl' ? 'Tytuły filmów i seriali służą do opisu treści kursów; projekt nie jest powiązany z właścicielami praw.' : "Назви фільмів і серіалів використано для опису змісту курсів; проєкт не пов'язаний із правовласниками.";
   var b = document.getElementById('demoBar'); if (b) b.textContent = LANG === 'pl' ? 'Tryb demo: dane zapisują się tylko w tej przeglądarce. Admin: admin@movielang.demo / admin123' : 'Демо-режим: дані зберігаються лише в цьому браузері. Адмін: admin@movielang.demo / admin123';
@@ -234,7 +236,7 @@ function applyCustomTheme(ct) {
   var el = document.getElementById('customTheme');
   if (!el) { el = document.createElement('style'); el.id = 'customTheme'; document.head.appendChild(el); }
   el.textContent = themeCss(ct);
-  if (ct.fonts) { loadFont(ct.fonts.display); loadFont(ct.fonts.body); }
+  if (ct.fonts && !document.documentElement.hasAttribute('data-ek')) { loadFont(ct.fonts.display); loadFont(ct.fonts.body); }
 }
 
 var EN_SETTINGS = {hero_eyebrow:'Online language marathons · EN · PL · UA', hero_w1:'Watch.', hero_w2:'Understand.', hero_w3:'Speak.', hero_lead:'Learn English, Polish or Ukrainian through scenes from films and series. Pick the language you learn and the language of your hints, open a marathon and do short daily tasks: words from the scene, listening, subtitles with gaps, grammar and speaking.', plan1_name:'One film', plan1_text:'1 marathon of your choice\n7–10 lessons\nGlossary and flashcards\nCertificate after the final', plan2_name:'Film bundle', plan2_text:'3 marathons of your choice\nSpeaking tasks reviewed\nExtended glossary with audio\nKey can be given as a gift', plan3_name:'Subscription', plan3_price:'59 zł / month', plan3_text:'All marathons in the catalogue\nNew marathons every month\nOnline conversation club\nCancel in one click', buy_info:'To buy a key, write to us: info.movielang@gmail.com — the key arrives by email within an hour.', faq:'Do I need the film itself?|No. Lessons include scene descriptions and learning audio, and we create all tasks ourselves.\nWhich languages can I learn?|English, Polish and Ukrainian. Hints and explanations can be in any of the three.\nWhat is an access key?|A personal 12-character code. Enter it in your account to unlock a marathon.\nHow long is a lesson?|10–15 minutes.'};
@@ -3204,14 +3206,14 @@ document.addEventListener('click', function (e) { var b = e.target.closest && e.
 /* ---------- RODO: банер cookies + посилання у футері ---------- */
 (function () {
   var f = document.querySelector('footer');
-  if (f && !document.getElementById('legalLinks')) f.insertAdjacentHTML('beforeend', '<span id="legalLinks" class="legal"><a href="/privacy.html">Polityka prywatności</a> · <a href="/terms.html">Regulamin</a> · <a href="/blog/">Blog</a> · <a href="#/support">Pomoc</a> · <a href="#/gift">🎁 Prezent</a></span>');
+  legalLinks();
   if (lsGet('ml_cookie_ok', null)) return;
   /* pierwsza wizyta: najpierw okno wyboru języków, baner cookies dopiero po nim (nie dwa okna naraz) */
-  if (!LANG_SET) { window.ML_AFTER_LANG = show; return; }
+  if (!LANG_SET && !document.documentElement.hasAttribute('data-ek')) { window.ML_AFTER_LANG = show; return; }
   show();
   function show() {
   var b = document.createElement('div'); b.className = 'cookiebar'; b.setAttribute('role', 'dialog');
-  b.innerHTML = '<span>' + L3('Ми використовуємо лише необхідні файли cookie та локальне сховище браузера (вхід, налаштування, прогрес). Без реклами й трекерів.', 'Używamy wyłącznie niezbędnych plików cookie i pamięci przeglądarki (logowanie, ustawienia, postęp). Bez reklam i trackerów.', 'We only use essential cookies and browser storage (login, settings, progress). No ads or trackers.') + ' <a href="/privacy.html">' + L3('Детальніше', 'Więcej', 'More') + '</a></span><button class="btn btn-red btn-sm" type="button">OK</button>';
+  b.innerHTML = '<span>' + L3(document.documentElement.hasAttribute('data-ek') ? 'Лише необхідні cookie: вхід, налаштування, прогрес. Без реклами й трекерів.' : 'Ми використовуємо лише необхідні файли cookie та локальне сховище браузера (вхід, налаштування, прогрес). Без реклами й трекерів.', document.documentElement.hasAttribute('data-ek') ? 'Tylko niezbędne cookies: logowanie, ustawienia, postęp. Bez reklam i trackerów.' : 'Używamy wyłącznie niezbędnych plików cookie i pamięci przeglądarki (logowanie, ustawienia, postęp). Bez reklam i trackerów.', document.documentElement.hasAttribute('data-ek') ? 'Essential cookies only: login, settings, progress. No ads or trackers.' : 'We only use essential cookies and browser storage (login, settings, progress). No ads or trackers.') + ' <a href="/privacy.html">' + L3('Детальніше', 'Więcej', 'More') + '</a></span><button class="btn btn-red btn-sm" type="button">OK</button>';
   b.querySelector('button').onclick = function () { lsSet('ml_cookie_ok', Date.now()); b.remove(); };
   document.body.appendChild(b);
   }
@@ -4106,7 +4108,8 @@ function route() {
   var h = location.hash.replace(/^#\/?/, ''), parts = h.split('/'), p;
   var nav = ROUTE_LAST !== h; ROUTE_LAST = h;
   if (nav && parts[0] !== 'course' && parts[0] !== 'lesson') setAmbient(null);
-  if (nav) { $app.classList.remove('pg-in'); $app.classList.add('pg-leave'); window.scrollTo(0, 0); }
+  var shell = document.documentElement.hasAttribute('data-shell') && !USER && !h; /* головна вже на екрані: без затемнення і скелета */
+  if (nav && !shell) { $app.classList.remove('pg-in'); $app.classList.add('pg-leave'); window.scrollTo(0, 0); }
   if (API.libFail) p = Promise.reject(new Error('Failed to fetch'));
   else switch (parts[0]) {
     case '': p = viewHome(); break;
@@ -4137,27 +4140,29 @@ function route() {
     default: $app.innerHTML = t('<div class="page"><div class="empty">Сторінку не знайдено. <a href="#/">На головну</a></div></div>'); p = Promise.resolve();
   }
   if (nav) { var fxFirst = $app.firstElementChild, fxDoneP = false; Promise.resolve(p).then(function () { fxDoneP = true; }, function () { fxDoneP = true; });
-    setTimeout(function () { if (!fxDoneP && $app.firstElementChild === fxFirst) { $app.innerHTML = '<div class="page fx-skel" aria-busy="true"><i class="sk-h"></i><i></i><i class="sk-s"></i><div class="sk-grid"><i></i><i></i><i></i></div></div>'; $app.classList.remove('pg-leave'); } }, 160); }
+    setTimeout(function () { if (!fxDoneP && !shell && $app.firstElementChild === fxFirst) { $app.innerHTML = '<div class="page fx-skel" aria-busy="true"><i class="sk-h"></i><i></i><i class="sk-s"></i><div class="sk-grid"><i></i><i></i><i></i></div></div>'; $app.classList.remove('pg-leave'); } }, 160); }
   Promise.resolve(p).catch(function (e) { var m = String(e && e.message || e); if (/restricted|exceed_|quota|Failed to fetch|NetworkError/i.test(m)) { $app.innerHTML = '<div class="page"><div class="empty" style="display:grid;gap:10px;justify-items:center;text-align:center"><b style="font-size:22px">' + tx({uk:'Технічна перерва', pl:'Przerwa techniczna', en:'Scheduled maintenance'}) + '</b><span>' + tx({uk:'Ми оновлюємо сервер. Курси й прогрес у безпеці — спробуй за кілька хвилин.', pl:'Aktualizujemy serwer. Kursy i postępy są bezpieczne — spróbuj za kilka minut.', en:'We are updating the server. Courses and progress are safe — try again in a few minutes.'}) + '</span><button class="btn btn-red" type="button" data-reload>' + tx({uk:'Спробувати знову', pl:'Spróbuj ponownie', en:'Try again'}) + '</button></div></div>'; return; } $app.innerHTML = t('<div class="page"><div class="empty">Помилка: ') + esc(m) + '</div></div>'; })
-    .then(function () { if (!nav) return; $app.classList.remove('pg-leave'); void $app.offsetWidth; $app.classList.add('pg-in'); });
+    .then(function () { document.documentElement.removeAttribute('data-shell'); if (!nav || shell) return; $app.classList.remove('pg-leave'); void $app.offsetWidth; $app.classList.add('pg-in'); });
 }
 var ROUTE_LAST = null;
 window.addEventListener('hashchange', route);
 document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-reload]')) location.reload(); });
-$app.innerHTML = t('<div class="page"><p class="muted">Завантаження…</p></div>');
+var EK_HERO = document.getElementById('ekHero'); /* перший екран уже намальовано в index.html */
+if (!document.documentElement.hasAttribute('data-shell')) $app.innerHTML = t('<div class="page"><p class="muted">Завантаження…</p></div>');
 applyStatic();
 if (/[?&]preview=1/.test(location.search)) document.documentElement.classList.add('is-preview');
 /* Szybki start: jeśli znamy ustawienia i użytkownika z poprzedniej wizyty, rysujemy stronę od razu,
    a prawdziwe dane dociągamy w tle i odświeżamy widok tylko wtedy, gdy coś się zmieniło. */
 (function () {
+  var EKR = document.documentElement.hasAttribute('data-ek');
   var special = /access_token=|type=signup|#\/confirmed|error_description=/.test(location.hash);
   var cs = lsGet('ml_boot_s', null), cu = lsGet('ml_boot_u', undefined), fast = !special && cs && cu !== undefined, started = false;
   var uKey = function (u) { return u ? [u.id, u.role, u.name, u.gender].join('|') : ''; };
   function background() {
-    if (!LANG_SET) langModal(true);
+    if (!LANG_SET && !EKR) langModal(true); /* новий вигляд: мову обирають прямо на головній */
     setTimeout(function () { API.prefetch(); }, 300);
     setTimeout(processPendingWritings, 4000); setTimeout(processReplies, 9000); setInterval(function () { if (!document.hidden) processReplies(); }, 15 * 60 * 1000); setTimeout(loadTtsSet, 1500); setInterval(function () { if (!document.hidden) processPendingWritings(); }, 15 * 60 * 1000);
-    var idle = window.requestIdleCallback || function (f) { return setTimeout(f, 1800); }; idle(function () { loadJournals(); });
+    var idle = window.requestIdleCallback || function (f) { return setTimeout(f, 1800); }; if (!EKR) idle(function () { loadJournals(); }); /* щоденники вантажаться лише там, де потрібні */
   }
   /* mikrozadanie: reszta app.js (szablon 3, FX) musi się najpierw wykonać i podmienić widoki */
   if (fast) { USER = cu; SETTINGS = Object.assign({}, DEFAULT_SETTINGS, cs); Promise.resolve().then(function () { applyCustomTheme(); renderNav(); route(); started = true; }); }
@@ -4838,7 +4843,10 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') window.addEv
 
   /* ---------- pomocnicze ---------- */
   function src(c) { if (!c) return ''; if (c.poster_url && /^https:\/\//.test(c.poster_url)) return cdnPoster(c.poster_url); return POSTER_ART.indexOf(c.slug) > -1 ? 'assets/posters/' + c.slug + '.webp?v=3' : ''; }
-  function pst(c, cls) { var s = src(c); return '<div class="x-pst ' + (cls || '') + '">' + (s ? '<img src="' + esc(s) + '" alt="" loading="lazy" decoding="async">' : '<span>' + esc(tr(c, 'title')) + '</span>') + '</div>'; }
+  /* легкі копії локальних постерів: 160 / 360 / 600 px */
+  function small(s, w) { var m = /^assets\/posters\/([a-z0-9-]+)\.webp/.exec(s); return m ? '/assets/posters/s/' + m[1] + '-' + w + '.webp' : s; }
+  function imgOf(s, eager, sizes) { var sm = small(s, 360) !== s; return '<img src="' + esc(small(s, 360)) + '"' + (sm ? ' srcset="' + small(s, 360) + ' 360w,' + small(s, 600) + ' 600w" sizes="' + (sizes || '(max-width:700px) 46vw, 260px') + '"' : '') + ' alt="" width="600" height="800" ' + (eager ? 'fetchpriority="high"' : 'loading="lazy"') + ' decoding="async">'; }
+  function pst(c, cls) { var s = src(c); return '<div class="x-pst ' + (cls || '') + '">' + (s ? imgOf(s) : '<span>' + esc(tr(c, 'title')) + '</span>') + '</div>'; }
   var SV = function (d, w) { return '<svg viewBox="0 0 24 24" width="' + (w || 20) + '" height="' + (w || 20) + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
   var IC = {
     play:SV('<path d="M7 5v14l11-7z" fill="currentColor"/>'), arrow:SV('<path d="M5 12h14M13 6l6 6-6 6"/>'), check:SV('<path d="M5 12l5 5 9-10"/>'),
@@ -5024,7 +5032,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') window.addEv
     return API.listCourses(false).then(function (courses) {
       var feat = courses.filter(src).slice(-1)[0] || courses[0];
       $app.innerHTML = '<div class="x x-cat">' +
-        (feat ? '<section class="x-feat"><div class="x-feat-bg" aria-hidden="true" style="background-image:url(\'' + esc(src(feat)) + '\')"></div><div class="x-feat-in" data-r><span class="x-k">' + L('Прем’єра', 'Premiera', 'New release') + '</span><h1 class="x-h1">' + esc(tr(feat, 'title')) + '</h1><p class="x-lead">' + esc(String(tr(feat, 'description') || '').slice(0, 170)) + (String(tr(feat, 'description') || '').length > 170 ? '…' : '') + '</p><div class="x-cta"><a class="x-btn x-btn-a" href="#/course/' + esc(feat.id) + '">' + IC.play + L('Відкрити курс', 'Otwórz kurs', 'Open course') + '</a><span class="x-chip big">' + esc(feat.level || '') + '</span></div></div></section>' : '') +
+        (feat ? '<section class="x-feat"><div class="x-feat-bg" aria-hidden="true"' + (R.hasAttribute('data-ek') ? '>' + imgOf(src(feat), true, '(max-width:860px) 100vw, 480px') : ' style="background-image:url(\'' + esc(src(feat)) + '\')">') + '</div><div class="x-feat-in" data-r><span class="x-k">' + L('Прем’єра', 'Premiera', 'New release') + '</span><h1 class="x-h1">' + esc(tr(feat, 'title')) + '</h1><p class="x-lead">' + esc(String(tr(feat, 'description') || '').slice(0, 170)) + (String(tr(feat, 'description') || '').length > 170 ? '…' : '') + '</p><div class="x-cta"><a class="x-btn x-btn-a" href="#/course/' + esc(feat.id) + '">' + IC.play + L('Відкрити курс', 'Otwórz kurs', 'Open course') + '</a><span class="x-chip big">' + esc(feat.level || '') + '</span></div></div></section>' : '') +
         '<section class="x-sec"><div class="x-head" data-r><div><span class="x-k">' + L('Каталог', 'Katalog', 'Catalogue') + '</span><h2 class="x-h2">' + L('Фільми та серіали', 'Filmy i seriale', 'Films & series') + '</h2></div></div>' +
           '<div class="x-tools" data-r><label class="x-search">' + IC.search + '<input class="x-q" type="search" placeholder="' + esc(L('Пошук фільму чи серіалу…', 'Szukaj filmu lub serialu…', 'Search films and series…')) + '" aria-label="' + esc(L('Пошук курсу', 'Szukaj kursu', 'Search courses')) + '"></label>' + chips(courses, true) + '</div>' +
           '<div class="x-grid">' + courses.map(function (c) { return card(c); }).join('') + '</div><p class="x-none" hidden>' + L('Нічого не знайдено. Спробуй інший рівень.', 'Nic nie znaleziono. Spróbuj innego poziomu.', 'Nothing found. Try another level.') + '</p>' +
@@ -5045,7 +5053,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') window.addEv
       var cta = enrolled ? (next ? '<a class="x-btn x-btn-a" href="#/lesson/' + esc(next.id) + '">' + IC.play + (nDone ? L('Продовжити', 'Kontynuuj', 'Continue') : L('Почати курс', 'Zacznij kurs', 'Start the course')) + ' · ' + L('урок', 'lekcja', 'lesson') + ' ' + next.num + '</a>' : '<span class="x-chip big ok">' + IC.check + L('Курс пройдено', 'Kurs ukończony', 'Course completed') + '</span>')
         : (next ? '<a class="x-btn x-btn-a" href="#/lesson/' + esc(next.id) + '">' + IC.play + L('Безкоштовний урок 1', 'Darmowa lekcja 1', 'Free lesson 1') + '</a>' : '') + '<button type="button" class="x-btn x-btn-g" data-buy-course="' + esc(c.id) + '">' + L('Купити курс · ', 'Kup kurs · ', 'Buy course · ') + esc(c.price || '') + '</button>' + (USER ? '<a class="x-link" href="#/cabinet">' + L('Маю ключ', 'Mam klucz', 'I have a key') + IC.arrow + '</a>' : '');
       $app.innerHTML = '<div class="x x-course">' +
-        '<section class="x-chero"><div class="x-chero-bg" aria-hidden="true" style="background-image:url(\'' + esc(src(c)) + '\')"></div><div class="x-chero-in">' +
+        '<section class="x-chero"><div class="x-chero-bg" aria-hidden="true" style="background-image:url(\'' + esc(small(src(c), 160)) + '\')"></div><div class="x-chero-in">' +
           '<div class="x-chero-p" data-r>' + pst(c) + '</div><div class="x-chero-t" data-r><div class="x-chips-s"><span class="x-chip">' + esc(c.level || '') + '</span><span class="x-chip">' + (c.kind === 'series' ? L('Серіал', 'Serial', 'Series') : L('Фільм', 'Film', 'Film')) + '</span><span class="x-chip">' + ls.length + ' ' + L('уроків', 'lekcji', 'lessons') + '</span>' + (enrolled ? '<span class="x-chip ok">' + IC.check + L('Відкрито', 'Odblokowany', 'Unlocked') + '</span>' : '') + '</div>' +
           '<h1 class="x-h1">' + esc(tr(c, 'title')) + '</h1><p class="x-lead">' + esc(tr(c, 'description') || '') + '</p><div class="x-cta">' + cta + '</div></div>' +
           (enrolled ? '<div class="x-chero-r" data-r>' + ring(pct, 132, 12, Math.round(pct * 100) + '%') + '<b class="x-ring-t">' + Math.round(pct * 100) + '%</b><span>' + nDone + ' / ' + ls.length + ' ' + L('уроків', 'lekcji', 'lessons') + '</span></div>' : '') +
@@ -5128,10 +5136,116 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') window.addEv
     b.onclick = function () { b.disabled = true; API.listCourses(true).then(function (cs) { return Promise.all(cs.map(function (c) { return window.cdnPurge(c.id); })); }).then(function () { b.disabled = false; toast(L('Готово — копію оновлено', 'Gotowe — kopia odświeżona', 'Done — copy refreshed')); }, function () { b.disabled = false; }); };
     host.appendChild(b);
   }); };
+  /* =================== «ЕКРАН» 2026-12: головна як жива сцена (html[data-ek]) ===================
+     Перший екран лежить готовим у index.html (#ekHero), тут — лише його поведінка та решта сторінки. */
+  var EK_FILMS = {
+    'harry-potter-1': {s:{en:'Someone is [waiting] for you at the [castle] [tonight].', pl:'Ktoś [czeka] na ciebie w [zamku] [dziś w nocy].', uk:'[Сьогодні вночі] на тебе хтось [чекає] у [замку].'},
+      g:{en:['wait','castle','tonight'], pl:['czekać','zamek','dziś w nocy'], uk:['чекати','замок','сьогодні вночі']}, o:{en:[0,1,2], pl:[0,1,2], uk:[2,0,1]}},
+    'dune-1': {s:{en:'The [desert] never [forgets] your [footsteps].', pl:'[Pustynia] nigdy nie [zapomina] twoich [kroków].', uk:'[Пустеля] ніколи не [забуває] твоїх [кроків].'},
+      g:{en:['desert','forget','footsteps'], pl:['pustynia','zapominać','kroki'], uk:['пустеля','забувати','кроки']}},
+    'home-alone': {s:{en:'The [house] is [empty], and the [night] has just begun.', pl:'[Dom] jest [pusty], a [noc] dopiero się zaczyna.', uk:'[Дім] [порожній], а [ніч] тільки починається.'},
+      g:{en:['house','empty','night'], pl:['dom','pusty','noc'], uk:['дім','порожній','ніч']}},
+    'friends-s1': {s:{en:'[Save] me a [seat], I’ll [bring] the coffee.', pl:'[Zajmij] mi [miejsce], ja [przyniosę] kawę.', uk:'[Притримай] мені [місце], я [принесу] каву.'},
+      g:{en:['save, keep','seat','bring'], pl:['zająć','miejsce','przynieść'], uk:['притримати','місце','принести']}},
+    'vampire-diaries-1': {s:{en:'Never [invite] a [stranger] in after [dark].', pl:'Nigdy nie [zapraszaj] [nieznajomego] po [zmroku].', uk:'Ніколи не [запрошуй] [незнайомця] після [заходу сонця].'},
+      g:{en:['invite','stranger','dark, nightfall'], pl:['zapraszać','nieznajomy','zmrok'], uk:['запрошувати','незнайомець','захід сонця']}},
+    'himym-s1': {s:{en:'It’s [raining] again. Whose yellow [umbrella] is [this]?', pl:'Znowu [pada]. Czyj to [żółty] [parasol]?', uk:'Знову [дощить]. Чия це [жовта] [парасолька]?'},
+      g:{en:['rain','umbrella','yellow'], pl:['padać','parasol','żółty'], uk:['дощить','парасолька','жовтий']}, o:{en:[0,1,1], pl:[0,2,1], uk:[0,2,1]}}
+  };
+  EK_FILMS['himym-s1'].s.en = 'It’s [raining] again. Whose [yellow] [umbrella] is this?'; EK_FILMS['himym-s1'].o.en = [0, 2, 1];
+  function ekSeg(t) { var i = 0; return esc(t).replace(/\[([^\]]+)\]/g, function (_, w) { return '<button type="button" class="ek-w" data-w="' + (i++) + '">' + w + '</button>'; }); }
+  function ekGloss(film, i) { var f = EK_FILMS[film], k = f.o ? f.o[TARGET][i] : i, to = LANG === TARGET ? (TARGET === 'en' ? 'pl' : 'en') : LANG; return [f.g[TARGET][k], f.g[to][k]]; }
+  function ekTip(h, b) {
+    var tip = h.querySelector('.ek-tip'); h.querySelectorAll('.ek-w.on').forEach(function (x) { if (x !== b) x.classList.remove('on'); });
+    if (!b || b.classList.contains('on')) { if (b) b.classList.remove('on'); tip.hidden = true; return; }
+    var g = ekGloss(h.dataset.film, +b.dataset.w); b.classList.add('on'); tip.innerHTML = '<b>' + esc(g[1]) + '</b><small>' + esc(g[0]) + '</small>'; tip.hidden = false;
+    var sc = h.querySelector('.ek-screen').getBoundingClientRect(), r = b.getClientRects()[0], w = tip.offsetWidth, x = Math.max(12, Math.min(sc.width - w - 12, r.left - sc.left + r.width / 2 - w / 2));
+    var top = h.querySelector('.ek-sub').getBoundingClientRect().top; tip.style.left = x + 'px'; tip.style.bottom = (sc.bottom - top + 10) + 'px';
+  }
+  function ekFilm(h, film) {
+    if (h.dataset.film === film) return; ekTip(h, null); h.dataset.film = film;
+    h.querySelectorAll('.ek-fr').forEach(function (b) { b.classList.toggle('on', b.dataset.film === film); b.setAttribute('aria-pressed', String(b.dataset.film === film)); });
+    h.querySelectorAll('.ek-sub [data-t]').forEach(function (s) { s.innerHTML = ekSeg(EK_FILMS[film].s[s.dataset.t]); });
+    var old = h.querySelector('.ek-img'), im = old.cloneNode(false), p = '/assets/posters/s/' + film; im.removeAttribute('fetchpriority'); im.classList.add('nx'); im.srcset = p + '-360.webp 360w,' + p + '-600.webp 600w'; im.src = p + '-600.webp';
+    var put = function () { if (h.dataset.film !== film) return; h.querySelectorAll('.ek-img.gone').forEach(function (x) { x.remove(); }); old = h.querySelector('.ek-img'); old.after(im); void im.offsetWidth; im.classList.remove('nx'); old.classList.add('gone'); setTimeout(function () { old.remove(); }, RM ? 0 : 650); };
+    im.decode ? im.decode().then(put, put) : put();
+  }
+  function ekSync(h) { h.querySelectorAll('[data-tg]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.tg === TARGET)); }); h.querySelectorAll('[data-sp]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.sp === LANG)); }); }
+  function ekBind(h) {
+    ekSync(h); if (h._b) return; h._b = 1;
+    h.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) { if (!e.target.closest('a')) ekTip(h, null); return; }
+      h._touched = 1;
+      if (b.classList.contains('ek-w')) ekTip(h, b);
+      else if (b.dataset.film) ekFilm(h, b.dataset.film);
+      else if (b.dataset.tg) { ekTip(h, null); setLangs(b.dataset.tg, LANG); }
+      else if (b.dataset.sp) { ekTip(h, null); setLangs(TARGET, b.dataset.sp); }
+    });
+    /* один раз показуємо, що слова можна торкатися */
+    setTimeout(function () { if (h._touched || !h.isConnected || scrollY > 200) return; var w = h.querySelector('.ek-sub [data-t="' + TARGET + '"] .ek-w[data-w="1"]'); if (w) ekTip(h, w); }, 1600);
+  }
+  /* --- міні-урок на головній: три справжні типи завдань --- */
+  var EK_TRY = {
+    en:{gap:['She', 'the door and saw the snow.', ['opened', 'opening', 'open']], ord:['This is a very old castle', ['a','castle','This','old','is','very']], cho:['A light goes on in the tower.', ['I go inside.', 'I wait by the lake.'], ['The door is open. Someone has made two cups of tea.', 'A boat comes closer. There is a letter in it, with your name.']]},
+    pl:{gap:['Ona', 'drzwi i zobaczyła śnieg.', ['otworzyła', 'otworzyć', 'otwieram']], ord:['To jest bardzo stary zamek', ['zamek','bardzo','To','stary','jest']], cho:['W wieży zapala się światło.', ['Wchodzę do środka.', 'Czekam nad jeziorem.'], ['Drzwi są otwarte. Ktoś zrobił dwie herbaty.', 'Podpływa łódź. W środku jest list z twoim imieniem.']]},
+    uk:{gap:['Вона', 'двері й побачила сніг.', ['відчинила', 'відчинити', 'відчиняю']], ord:['Це дуже старий замок', ['замок','старий','Це','дуже']], cho:['У вежі вмикається світло.', ['Я заходжу всередину.', 'Я чекаю біля озера.'], ['Двері відчинені. Хтось приготував два чаї.', 'Підпливає човен. У ньому лист із твоїм ім’ям.']]}
+  };
+  function ekTry(box) {
+    var D = EK_TRY[TARGET], st = 0, n = 3;
+    function head(k) { return '<div class="ek-tp" role="img" aria-label="' + (st + 1) + ' / ' + n + '">' + [0, 1, 2].map(function (i) { return '<i class="' + (i < st ? 'd' : i === st ? 'n' : '') + '"></i>'; }).join('') + '</div><p class="ek-tk">' + k + '</p>'; }
+    function done(msg) { var f = box.querySelector('.ek-tf'); f.innerHTML = '<span>' + msg + '</span><button type="button" class="x-btn x-btn-a">' + (st < n - 1 ? L('Далі', 'Dalej', 'Next') : L('Готово', 'Gotowe', 'Done')) + '</button>'; f.classList.add('on'); f.querySelector('button').onclick = function () { st++; draw(true); }; }
+    function draw(focus) {
+      if (st === 0) {
+        box.innerHTML = head(L('Обери правильну форму', 'Wybierz poprawną formę', 'Pick the right form')) + '<p class="ek-tq" lang="' + TARGET + '">' + esc(D.gap[0]) + ' <u>&nbsp;</u> ' + esc(D.gap[1]) + '</p><div class="ek-to">' + [1, 0, 2].map(function (i) { return '<button type="button" data-i="' + i + '" lang="' + TARGET + '">' + esc(D.gap[2][i]) + '</button>'; }).join('') + '</div><div class="ek-tf" aria-live="polite"></div>';
+        box.querySelectorAll('.ek-to button').forEach(function (b) { b.onclick = function () { if (+b.dataset.i) { b.classList.add('no'); b.disabled = true; return; } b.classList.add('ok'); var u = box.querySelector('u'); u.textContent = D.gap[2][0]; u.className = 'ok'; box.querySelectorAll('.ek-to button').forEach(function (x) { x.disabled = true; }); done(L('Так, це минулий час.', 'Tak, to czas przeszły.', 'Yes, that’s the past tense.')); }; });
+      } else if (st === 1) {
+        var ans = D.ord[0].split(' '), got = [];
+        box.innerHTML = head(L('Склади репліку', 'Ułóż kwestię', 'Build the line')) + '<p class="ek-tl" aria-live="polite"></p><div class="ek-to ek-tw">' + D.ord[1].map(function (w, i) { return '<button type="button" data-i="' + i + '" lang="' + TARGET + '">' + esc(w) + '</button>'; }).join('') + '</div><div class="ek-tf" aria-live="polite"></div>';
+        var line = box.querySelector('.ek-tl'), show = function () { line.innerHTML = got.map(function (w) { return '<span>' + esc(w) + '</span>'; }).join('') || '<em>' + L('Торкайся слів по порядку', 'Dotykaj słów po kolei', 'Tap the words in order') + '</em>'; }; show();
+        box.querySelectorAll('.ek-tw button').forEach(function (b) { b.onclick = function () { var w = D.ord[1][+b.dataset.i]; if (w !== ans[got.length]) { b.classList.remove('sh'); void b.offsetWidth; b.classList.add('sh'); return; } got.push(w); b.disabled = true; b.classList.add('used'); show(); if (got.length === ans.length) { line.classList.add('ok'); done(L('Репліка готова.', 'Kwestia gotowa.', 'The line is ready.')); } }; });
+      } else if (st === 2) {
+        box.innerHTML = head(L('Ти вирішуєш', 'Ty decydujesz', 'You decide')) + '<p class="ek-tq" lang="' + TARGET + '">' + esc(D.cho[0]) + '</p><div class="ek-to ek-tc">' + D.cho[1].map(function (w, i) { return '<button type="button" data-i="' + i + '" lang="' + TARGET + '">' + esc(w) + '</button>'; }).join('') + '</div><div class="ek-tf" aria-live="polite"></div>';
+        box.querySelectorAll('.ek-tc button').forEach(function (b) { b.onclick = function () { box.querySelectorAll('.ek-tc button').forEach(function (x) { x.disabled = true; x.classList.toggle('ok', x === b); }); box.querySelector('.ek-tq').textContent = D.cho[2][+b.dataset.i]; done(L('У курсі герої пам’ятають твій вибір.', 'W kursie bohaterowie pamiętają twój wybór.', 'In the course, characters remember your choice.')); }; });
+      } else {
+        box.innerHTML = head(L('Три завдання позаду', 'Trzy zadania za tobą', 'Three tasks done')) + '<p class="ek-tq">' + L('Повний перший урок — 15 хвилин, без реєстрації.', 'Cała pierwsza lekcja — 15 minut, bez rejestracji.', 'The full first lesson takes 15 minutes, no sign-up.') + '</p><div class="ek-cta"><a class="x-btn x-btn-a" href="#/trial">' + L('Почати безкоштовний урок', 'Zacznij darmową lekcję', 'Start a free lesson') + '</a></div>';
+      }
+      if (focus) { var b0 = box.querySelector('.ek-to button, .ek-cta a'); if (b0) b0.focus({preventScroll:true}); }
+    }
+    draw();
+  }
+  function ekPlans(one, bundle, courses) {
+    var li = function (a) { return '<ul>' + a.map(function (t) { return '<li>' + IC.check + t + '</li>'; }).join('') + '</ul>'; };
+    return '<div class="ek-plans"><div class="ek-plan hot"><h3>' + L('Усі курси', 'Wszystkie kursy', 'All courses') + '</h3><div class="x-price">' + esc(bundle) + '</div>' + li([courses.length + ' ' + kursyN(courses.length) + L(' і всі нові прем’єри', ' i wszystkie nowe premiery', ' and every new release'), L('Англійська, польська й українська', 'Angielski, polski i ukraiński', 'English, Polish and Ukrainian'), L('Доступ назавжди, без підписки', 'Dostęp na zawsze, bez subskrypcji', 'Lifetime access, no subscription')]) + '<button type="button" class="x-btn x-btn-a" data-buy-bundle>' + L('Купити всі курси', 'Kup wszystkie kursy', 'Buy all courses') + '</button></div>' +
+      '<div class="ek-plan"><h3>' + L('Один курс', 'Jeden kurs', 'One course') + '</h3><div class="x-price"><small>' + L('від ', 'od ', 'from ') + '</small>' + esc(one) + '</div>' + li([L('Усі 36 уроків курсу', 'Wszystkie 36 lekcji kursu', 'All 36 lessons of the course'), L('Сертифікат після іспиту', 'Certyfikat po egzaminie', 'Certificate after the exam'), L('Доступ назавжди', 'Dostęp na zawsze', 'Lifetime access')]) + '<a class="x-btn x-btn-g" href="#/catalog">' + L('Обрати курс', 'Wybierz kurs', 'Choose a course') + '</a></div></div>' +
+      '<p class="x-pay">' + L('Картка, BLIK, Apple Pay, Google Pay.', 'Karta, BLIK, Apple Pay, Google Pay.', 'Card, BLIK, Apple Pay, Google Pay.') + ' <a href="#/gift">' + L('Подарувати курс', 'Podaruj kurs', 'Gift a course') + '</a></p>';
+  }
+  function viewHomeE() {
+    var hero = EK_HERO; if (!hero) return viewHomeX();
+    var page = $app.querySelector('.x-ek');
+    if (!page || !hero.isConnected || hero.parentNode !== page) { page = document.createElement('div'); page.className = 'x x-ek'; $app.innerHTML = ''; page.appendChild(hero); $app.appendChild(page); }
+    ekBind(hero);
+    return API.listCourses(false).then(function (courses) {
+      if (!page.isConnected) return;
+      while (hero.nextSibling) hero.nextSibling.remove();
+      var bundle = (SETTINGS && SETTINGS.bundle_price) || '149 zł', paid = courses.filter(function (c) { return !isFreeCourse(c); });
+      var one = paid.map(function (c) { return c.price || ''; }).sort(function (a, b) { return parseFloat(a) - parseFloat(b); })[0] || '49 zł';
+      var lessons = courses.reduce(function (s, c) { return s + (c.lessons_count || 0); }, 0);
+      var more = [[L('Слухаєш і повторюєш', 'Słuchasz i powtarzasz', 'Listen and repeat'), L('Мікрофон порівнює твою вимову з реплікою.', 'Mikrofon porównuje twoją wymowę z kwestią.', 'The mic compares your pronunciation with the line.')],
+        [L('Слова повертаються вчасно', 'Słówka wracają na czas', 'Words come back on time'), L('Нове слово з’явиться знову перед тим, як ти його забудеш.', 'Nowe słówko wróci, zanim zdążysz je zapomnieć.', 'A new word reappears just before you’d forget it.')],
+        [L('Пишеш як герой', 'Piszesz jako bohater', 'Write as a character'), L('Лист, щоденник або репортаж зі світу фільму.', 'List, dziennik albo reportaż ze świata filmu.', 'A letter, a diary or a report from the film’s world.')]];
+      var o = document.createElement('div'); o.className = 'ek-rest';
+      o.innerHTML = '<section class="x-sec ek-films"><div class="x-head"><h2 class="x-h2">' + L('Обери свою історію', 'Wybierz swoją historię', 'Pick your story') + '</h2><p class="ek-sum">' + courses.length + ' ' + kursyN(courses.length) + ', ' + lessons + ' ' + L('уроків, рівні A1–C1', 'lekcji, poziomy A1–C1', 'lessons, levels A1–C1') + '</p></div><div class="ek-rail" tabindex="0" role="region" aria-label="' + esc(L('Курси', 'Kursy', 'Courses')) + '">' + courses.map(function (c) { return card(c); }).join('') + '</div><a class="x-link" href="#/catalog">' + L('Увесь каталог', 'Cały katalog', 'Full catalogue') + IC.arrow + '</a></section>' +
+        '<section class="x-sec ek-try"><div class="ek-try-t"><h2 class="x-h2">' + L('Спробуй просто тут', 'Spróbuj od razu', 'Try it right here') + '</h2><p class="ek-lead">' + L('Три завдання зі справжнього уроку. Займе хвилину.', 'Trzy zadania z prawdziwej lekcji. Zajmie to minutę.', 'Three tasks from a real lesson. It takes a minute.') + '</p><dl>' + more.map(function (m) { return '<div><dt>' + m[0] + '</dt><dd>' + m[1] + '</dd></div>'; }).join('') + '</dl></div><div class="ek-task" id="ekTask"></div></section>' +
+        '<section class="x-sec" id="pricing"><div class="x-head"><h2 class="x-h2">' + L('Платиш один раз', 'Płacisz raz', 'Pay once') + '</h2></div>' + ekPlans(one, bundle, courses) + '</section>' +
+        '<section class="x-sec x-faq"><h2 class="x-h2">' + L('Питання', 'Pytania', 'Questions') + '</h2>' + (typeof faqHtml === 'function' ? faqHtml() : '') + '</section>';
+      page.appendChild(o); ekTry(o.querySelector('#ekTask')); life(page);
+    });
+  }
+
   /* ---------- podpięcie widoków ---------- */
   var OLD_ONCE = false;
   var _home = viewHome, _cat = viewCatalog, _course = viewCourse, _cab = viewCabinet;
-  viewHome = function () { return USER ? viewDashX().then(arcDash) : viewHomeX().then(arcHome); };
+  viewHome = function () { return USER ? viewDashX().then(arcDash) : R.hasAttribute('data-ek') ? viewHomeE() : viewHomeX().then(arcHome); };
   /* «Аркада»: парад улюбленців курсів у hero головної та на дашборді */
   function arcParade(courses) {
     var seen = {}, out = '';
@@ -5193,6 +5307,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') window.addEv
       var bundle = (SETTINGS && SETTINGS.bundle_price) || '149 zł';
       var paid = courses.filter(function (c) { return !isFreeCourse(c); });
       var one = (paid[0] || {}).price || '49 zł';
+      if (R.hasAttribute('data-ek')) { one = paid.map(function (c) { return c.price || ''; }).sort(function (a, b) { return parseFloat(a) - parseFloat(b); })[0] || one; $app.innerHTML = '<div class="x"><section class="x-sec" id="pricing"><div class="x-head"><div><span class="x-k" hidden></span><h2 class="x-h2">' + L('Платиш один раз', 'Płacisz raz', 'Pay once') + '</h2></div></div>' + ekPlans(one, bundle, courses) + '</section><section class="x-sec x-faq"><h2 class="x-h2">' + L('Питання', 'Pytania', 'Questions') + '</h2>' + (typeof faqHtml === 'function' ? faqHtml() : '') + '</section></div>'; life($app); return; }
       $app.innerHTML = '<div class="x"><section class="x-sec" id="pricing"><div class="x-head"><div><span class="x-k">' + L('Ціни', 'Cennik', 'Pricing') + '</span><h2 class="x-h2">' + L('Платиш один раз. Назавжди.', 'Płacisz raz. Na zawsze.', 'Pay once. Keep it forever.') + '</h2></div></div><div class="x-plans">' +
         '<div class="x-plan" data-r data-tilt><span class="x-k">' + L('Один курс', 'Jeden kurs', 'One course') + '</span><div class="x-price">' + esc(one) + '</div><ul><li>' + IC.check + L('Усі уроки курсу', 'Wszystkie lekcje kursu', 'Every lesson in the course') + '</li><li>' + IC.check + L('Перший урок безкоштовно', 'Pierwsza lekcja za darmo', 'First lesson free') + '</li><li>' + IC.check + L('Сертифікат', 'Certyfikat', 'Certificate') + '</li><li>' + IC.check + L('Доступ назавжди', 'Dostęp na zawsze', 'Lifetime access') + '</li></ul><a class="x-btn x-btn-g" href="#/catalog">' + L('Обрати курс', 'Wybierz kurs', 'Choose a course') + '</a></div>' +
         '<div class="x-plan hot" data-r data-tilt style="--d:120ms"><span class="x-badge">' + L('Найвигідніше', 'Najkorzystniej', 'Best value') + '</span><span class="x-k">' + L('Усі курси', 'Wszystkie kursy', 'All courses') + '</span><div class="x-price">' + esc(bundle) + '</div><ul><li>' + IC.check + courses.length + ' ' + kursyN(courses.length) + L(' + нові прем’єри', ' + nowe premiery', ' + new releases') + '</li><li>' + IC.check + L('Англійська, польська, українська', 'Angielski, polski, ukraiński', 'English, Polish, Ukrainian') + '</li><li>' + IC.check + L('Без підписки', 'Bez subskrypcji', 'No subscription') + '</li></ul><button type="button" class="x-btn x-btn-a" data-buy-bundle>' + L('Купити пакет', 'Kup pakiet', 'Buy the bundle') + '</button></div>' +
@@ -5226,7 +5341,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') window.addEv
   window.addEventListener('hashchange', function () { setTimeout(function () { if (!$app.querySelector('.x')) { scrollFns = scrollFns.filter(function () { return false; }); life($app); } }, 400); });
   /* przełącznik w stopce */
   document.addEventListener('DOMContentLoaded', addSwitch); setTimeout(addSwitch, 1500);
-  function addSwitch() { var f = document.querySelector('footer'); if (!f || document.getElementById('xSw')) return; var a = document.createElement('a'); a.id = 'xSw'; a.href = '#'; a.className = 'x-sw'; a.textContent = L('Повернути старий вигляд', 'Wróć do starego wyglądu', 'Back to the old look'); a.onclick = function (e) { e.preventDefault(); lsSet('ml_v5', '0'); location.reload(); }; f.appendChild(a); var b = document.createElement('a'); b.id = 'arcSw'; b.href = '#'; b.className = 'x-sw'; var on = R.hasAttribute('data-arc'); b.textContent = on ? L('Дизайн «Кіноніч»', 'Wygląd «Kinowa noc»', '«Movie night» look') : L('Дизайн «Аркада» 🎮', 'Wygląd «Arkada» 🎮', '«Arcade» look 🎮'); b.style.marginLeft = '14px'; b.onclick = function (e) { e.preventDefault(); lsSet('ml_arc', on ? '0' : '1'); location.reload(); }; f.appendChild(b); }
+  function addSwitch() { var f = document.querySelector('footer'); if (!f || document.getElementById('xSw')) return; var a = document.createElement('a'); a.id = 'xSw'; a.href = '#'; a.className = 'x-sw'; a.textContent = L('Повернути старий вигляд', 'Wróć do starego wyglądu', 'Back to the old look'); a.onclick = function (e) { e.preventDefault(); lsSet('ml_v5', '0'); location.reload(); }; if (R.hasAttribute('data-ek')) { a.textContent = L('Попередній вигляд', 'Poprzedni wygląd', 'Previous look'); a.onclick = function (e) { e.preventDefault(); lsSet('ml_ek', '0'); location.reload(); }; f.appendChild(a); return; } f.appendChild(a); var n = document.createElement('a'); n.href = '#'; n.className = 'x-sw'; n.style.marginRight = '14px'; n.textContent = L('Новий вигляд', 'Nowy wygląd', 'New look'); n.onclick = function (e) { e.preventDefault(); lsSet('ml_ek', '1'); location.reload(); }; f.appendChild(n); var b = document.createElement('a'); b.id = 'arcSw'; b.href = '#'; b.className = 'x-sw'; var on = R.hasAttribute('data-arc'); b.textContent = on ? L('Дизайн «Кіноніч»', 'Wygląd «Kinowa noc»', '«Movie night» look') : L('Дизайн «Аркада» 🎮', 'Wygląd «Arkada» 🎮', '«Arcade» look 🎮'); b.style.marginLeft = '14px'; b.onclick = function (e) { e.preventDefault(); lsSet('ml_arc', on ? '0' : '1'); location.reload(); }; f.appendChild(b); }
   try { ROUTE_LAST = null; } catch (e) {}
 })();
 
