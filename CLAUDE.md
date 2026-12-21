@@ -19,3 +19,9 @@ Właściciel prosi: pilnuj limitów i zatrzymaj się, zanim się zbliżymy.
 - Progi: **≥ 70%** dowolnego limitu → powiedz właścicielowi wprost i zaproponuj sprzątanie (np. stare kopie w `lesson_backups`);
   **≥ 80%** → ZATRZYMAJ pracę, która zwiększa zużycie, i czekaj na decyzję właściciela.
 - Masowa zmiana lekcji = najpierw oszacuj przyrost (kopia ≈ rozmiar zmienianych wierszy), potem działaj.
+
+## Збірка / build (вигляд «Екран», гілка opus56)
+Сайт вантажить стиснуті файли: `app.min.js`, `world.min.js`, `pets.min.js`, `eco.min.js`, `app.min.css`.
+Після КОЖНОЇ правки `app.js`, `world.js`, `pets.js`, `eco.js` або `styles*.css`: `sh tools/build.sh`, потім підняти `?v=` в index.html.
+Новий вигляд — `styles-ekran.css` + блок «ЕКРАН» в app.js + `#ekHero` в index.html; вимикач `localStorage ml_ek = "0"`.
+Новий постер курсу: додати легкі копії в `assets/posters/s/` (`<slug>-160/360/600.webp`).

@@ -5225,6 +5225,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') window.addEv
     var hero = EK_HERO; if (!hero) return viewHomeX();
     $app.setAttribute('data-live', '1'); var page = $app.querySelector('.x-ek');
     if (!page || !hero.isConnected || hero.parentNode !== page) { page = document.createElement('div'); page.className = 'x x-ek'; $app.innerHTML = ''; page.appendChild(hero); $app.appendChild(page); }
+    [].slice.call($app.children).forEach(function (n) { if (n !== page) n.remove(); }); /* SEO-текст був потрібен лише до запуску */
     ekBind(hero);
     return API.listCourses(false).then(function (courses) {
       if (!page.isConnected) return;
