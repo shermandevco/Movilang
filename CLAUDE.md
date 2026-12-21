@@ -25,3 +25,8 @@ Właściciel prosi: pilnuj limitów i zatrzymaj się, zanim się zbliżymy.
 Після КОЖНОЇ правки `app.js`, `world.js`, `pets.js`, `eco.js` або `styles*.css`: `sh tools/build.sh`, потім підняти `?v=` в index.html.
 Новий вигляд — `styles-ekran.css` + блок «ЕКРАН» в app.js + `#ekHero` в index.html; вимикач `localStorage ml_ek = "0"`.
 Новий постер курсу: додати легкі копії в `assets/posters/s/` (`<slug>-160/360/600.webp`).
+
+## Покажчик уроків (швидкість входу)
+Головна, кабінет, адмінка й сторінка курсу беруть назви уроків із `content/lesson-index.json` (`API.listLessonsIdx`), а НЕ повні уроки (~6 МБ на курс).
+Не викликай `API.listLessons` там, де потрібні лише назви/номери. Після додавання курсу чи перейменування уроків:
+`python3 tools/build_lesson_index.py`, підняти `LIDX_V` в app.js, далі звичайна збірка.

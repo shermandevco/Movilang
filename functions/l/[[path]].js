@@ -36,7 +36,10 @@ async function isAdmin(auth) {
   return p[0] && p[0].role === "admin";
 }
 
-export async function onRequest({ request, env, params }) {
+// Kopia nowsza niż BUST, ale starsza niż TTL: oddajemy ją od razu, a świeżą dociągamy w tle (uczeń nigdy nie czeka na bazę).
+function usable(obj) { const ts = Number(obj && obj.customMetadata && obj.customMetadata.ts || 0); return ts > BUST; }
+
+export async function onRequest({ request, env, params, waitUntil }) {
   const parts = [].concat(params.path || []);
   if (!env.AUDIO) return new Response("R2 binding missing", { status: 503 });
   const auth = request.headers.get("Authorization") || "";
@@ -67,6 +70,10 @@ export async function onRequest({ request, env, params }) {
     const key = "lx/lesson/" + id + ".json";
     const obj = await R2.get(key);
     if (obj && fresh(obj)) return new Response(obj.body, { headers: JSON_H });
+    if (obj && usable(obj)) {
+      waitUntil(sbJson("/rest/v1/lessons?select=*&id=eq." + id, auth).then(r => r[0] && R2.put(key, JSON.stringify(r[0]), { customMetadata: { ts: String(Date.now()), cid: r[0].course_id } })).catch(() => {}));
+      return new Response(obj.body, { headers: JSON_H });
+    }
     const rows = await sbJson("/rest/v1/lessons?select=*&id=eq." + id, auth).catch(() => null);
     if (!rows) return obj ? new Response(obj.body, { headers: JSON_H }) : new Response("upstream", { status: 502 });
     if (!rows[0]) return new Response("null", { status: 404, headers: JSON_H });
@@ -81,6 +88,10 @@ export async function onRequest({ request, env, params }) {
     const key = "lx/course/" + id + ".json";
     const obj = await R2.get(key);
     if (obj && fresh(obj)) return new Response(obj.body, { headers: JSON_H });
+    if (obj && usable(obj)) {
+      waitUntil(sbJson("/rest/v1/lessons?select=*&course_id=eq." + id + "&order=num.asc", auth).then(r => r.length && R2.put(key, JSON.stringify(r), { customMetadata: { ts: String(Date.now()) } })).catch(() => {}));
+      return new Response(obj.body, { headers: JSON_H });
+    }
     const rows = await sbJson("/rest/v1/lessons?select=*&course_id=eq." + id + "&order=num.asc", auth).catch(() => null);
     if (!rows) return obj ? new Response(obj.body, { headers: JSON_H }) : new Response("upstream", { status: 502 });
     const body = JSON.stringify(rows);

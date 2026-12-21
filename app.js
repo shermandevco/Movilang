@@ -26,6 +26,7 @@ function ttsClean(t) { return String(t || '').replace(/<[^>]+>/g, '').replace(/_
 function ttsHash(str) { var h1 = 0xdeadbeef, h2 = 0x41c6ce57; for (var i = 0, ch; i < str.length; i++) { ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909); return (h2 >>> 0).toString(16).padStart(8, '0') + (h1 >>> 0).toString(16).padStart(8, '0'); }
 function ttsPath(code, clean) { return 'g/' + code + '/' + ttsHash(code + '|v3|' + clean) + '.wav'; }
 /* Wszystkie lekcje (admin) z kopii w Cloudflare R2 zamiast z Supabase — oszczędza limit transferu. */
+function allLessonsIdx() { return API.listCourses(true).then(function (cs) { return Promise.all(cs.map(function (c) { return API.listLessonsIdx(c.id).catch(function () { return []; }); })); }).then(function (a) { return [].concat.apply([], a).sort(function (x, y) { return x.num - y.num; }); }); }
 function allLessonsCdn() { return API.listCourses(true).then(function (cs) { return Promise.all(cs.map(function (c) { return API.listLessons(c.id).catch(function () { return []; }); })); }).then(function (a) { return [].concat.apply([], a).sort(function (x, y) { return x.num - y.num; }); }); }
 function loadTtsSet() { if (!API.ttsList) return; var c = lsGet('ml_tts_set', null); if (c && c.t > Date.now() - 12 * 3600e3 && Array.isArray(c.p)) { TTS_SET = {}; c.p.forEach(function (p) { TTS_SET[p] = 1; }); return; } API.ttsList().then(function (ps) { TTS_SET = {}; ps.forEach(function (p) { TTS_SET[p] = 1; }); lsSet('ml_tts_set', {t:Date.now(), p:ps}); }).catch(function () {}); }
 var SAY_LAST = {k:'', t:0};
@@ -177,7 +178,7 @@ function applyStatic() {
   if (document.getElementById('legalLinks')) legalLinks();
   document.documentElement.lang = LANG; document.documentElement.setAttribute('data-target', TARGET);
   var sl = tx({uk:'МОВИ ЧЕРЕЗ КІНО', pl:'JĘZYKI PRZEZ KINO', en:'LANGUAGES THROUGH CINEMA'}); var lg = document.querySelector('.logo small'); if (lg) lg.textContent = sl; var fs = document.getElementById('footSlogan'); if (fs) fs.textContent = '© 2026 MoviLang · ' + sl.charAt(0) + sl.slice(1).toLowerCase();
-  var d = document.getElementById('discl'); if (d) d.textContent = LANG === 'pl' ? 'Tytuły filmów i seriali służą do opisu treści kursów; projekt nie jest powiązany z właścicielami praw.' : "Назви фільмів і серіалів використано для опису змісту курсів; проєкт не пов'язаний із правовласниками.";
+  var d = document.getElementById('discl'); if (d) d.textContent = LANG === 'pl' ? 'Tytuły filmów i seriali służą do opisu treści kursów; projekt nie jest powiązany z właścicielami praw.' : LANG === 'en' ? 'Film and series titles describe the content of the courses; the project is not affiliated with the rights holders.' : "Назви фільмів і серіалів використано для опису змісту курсів; проєкт не пов'язаний із правовласниками.";
   var b = document.getElementById('demoBar'); if (b) b.textContent = LANG === 'pl' ? 'Tryb demo: dane zapisują się tylko w tej przeglądarce. Admin: admin@movielang.demo / admin123' : 'Демо-режим: дані зберігаються лише в цьому браузері. Адмін: admin@movielang.demo / admin123';
 }
 function tr(o, k) { if (!o) return ''; if (LANG === 'pl' && o[k + '_pl']) return o[k + '_pl']; if (LANG === 'en') return o[k + '_en'] || o[k + '_pl'] || o[k]; return o[k]; }
@@ -480,7 +481,7 @@ function SupabaseBackend(url, key) {
     myLangs: function () { return waitU().then(function () { if (!cachedUser) return []; return sb.from('enrollment_langs').select('*').eq('user_id', cachedUser.id).then(ok); }); },
     addLang: function (cid, tg, hidden) { return sb.from('enrollment_langs').upsert({user_id:cachedUser.id, course_id:cid, target:tg, hidden:!!hidden}).then(ok); },
     saveTimes: function (lessonId, score, tm) { if (!cachedUser) return Promise.resolve(false); return sb.from('task_times').insert({user_id:cachedUser.id, lesson_id:lessonId, target:TARGET, score:score, total_sec:tm.total, per_task:tm.per}).then(ok); },
-    adminAnalytics: function () { return Promise.all([sb.from('courses').select('*'), allLessonsCdn().then(function (d) { return {data:d}; }), sb.from('progress').select('*'), sb.from('progress_lang').select('*'), sb.from('task_times').select('*').limit(5000), sb.from('enrollment_langs').select('*')]).then(function (r) { r.forEach(ok); return {courses:r[0].data, lessons:r[1].data, progress:r[2].data, progress_lang:r[3].data, times:r[4].data, elangs:r[5].data}; }); },
+    adminAnalytics: function () { return Promise.all([sb.from('courses').select('*'), allLessonsIdx().then(function (d) { return {data:d}; }), sb.from('progress').select('*'), sb.from('progress_lang').select('*'), sb.from('task_times').select('*').limit(5000), sb.from('enrollment_langs').select('*')]).then(function (r) { r.forEach(ok); return {courses:r[0].data, lessons:r[1].data, progress:r[2].data, progress_lang:r[3].data, times:r[4].data, elangs:r[5].data}; }); },
     adminUser: function (uid) { return Promise.all([sb.from('profiles').select('*').eq('id', uid).maybeSingle(), sb.from('task_times').select('*').eq('user_id', uid).order('created_at', {ascending:false}).limit(2000), sb.from('progress').select('*').eq('user_id', uid), sb.from('progress_lang').select('*').eq('user_id', uid), sb.from('lessons').select('id,num,title,title_pl,title_en,course_id'), sb.from('courses').select('id,title,title_pl,title_en')]).then(function (r) { r.forEach(ok); return {user:r[0].data, times:r[1].data || [], progress:r[2].data || [], progress_lang:r[3].data || [], lessons:r[4].data || [], courses:r[5].data || []}; }); },
     adminTimes: function () { return Promise.all([sb.from('task_times').select('*').order('created_at', {ascending:false}).limit(300), sb.from('profiles').select('id,name,email'), sb.from('lessons').select('id,num,title,title_pl,title_en,course_id')]).then(function (r) { r.forEach(ok); return {times:r[0].data, users:r[1].data, lessons:r[2].data}; }); },
     adminSetProgress: function (lessonIds, tg, score) { var uid = cachedUser.id, now = new Date().toISOString(); var rows = lessonIds.map(function (lid) { var x = {user_id:uid, lesson_id:lid, score:score, retry_score:null, completed_at:now}; if (tg !== 'en') x.target = tg; return x; }); return sb.from(tg === 'en' ? 'progress' : 'progress_lang').upsert(rows).then(ok); },
@@ -527,7 +528,7 @@ if (API.mode === 'supabase' && API.sb) (function () {
 function cdnPoster(u) { var m = String(u || '').match(/\/storage\/v1\/object\/public\/posters\/([A-Za-z0-9._-]+)$/); return m ? '/l/p/' + m[1] : u; }
 /* ---- read cache: makes navigation instant after the first load ---- */
 (function () {
-  var C = {}, TTL = 5 * 60 * 1000, READS = {listCourses:1, getCourse:1, listLessons:1, getLesson:1, myEnrollments:1, myProgress:1, myLangs:1, getSettings:1, adminAnalytics:1, adminTimes:1};
+  var C = {}, TTL = 5 * 60 * 1000, READS = {listCourses:1, getCourse:1, listLessons:1, getLesson:1, myEnrollments:1, myProgress:1, myLangs:1, getSettings:1, adminAnalytics:1, adminTimes:1, adminData:1};
   var INV = {saveProgress:['myProgress'], adminSetProgress:['myProgress'], adminResetOwn:['myProgress'], activateKey:['myEnrollments','myProgress','listCourses'], removeCourse:['myEnrollments','myProgress'], addLang:['myLangs'], removeLang:['myLangs'], saveSettings:['getSettings'], ttsList:[], ttsAdd:[], token:[], knownList:[], setKnown:[], saveWriting:[], updateWriting:[], myWritings:[], saveTimes:[], adminUser:[], adminData:[], createKeys:[], deleteKey:[], setRole:[], listLessonsFull:[]};
   var keep = {getUser:1, mode:1, signIn:0};
   function memo(name, fn) { return function () { var k = name + '|' + JSON.stringify([].slice.call(arguments)) + ((name === 'myProgress' && !arguments.length) || name === 'listLessons' ? '|' + TARGET : ''), e = C[k];
@@ -556,7 +557,22 @@ function cdnPoster(u) { var m = String(u || '').match(/\/storage\/v1\/object\/pu
     return p;
   };
   API.clearCache = function () { C = {}; window.CHK_CACHE = null; };
-  API.prefetch = function () { Promise.all([API.listCourses(false), API.myEnrollments().catch(function () { return []; })]).then(function (r) { var mine = r[1] || []; r[0].forEach(function (c) { if (c.lessons_count && mine.indexOf(c.id) > -1) API.listLessons(c.id); }); }).catch(function () {}); };
+  /* Легкий покажчик уроків (content/lesson-index.json): назви й теми без завдань. Повний курс важить ~6 МБ, тож
+     головна, кабінет, сторінка курсу й адмінка беруть список звідси, а повний урок вантажиться лише коли його відкривають.
+     Після додавання курсу або зміни назв: python3 tools/build_lesson_index.py і підняти LIDX_V. */
+  var LIDX_V = '1', lidxP = null;
+  API.lessonIndex = function () {
+    if (!lidxP) lidxP = API.mode === 'demo' && !window.ML_LIDX ? Promise.resolve({}) : fetch('/content/lesson-index.json?v=' + LIDX_V).then(function (r) { if (!r.ok) throw new Error('idx'); return r.json(); }).catch(function () { lidxP = null; return {}; });
+    return lidxP;
+  };
+  API.listLessonsIdx = function (cid) {
+    return API.lessonIndex().then(function (ix) {
+      var a = ix[cid]; if (!a || !a.length) return API.listLessons(cid);
+      return a.map(function (r) { var v = Object.assign({}, r.v); r.l.forEach(function (k) { if (k !== 'en') v[k] = [{type:'quest'}]; });
+        return {id:r.id, course_id:cid, num:r.n, title:r.t[0], title_pl:r.t[1], title_en:r.t[2], grammar:r.g, scene:'', _lite:true, tasks:r.l.indexOf('en') > -1 ? [{type:'quest'}] : [], variants:v}; });
+    });
+  };
+  API.prefetch = function () { API.listCourses(false).catch(function () {}); API.lessonIndex(); };
 })();
 if (API.mode === 'demo' && !API.libFail) document.getElementById('demoBar').hidden = false;
 var USER = null, SETTINGS = DEFAULT_SETTINGS;
@@ -572,6 +588,18 @@ var MI = {
   more:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>'
 };
 function mActive() { var h = location.hash || '#/'; document.querySelectorAll('.mnav a[data-m]').forEach(function (a) { var m = a.dataset.m, on = m === '#/' ? (h === '#/' || h === '') : h.indexOf(m) === 0 || (m === '#/catalog' && h.indexOf('#/course') === 0) || (m === '#/trial' && h.indexOf('#/lesson') === 0); a.classList.toggle('on', on); }); }
+/* меню «титри»: ролі ліворуч, посилання праворуч */
+function ekMenuHtml(adm) {
+  var L = L3, row = function (k, href, t) { return '<a class="mt-r" href="' + href + '"><small>' + k + '</small><b>' + t + '</b></a>'; };
+  var sw = function (id, on, k, a, b) { return '<button type="button" class="mt-s" id="' + id + '" role="switch" aria-checked="' + on + '"><small>' + k + '</small><span class="ms-sw' + (on ? ' on' : '') + '"><i></i></span><span class="mt-v" data-a="' + esc(a) + '" data-b="' + esc(b) + '">' + (on ? a : b) + '</span></button>'; };
+  var yes = L('увімкнено', 'włączone', 'on'), no = L('вимкнено', 'wyłączone', 'off');
+  return '<div class="msheet mt"><div class="ms-grip" aria-hidden="true"></div>' +
+    (USER ? row(L('у головній ролі', 'w roli głównej', 'starring'), '#/cabinet', esc(String(USER.name || USER.email || '').split(/[\s@]/)[0])) + row(L('діалоги', 'dialogi', 'dialogue'), '#/chats', L('Чати з героями', 'Czaty z bohaterami', 'Character chats')) + row(L('слова', 'słowa', 'words'), '#/words', L('Мій словник', 'Mój słownik', 'My words')) + row(L('сценарій', 'scenariusz', 'script'), '#/guide', L('Граматика', 'Gramatyka', 'Grammar')) + row(L('у залі', 'na sali', 'audience'), '#/friends', L('Друзі', 'Znajomi', 'Friends')) + row(L('каса', 'kasa', 'box office'), '#/pricing', L('Ціни й ключі', 'Cennik i klucze', 'Prices & keys')) + (adm ? row(L('режисер', 'reżyser', 'director'), '#/admin', L('Адмін-панель', 'Panel admina', 'Admin panel')) : '')
+      : row(L('вхід', 'wejście', 'entrance'), '#/login', L('Увійти', 'Zaloguj się', 'Log in')) + row(L('уперше тут', 'pierwszy raz', 'first time'), '#/register', L('Створити кабінет', 'Załóż konto', 'Create an account')) + row(L('твій рівень', 'twój poziom', 'your level'), '#/test', L('Тест за 2 хвилини', 'Test w 2 minuty', '2-minute test')) + row(L('сценарій', 'scenariusz', 'script'), '#/guide', L('Граматика', 'Gramatyka', 'Grammar')) + row(L('каса', 'kasa', 'box office'), '#/pricing', L('Ціни', 'Cennik', 'Prices'))) +
+    '<div class="mt-set"><button type="button" class="mt-s" id="msLang"><small>' + L('мова', 'język', 'language') + '</small><span class="mt-v">' + esc(langName(TARGET)) + L(', підказки ', ', podpowiedzi ', ', hints ') + FLAG[LANG] + '</span></button>' +
+      sw('msTheme', THEME !== 'dark', L('світло в залі', 'światło na sali', 'house lights'), yes, no) + sw('msWt', !!lsGet('ml_wt_mode', false), L('переклад дотиком', 'tłumaczenie dotykiem', 'tap to translate'), yes, no) + (adm ? sw('msAdm', !!ADMIN_MODE, L('режим адміна', 'tryb admina', 'admin mode'), yes, no) : '') + '</div>' +
+    (USER ? '<button type="button" class="mt-out" id="msOut">' + L('Вийти з акаунта', 'Wyloguj się', 'Log out') + '</button>' : '') + '</div>';
+}
 function renderMobileNav() {
   var n = document.getElementById('mnav'); if (!n) { n = document.createElement('nav'); n.id = 'mnav'; n.className = 'mnav'; document.body.appendChild(n); window.addEventListener('hashchange', mActive); }
   var L = function (uk, pl, en) { return tx({uk:uk, pl:pl, en:en}); };
@@ -593,7 +621,7 @@ function renderMobileNav() {
     var head = USER
       ? '<div class="ms-prof"><div class="ms-top"><span class="ms-ava">' + esc((USER.name || '?')[0].toUpperCase()) + '</span><span class="ms-who"><b>' + esc(USER.name || '') + '</b><small>' + esc(USER.email || '') + '</small></span><a class="ms-fire' + (st.today ? '' : ' off') + '" href="#/cabinet" title="' + esc(L('Днів поспіль', 'Dni z rzędu', 'Day streak')) + '">🔥 ' + st.n + '</a></div><div id="contCard"></div></div>'
       : '<div class="ms-prof"><b style="font-size:17px">' + L('Вчи мову за фільмами', 'Ucz się języka z filmów', 'Learn from films') + '</b><div class="ms-auth"><a class="btn btn-red" href="#/register">' + L('Реєстрація', 'Rejestracja', 'Sign up') + '</a><a class="btn ms-ghost" href="#/login">' + L('Увійти', 'Zaloguj się', 'Log in') + '</a></div></div>';
-    var w = mbox('<div class="msheet ms2"><div class="ms-grip" aria-hidden="true"></div>' + head +
+    var w = mbox(document.documentElement.hasAttribute('data-ek') ? ekMenuHtml(adm) : '<div class="msheet ms2"><div class="ms-grip" aria-hidden="true"></div>' + head +
       (USER ? '<div class="ms-grp">' + link('#/cabinet', ic('#FFE9E1', '#C2391C', '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'), L('Кабінет і прогрес', 'Konto i postęp', 'Account & progress')) + '</div>' : '') +
       (USER ? '<div class="ms-h">' + L('Навчання', 'Nauka', 'Learning') + '</div><div class="ms-grp">' +
         link('#/chats', ic('#FFE9E1', '#C2391C', P.chat), L('Чати з героями', 'Czaty z bohaterami', 'Chats with characters')) +
@@ -661,7 +689,7 @@ function renderMobileNav() {
     if (USER) try { fillContinue(); } catch (e) {}
     w.addEventListener('click', function (e) { if (e.target.closest('a')) w.remove(); });
     w.querySelector('#msLang').onclick = function () { w.remove(); langModal(false); };
-    var flip = function (b) { var on = b.getAttribute('aria-checked') !== 'true'; b.setAttribute('aria-checked', on); b.querySelector('.ms-sw').classList.toggle('on', on); return on; };
+    var flip = function (b) { var on = b.getAttribute('aria-checked') !== 'true'; b.setAttribute('aria-checked', on); b.querySelector('.ms-sw').classList.toggle('on', on); var v = b.querySelector('.mt-v'); if (v) v.textContent = on ? v.dataset.a : v.dataset.b; return on; };
     w.querySelector('#msTheme').onclick = function () { flip(this); toggleTheme(); };
     w.querySelector('#msWt').onclick = function () { var on = flip(this); if (window.wtSet) window.wtSet(on); else lsSet('ml_wt_mode', on); };
     var ma = w.querySelector('#msAdm'); if (ma) ma.onclick = function () { flip(this); setAdminMode(!ADMIN_MODE); };
@@ -766,7 +794,7 @@ function fillContinue() {
     if (okd || !USER) return;
     return API.myEnrollments().then(function (cids) {
       if (!cids.length) return;
-      return Promise.all([API.listLessons(cids[0]), API.myProgress(), API.getCourse(cids[0])]).then(function (x) {
+      return Promise.all([API.listLessonsIdx(cids[0]), API.myProgress(), API.getCourse(cids[0])]).then(function (x) {
         var done = {}; x[1].forEach(function (pp) { done[pp.lesson_id] = 1; });
         var nx = x[0].filter(function (l) { return !done[l.id] && lessonTasks(l); })[0]; if (nx) show(nx, x[2], 0, 0);
       });
@@ -856,7 +884,7 @@ function viewCabinet() {
   return Promise.all([API.listCourses(true), API.myEnrollments(), API.myProgress('en'), API.myProgress('pl'), API.myProgress('uk'), API.myLangs()]).then(function (r) {
     var byT = {en:r[2], pl:r[3], uk:r[4]}, elangs = r[5];
     var courses = r[0], enr = r[1], started, prog;
-    var lessonPromises = enr.map(function (cid) { return API.listLessons(cid); });
+    var lessonPromises = enr.map(function (cid) { return API.listLessonsIdx(cid); });
     return Promise.all(lessonPromises).then(function (lessonLists) {
       var doneIds = {};
       var lessonIdsOf = {}; enr.forEach(function (cid, i) { lessonIdsOf[cid] = lessonLists[i].map(function (l) { return l.id; }); });
@@ -884,7 +912,7 @@ function viewCabinet() {
         t('<form class="form" id="keyForm" novalidate><label class="fl" for="keyInput">Активувати ключ<input class="inp" id="keyInput" placeholder="XXXX-XXXX-XXXX" maxlength="14" autocomplete="off" style="font-size:15px;padding:11px 12px"></label><button class="btn btn-red btn-sm" type="submit" style="justify-content:center">Активувати</button><div class="msg small" id="keyMsg" role="status"></div>') +
         (API.mode === 'demo' ? t('<p class="hint">Демо-ключ: HPS1-7KQ4-WZ9M</p>') : '') + '</form>' +
         (isAdm() ? t('<a class="btn btn-ghost btn-sm" href="#/admin" style="justify-content:center">Адмін-панель</a>') : '') + '</aside>' +
-        '<div class="dmain">' + (started.length > 1 ? '<div class="cabtabs">' + started.map(function (l) { var pr = byT[l], av = pr.length ? Math.round(pr.reduce(function (a, p) { return a + (+p.score || 0); }, 0) / pr.length) : 0; return '<button type="button" class="cabtab' + (l === CAB_T ? ' on' : '') + '" data-cab="' + l + '"><b>' + FLAG[l] + '</b><span>' + esc(langName(l)) + '</span><small>' + pr.length + ' ' + t('уроків') + (pr.length ? ' · ' + av + '%' : '') + '</small></button>'; }).join('') + '</div>' : (started.length ? '<p class="eyebrow" style="margin-bottom:12px">' + FLAG[CAB_T] + ' · ' + esc(langName(CAB_T)) + '</p>' : '')) + '<div class="stats"><div class="stat"><b>' + prog.length + t('</b><span>уроків пройдено</span></div><div class="stat"><b>') + avg + t('%</b><span>середній бал</span></div><div class="stat"><b>') + xp + t('</b><span>XP набрано</span></div><div class="stat"><b>') + Object.keys(days).length + t('</b><span>днів навчання</span></div></div>') +
+        '<div class="dmain">' + (started.length > 1 ? '<div class="cabtabs">' + started.map(function (l) { var pr = byT[l], av = pr.length ? Math.round(pr.reduce(function (a, p) { return a + (+p.score || 0); }, 0) / pr.length) : 0; return '<button type="button" class="cabtab' + (l === CAB_T ? ' on' : '') + '" data-cab="' + l + '"><b>' + FLAG[l] + '</b><span>' + esc(langName(l)) + '</span><small>' + pr.length + ' ' + tx({uk:'уроків', pl:'lekcji', en:'lessons'}) + (pr.length ? ' · ' + av + '%' : '') + '</small></button>'; }).join('') + '</div>' : (started.length ? '<p class="eyebrow" style="margin-bottom:12px">' + FLAG[CAB_T] + ' · ' + esc(langName(CAB_T)) + '</p>' : '')) + '<div class="stats"><div class="stat"><b>' + prog.length + t('</b><span>уроків пройдено</span></div><div class="stat"><b>') + avg + t('%</b><span>середній бал</span></div><div class="stat"><b>') + xp + t('</b><span>XP набрано</span></div><div class="stat"><b>') + Object.keys(days).length + t('</b><span>днів навчання</span></div></div>') +
         t('<div class="rows"><div class="box"><h4>Мої марафони</h4>') + (my || t('<div class="empty small">Марафонів ще немає. Активуй ключ або <a href="#/trial">пройди пробний урок</a>.</div>')) + t('<a class="btn btn-ghost btn-sm" href="#/catalog" style="justify-self:start">Каталог курсів</a></div>') +
         t('<div class="box"><h4>Досягнення</h4>') + '<a class="btn btn-red btn-sm ach-go" href="#/achievements">🏆 ' + tx({uk:'Мої нагороди і сертифікати', pl:'Moje nagrody i certyfikaty', en:'My rewards and certificates'}) + '</a>' + t('<div class="ach">') + medals.map(function (m) { return '<div class="medal' + (m[0] ? '' : ' off') + '"><span class="m" style="border-color:' + (m[0] ? 'var(--gold)' : 'var(--dim)') + ';color:' + (m[0] ? 'var(--gold)' : 'var(--dim)') + '">' + m[1] + '</span>' + m[2] + '</div>'; }).join('') + '</div>' +
         t('<h4>Останні уроки</h4><div class="done-list">') + (recent || t('<span class="muted">Ще немає пройдених уроків</span>')) + '</div></div></div></div></div></div>';
@@ -1035,7 +1063,7 @@ function viewAchievements() {
   if (!requireUser()) return Promise.resolve();
   return Promise.all([API.listCourses(true), API.myEnrollments(), API.myProgress('en'), API.myProgress('pl'), API.myProgress('uk')]).then(function (r) {
     var courses = r[0], enr = r[1], byT = {en:r[2], pl:r[3], uk:r[4]};
-    return Promise.all(enr.map(function (cid) { return API.listLessons(cid); })).then(function (lists) {
+    return Promise.all(enr.map(function (cid) { return API.listLessonsIdx(cid); })).then(function (lists) {
       var certs = [], badges = [], totalLessons = 0;
       enr.forEach(function (cid, i) {
         var c = courses.filter(function (x) { return x.id === cid; })[0]; if (!c) return;
@@ -1222,10 +1250,10 @@ function viewWords() {
   if (!requireUser()) return Promise.resolve();
   return Promise.all([API.listCourses(false), API.myEnrollments(), API.myProgress(), loadDefs(), syncKnown()]).then(function (r) {
     var cs = r[0], enr = r[1], prog = r[2], done = {}; prog.forEach(function (p) { done[p.lesson_id] = 1; });
-    var ids = isAdm() ? cs.map(function (c) { return c.id; }) : cs.filter(function (c) { return enr.indexOf(c.id) > -1; }).map(function (c) { return c.id; });
-    return Promise.all(ids.map(function (id) { return API.listLessons(id); })).then(function (lists) {
+    var ids = cs.filter(function (c) { return enr.indexOf(c.id) > -1; }).map(function (c) { return c.id; });
+    return doneLessons(ids, done).then(function (lists) {
       var L = function (uk, pl, en) { return tx({uk:uk, pl:pl, en:en}); };
-      var groups = lists.map(function (ls, i) { var c = cs.filter(function (x) { return x.id === ids[i]; })[0]; var useLs = ls.filter(function (l) { return isAdm() || done[l.id]; }); return {c:c, words:wordsOf(useLs)}; }).filter(function (g) { return g.words.length; });
+      var groups = lists.map(function (ls, i) { var c = cs.filter(function (x) { return x.id === ids[i]; })[0]; var useLs = ls.filter(function (l) { return done[l.id]; }); return {c:c, words:wordsOf(useLs)}; }).filter(function (g) { return g.words.length; });
       var all = []; groups.forEach(function (g) { all = all.concat(g.words); });
       var known = knownSet();
       var head = '<div class="page"><div class="sec-head"><div class="eyebrow">' + FLAG[TARGET] + ' · ' + esc(langName(TARGET)) + '</div><h2>' + L('Мій словник', 'Mój słownik', 'My words') + '</h2><p class="lead">' + L('Слова з уроків, які ти пройшов. Повторюй їх у картках.', 'Słowa z lekcji, które ukończyłeś. Powtarzaj je na fiszkach.', 'Words from the lessons you have completed. Review them as flashcards.') + '</p></div>';
@@ -1927,7 +1955,7 @@ function uaLocalLesson(l) {
 function viewLesson(id) {
   return loadDefs().then(function () { return API.getLesson(id); }).then(uaLocalLesson).then(function (l) {
     if (!l) { $app.innerHTML = '<div class="page"><div class="empty">' + tx({uk:'Цей урок відкривається після покупки курсу або активації ключа.', pl:'Ta lekcja otwiera się po zakupie kursu lub aktywacji klucza.', en:'This lesson unlocks once you buy the course or activate a key.'}) + ' <a href="#/catalog">' + tx({uk:'До каталогу', pl:'Do katalogu', en:'To the catalogue'}) + '</a></div></div>'; return; }
-    return Promise.all([API.getCourse(l.course_id), API.listLessons(l.course_id), API.myEnrollments(), API.myProgress().catch(function () { return []; })]).then(function (r) {
+    return Promise.all([API.getCourse(l.course_id), API.listLessonsIdx(l.course_id), API.myEnrollments(), API.myProgress().catch(function () { return []; })]).then(function (r) {
       var prevDone = {}; (r[3] || []).forEach(function (p) { prevDone[p.lesson_id] = p; });
       var c = r[0], ls = r[1], enrolled = r[2].indexOf(l.course_id) > -1 || isAdm() || isFreeCourse(c);
       setAmbient(ambTheme(c)); if (typeof fxCourse === 'function') fxCourse(c);
@@ -1957,7 +1985,7 @@ function viewTrial() {
   return API.listCourses(false).then(function (cs) {
     var c = cs.filter(function (x) { return x.lessons_count && x.free_first !== false; })[0] || cs.filter(function (x) { return x.lessons_count; })[0];
     if (!c) { $app.innerHTML = t('<div class="page"><div class="empty">Пробний урок з\'явиться, щойно буде створено перший курс.</div></div>'); return; }
-    return API.listLessons(c.id).then(function (ls) { location.replace('#/lesson/' + ls[0].id); });
+    return API.listLessonsIdx(c.id).then(function (ls) { location.replace('#/lesson/' + ls[0].id); });
   });
 }
 
@@ -1999,8 +2027,10 @@ function adminAnalytics(body) {
       '<div class="frow fhead muted small"><span></span><span></span><span>' + L('пройшли', 'ukończyło', 'done') + '</span><span>' + L('бал', 'wynik', 'score') + '</span><span>' + L('час', 'czas', 'time') + '</span></div></div></div>' +
       '<div class="panel"><h3 style="margin-bottom:6px">' + L('Найважчі завдання', 'Najtrudniejsze zadania', 'Hardest tasks') + '</h3><p class="muted small" style="margin-bottom:12px">' + L('За відсотком помилок у перших і повторних спробах.', 'Według odsetka błędów we wszystkich podejściach.', 'By error rate across all attempts.') + '</p>' +
       (hard.length ? '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>' + L('Урок', 'Lekcja', 'Lesson') + '</th><th>' + L('Завдання', 'Zadanie', 'Task') + '</th><th>' + L('Помилки', 'Błędy', 'Errors') + '</th><th>' + L('Сер. час', 'Śr. czas', 'Avg time') + '</th><th>' + L('Спроб', 'Podejść', 'Attempts') + '</th></tr></thead><tbody>' +
-        hard.map(function (a) { var l = lById[a.lid] || {}, tk = tasksOf(l)[a.n] || {}; return '<tr><td>' + (l.num || '') + '</td><td><b>' + esc(ttName(a.type)) + '</b><br><span class="muted small">' + esc(String(tk.q || '').replace(/<[^>]+>/g, '').slice(0, 90)) + '</span></td><td><span class="pill ' + (a.err >= 50 ? 'warn' : 'ok') + '">' + a.err + '%</span></td><td>' + fmtSec(a.avg) + '</td><td>' + a.cnt + '</td></tr>'; }).join('') + '</tbody></table></div>'
+        hard.map(function (a) { var l = lById[a.lid] || {}, tk = tasksOf(l)[a.n] || {}; return '<tr><td>' + (l.num || '') + '</td><td><b>' + esc(ttName(a.type)) + '</b><br><span class="muted small" data-tq="' + esc(a.lid) + '|' + a.n + '">' + esc(String(tk.q || '').replace(/<[^>]+>/g, '').slice(0, 90)) + '</span></td><td><span class="pill ' + (a.err >= 50 ? 'warn' : 'ok') + '">' + a.err + '%</span></td><td>' + fmtSec(a.avg) + '</td><td>' + a.cnt + '</td></tr>'; }).join('') + '</tbody></table></div>'
         : '<div class="empty small">' + L('Ще немає проходжень з записаним часом.', 'Brak podejść z zapisanym czasem.', 'No attempts with recorded time yet.') + '</div>') + '</div>';
+    var needT = {}; body.querySelectorAll('[data-tq]').forEach(function (e) { if (!e.textContent) { var k = e.dataset.tq.split('|'); (needT[k[0]] = needT[k[0]] || []).push([e, +k[1]]); } });
+    Object.keys(needT).forEach(function (lid) { API.getLesson(lid).then(function (l) { if (!l) return; var ts = tasksOf(l); needT[lid].forEach(function (x) { x[0].textContent = String((ts[x[1]] || {}).q || '').replace(/<[^>]+>/g, '').slice(0, 90); }); }).catch(function () {}); });
     document.getElementById('anC').onchange = function (e) { AN.c = e.target.value; adminAnalytics(body); };
     body.querySelectorAll('[data-ant]').forEach(function (b) { b.onclick = function () { AN.t = b.dataset.ant; adminAnalytics(body); }; });
   });
@@ -2019,7 +2049,7 @@ function viewAdmin() {
   if (USER.role === 'admin' && !ADMIN_MODE) { ADMIN_MODE = true; try { localStorage.setItem('ml_admin_mode', '1'); } catch (e) {} renderNav(); }
   if (USER.role !== 'admin') { $app.innerHTML = t('<div class="page"><div class="empty">Ця сторінка доступна лише адміністратору.</div></div>'); return Promise.resolve(); }
   $app.innerHTML = t('<div class="page"><div class="sec-head"><div class="eyebrow">Адмін-панель</div><h2>Керування MoviLang</h2></div><div class="tabs" role="tablist">') +
-    [['stats',t('Статистика')],['users',t('Користувачі')],['courses',t('Курси й уроки')],['keys',t('Ключі доступу')],['site',t('Тексти сайту')],['look',t('Вигляд і кольори')],['analytics','📊 ' + tx({uk:'Аналітика', pl:'Analityka', en:'Analytics'})],['times','⏱ ' + tx({uk:'Час', pl:'Czas', en:'Time'})],['sales','💳 ' + tx({uk:'Продажі', pl:'Sprzedaż', en:'Sales'})]].map(function (t) { return '<button class="tab' + (adminTab === t[0] ? ' on' : '') + '" type="button" role="tab" data-t="' + t[0] + '">' + t[1] + '</button>'; }).join('') +
+    [['stats',t('Статистика')],['users',t('Користувачі')],['courses',t('Курси й уроки')],['keys',t('Ключі доступу')],['site',t('Тексти сайту')],['look',t('Вигляд і кольори')],['analytics','📊 ' + tx({uk:'Аналітика', pl:'Analityka', en:'Analytics'})],['times','⏱ ' + tx({uk:'Час', pl:'Czas', en:'Time'})],['sales','💳 ' + tx({uk:'Продажі', pl:'Sprzedaż', en:'Sales'})]].map(function (t) { return '<button class="tab' + (adminTab === t[0] ? ' on' : '') + '" type="button" role="tab" data-t="' + t[0] + '">' + (document.documentElement.hasAttribute('data-ek') ? t[1].replace(/^[^\p{L}]+/u, '') : t[1]) + '</button>'; }).join('') +
     t('</div><div id="adminBody"><p class="muted">Завантаження…</p></div></div>');
   $app.querySelectorAll('.tab').forEach(function (b) { b.onclick = function () { adminTab = b.dataset.t; ADM_UID = null; viewAdmin(); }; });
   var body = document.getElementById('adminBody');
@@ -2660,10 +2690,15 @@ function srsSave(row) {
   var loc = lsGet(srsLocalKey(), {}); loc[row.word] = row; lsSet(srsLocalKey(), loc);
   if (USER && API.sb) API.sb.from('word_review').upsert({user_id:USER.id, target:TARGET, word:row.word, meaning:row.meaning, step:row.step, due:row.due, updated_at:new Date().toISOString()}).then(function () {}, function () {});
 }
+/* повні уроки лише там, де є що повторювати: кілька пройдених — поодинці, багато — курсом */
+function doneLessons(ids, done) {
+  return Promise.all(ids.map(function (cid) { return API.listLessonsIdx(cid).then(function (ls) { var d = ls.filter(function (l) { return done[l.id]; });
+    if (!d.length) return []; if (!d[0]._lite) return ls; if (d.length > 8) return API.listLessons(cid); return Promise.all(d.map(function (l) { return API.getLesson(l.id).catch(function () { return null; }); })).then(function (a) { return a.filter(Boolean); }); }); }));
+}
 function srsPool() {
   return loadDefs().then(function () { return Promise.all([API.myEnrollments(), API.myProgress(TARGET)]); }).then(function (r) {
     var enr = r[0], done = {}; r[1].forEach(function (p) { done[p.lesson_id] = 1; });
-    return Promise.all(enr.map(function (cid) { return API.listLessons(cid); })).then(function (lists) {
+    return doneLessons(enr, done).then(function (lists) {
       var ls = []; lists.forEach(function (x) { x.forEach(function (l) { if (done[l.id]) ls.push(l); }); });
       return wordsOf(ls).filter(function (w) { return w.m; });
     });
@@ -2731,7 +2766,7 @@ viewCabinet = function () {
   return Promise.resolve(_viewCabinet()).then(function () {
     var main = document.querySelector('.dmain'); if (!main || !USER) return;
     var ph = document.createElement('div'); ph.className = 'today-wrap'; main.insertBefore(ph, main.firstChild);
-    return Promise.all([loadActivity(), srsQueue().catch(function () { return {due:[], fresh:[]}; })]).then(function (r) { ph.innerHTML = todayBoxHtml(r[0], r[1].due.length + r[1].fresh.length); bindGoal(); });
+    return Promise.all([loadActivity(), srsRows().then(function (rows) { var t0 = todayStr(); return {due:Object.keys(rows).filter(function (k) { return rows[k].due <= t0; }), fresh:[]}; }).catch(function () { return {due:[], fresh:[]}; })]).then(function (r) { ph.innerHTML = todayBoxHtml(r[0], r[1].due.length + r[1].fresh.length); bindGoal(); });
   }).then(function () {
     var pend = lsGet('ml_after_login', null); if (pend && USER) { lsSet('ml_after_login', null); startCheckout(pend === 'bundle' ? null : pend, pend === 'bundle'); }
   });
@@ -2997,7 +3032,7 @@ viewAdmin = function () {
 };
 function admExtraTabs() {
   var tabs = $app.querySelector('.tabs'); if (!tabs || tabs.dataset.x) return; tabs.dataset.x = 1;
-  Object.keys(ADM_EXTRA).forEach(function (k) { var b = document.createElement('button'); b.type = 'button'; b.className = 'tab' + (adminTab === k ? ' on' : ''); b.dataset.t = k; b.setAttribute('role', 'tab'); b.textContent = kl(ADM_EXTRA, k); b.onclick = function () { adminTab = k; ADM_UID = null; viewAdmin(); }; tabs.appendChild(b); });
+  Object.keys(ADM_EXTRA).forEach(function (k) { var b = document.createElement('button'); b.type = 'button'; b.className = 'tab' + (adminTab === k ? ' on' : ''); b.dataset.t = k; b.setAttribute('role', 'tab'); b.textContent = document.documentElement.hasAttribute('data-ek') ? kl(ADM_EXTRA, k).replace(/^[^\p{L}]+/u, '') : kl(ADM_EXTRA, k); b.onclick = function () { adminTab = k; ADM_UID = null; viewAdmin(); }; tabs.appendChild(b); });
   if (!SB()) return;
   Promise.all([SB().from('questions').select('id', {count:'exact', head:true}).eq('status', 'new'), SB().from('tickets').select('id', {count:'exact', head:true}).eq('status', 'new'), SB().from('reviews').select('id', {count:'exact', head:true}).eq('approved', false)]).then(function (r) {
     [['questions', r[0].count], ['support', r[1].count], ['reviews', r[2].count]].forEach(function (x) { var b = tabs.querySelector('[data-t="' + x[0] + '"]'); if (b && x[1]) b.insertAdjacentHTML('beforeend', ' <span class="cnt">' + x[1] + '</span>'); });
@@ -4085,7 +4120,7 @@ viewAdmin = function () {
     card.dataset.up = 1; busy = true;
     API.getLesson(m[1]).then(function (l) {
       if (!l || !l.course_id) return;
-      return Promise.all([API.getCourse(l.course_id), USER ? API.myEnrollments().catch(function () { return []; }) : Promise.resolve([]), API.listLessons(l.course_id)]).then(function (r) {
+      return Promise.all([API.getCourse(l.course_id), USER ? API.myEnrollments().catch(function () { return []; }) : Promise.resolve([]), API.listLessonsIdx(l.course_id)]).then(function (r) {
         var c = r[0], own = (r[1] || []).indexOf(l.course_id) > -1, ls = r[2] || [];
         if (!c || own || isFreeCourse(c)) return;
         var host = card.querySelector('#tresExtra') || card; if (host.querySelector('.upsell')) return;
@@ -4467,6 +4502,7 @@ renderNav = function () {
   var cab = document.createElement('a'); cab.href = '#/cabinet'; cab.className = 'nu-link'; cab.textContent = '👤 ' + L3('Кабінет', 'Konto', 'Account');
   dd.insertBefore(cab, dd.firstChild);
   nu.innerHTML = sHtml; nu.appendChild(btn); nu.appendChild(dd);
+  if (document.documentElement.hasAttribute('data-ek')) { btn.innerHTML = '<span>' + esc(String(USER.name || USER.email || '').split(/[\s@]/)[0]) + '</span>'; btn.onclick = function (e) { e.stopPropagation(); document.getElementById('mMore').click(); }; fxStreakChip(); return; }
   btn.onclick = function (e) { e.stopPropagation(); dd.hidden = !dd.hidden; btn.setAttribute('aria-expanded', String(!dd.hidden)); };
   dd.addEventListener('click', function (e) { if (e.target.closest('a,#logoutBtn')) dd.hidden = true; });
   fxStreakChip();
@@ -4629,7 +4665,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') window.addEv
   var pfT = null, pfDone = {};
   function prefetch(a) {
     var m = (a.getAttribute('href') || '').split('/'), k = m[1] + m[2]; if (!m[2] || pfDone[k]) return; pfDone[k] = 1;
-    try { (m[1] === 'course' ? API.listLessons(m[2]) : API.getLesson(m[2])).catch(function () {}); } catch (e) {}
+    try { (m[1] === 'course' ? API.listLessonsIdx(m[2]) : API.getLesson(m[2])).catch(function () {}); } catch (e) {}
   }
   var pfSel = 'a[href^="#/course/"],a[href^="#/lesson/"]';
   document.addEventListener('pointerover', function (e) { var a = e.target.closest && e.target.closest(pfSel); if (!a) return; clearTimeout(pfT); pfT = setTimeout(function () { prefetch(a); }, 90); }, {passive:true});
@@ -4720,7 +4756,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') window.addEv
       if (x) return x;
       return API.myEnrollments().then(function (cids) {
         if (!cids.length) return null;
-        return Promise.all([API.listLessons(cids[0]), API.myProgress(), API.getCourse(cids[0])]).then(function (y) {
+        return Promise.all([API.listLessonsIdx(cids[0]), API.myProgress(), API.getCourse(cids[0])]).then(function (y) {
           var done = {}; y[1].forEach(function (p) { done[p.lesson_id] = 1; });
           var nx = y[0].filter(function (l) { var tk = lessonTasks(l); return !done[l.id] && tk && tk.length; })[0];
           return nx ? {l:nx, c:y[2], idx:0, n:0, doneN:y[0].filter(function (l) { return done[l.id]; }).length, total:y[0].length} : null;
@@ -5012,7 +5048,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') window.addEv
         if (box.innerHTML !== h) box.innerHTML = h; lsSet(nkey, {h:h});
       };
       /* картку «далі» показуємо, щойно завантажиться курс, де вже є прогрес */
-      var tasks = mine.map(function (c) { return API.listLessons(c.id).then(function (ls) { var d = ls.filter(function (l) { return done[l.id]; }).length, el = $app.querySelector('.x-mc[data-cid="' + c.id + '"]'); if (el) { el.querySelector('[data-n]').textContent = d + ' / ' + ls.length; el.querySelector('.x-bar i').style.width = (ls.length ? d / ls.length * 100 : 0) + '%'; } if (!nx || (!nx._d && d > 0)) { var n = ls.filter(function (l) { return !done[l.id] && lessonTasks(l); })[0]; if (n && (d > 0 || !nx)) { nx = n; nc = c; nx._d = d; nx._n = ls.length; if (d > 0) drawNext(); } } }).catch(function () {}); });
+      var tasks = mine.map(function (c) { return API.listLessonsIdx(c.id).then(function (ls) { var d = ls.filter(function (l) { return done[l.id]; }).length, el = $app.querySelector('.x-mc[data-cid="' + c.id + '"]'); if (el) { el.querySelector('[data-n]').textContent = d + ' / ' + ls.length; el.querySelector('.x-bar i').style.width = (ls.length ? d / ls.length * 100 : 0) + '%'; } if (!nx || (!nx._d && d > 0)) { var n = ls.filter(function (l) { return !done[l.id] && lessonTasks(l); })[0]; if (n && (d > 0 || !nx)) { nx = n; nc = c; nx._d = d; nx._n = ls.length; if (d > 0) drawNext(); } } }).catch(function () {}); });
       Promise.all(tasks).then(function () {
         var box = document.getElementById('xNext'); if (!box) return;
         if (nx) return drawNext();
@@ -5050,7 +5086,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') window.addEv
       if (!c || location.hash.indexOf(id) < 0 || $app.querySelector('.x-course')) return;
       $app.innerHTML = '<div class="x x-course" aria-busy="true"><section class="x-chero"><div class="x-chero-bg" aria-hidden="true" style="background-image:url(\'' + esc(small(src(c), 160)) + '\')"></div><div class="x-chero-in"><div class="x-chero-p">' + pst(c) + '</div><div class="x-chero-t"><div class="x-chips-s"><span class="x-chip">' + esc(c.level || '') + '</span><span class="x-chip">' + (c.kind === 'series' ? L('Серіал', 'Serial', 'Series') : L('Фільм', 'Film', 'Film')) + '</span><span class="x-chip">' + (c.lessons_count || 0) + ' ' + L('уроків', 'lekcji', 'lessons') + '</span></div><h1 class="x-h1">' + esc(tr(c, 'title')) + '</h1><p class="x-lead">' + esc(tr(c, 'description') || '') + '</p><div class="x-cta ek-wait"><i></i><i></i></div></div></div></section></div>';
     }).catch(function () {});
-    return Promise.all([API.getCourse(id), API.listLessons(id), API.myEnrollments().catch(function () { return []; }), API.myProgress().catch(function () { return []; })]).then(function (r) {
+    return Promise.all([API.getCourse(id), API.listLessonsIdx(id), API.myEnrollments().catch(function () { return []; }), API.myProgress().catch(function () { return []; })]).then(function (r) {
       var c = r[0], ls = r[1]; if (!c) { $app.innerHTML = '<div class="x"><div class="x-empty">' + L('Курс не знайдено.', 'Nie znaleziono kursu.', 'Course not found.') + ' <a href="#/catalog">' + L('До каталогу', 'Do katalogu', 'To the catalogue') + '</a></div></div>'; return; }
       var enrolled = r[2].indexOf(id) > -1 || isAdm() || isFreeCourse(c), done = {}; r[3].forEach(function (p) { done[p.lesson_id] = p; });
       var nDone = ls.filter(function (l) { return done[l.id]; }).length, pct = ls.length ? nDone / ls.length : 0;
@@ -5250,10 +5286,90 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') window.addEv
     });
   }
 
+  /* =================== «ЕКРАН» для учня: сеанс, плівка, квиток, афіша ===================
+     Замість плиток — речі з кінотеатру. Малюється одразу з останнього візиту (ml_home_<id>), свіжі дані — у фоні. */
+  function pmColds(slug) { return fetch('/content/cold/' + slug + '.json?v=1').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }); }
+  function pmLoad(quick) {
+    return Promise.all([API.listCourses(false), API.myEnrollments().catch(function () { return []; }), API.myProgress().catch(function () { return []; }), API.lessonIndex(),
+      Promise.all(LANGS.map(function (l) { return API.myProgress(l).catch(function () { return []; }); })), loadActivity().catch(function () { return {days:{}, streak:0, best:0, today:{l:0, r:0}}; }), srsRows().catch(function () { return {}; })]).then(function (r) {
+      var done = {}, last = {}; r[2].forEach(function (p) { done[p.lesson_id] = p; });
+      var mine = r[0].filter(function (c) { return r[1].indexOf(c.id) > -1 || isFreeCourse(c); });
+      return Promise.all(mine.map(function (c) { return API.listLessonsIdx(c.id); })).then(function (lists) {
+        var rows = mine.map(function (c, i) { var ls = lists[i], nx = null, t = '', av = ls.filter(function (l) { return lessonTasks(l); });
+          av.forEach(function (l) { var p = done[l.id]; if (p) t = (p.completed_at || '') > t ? p.completed_at : t; else if (!nx) nx = l; });
+          return {c:c, n:av.length, d:av.filter(function (l) { return done[l.id]; }).length, m:av.map(function (l) { return done[l.id] ? 1 : 0; }).join(''), t:t, nx:nx ? {id:nx.id, num:nx.num, title:nx.title, title_pl:nx.title_pl, title_en:nx.title_en, g:lGram(nx)} : null}; });
+        rows.sort(function (a, b) { return (b.t || '').localeCompare(a.t || ''); });
+        var td = todayStr(), due = Object.keys(r[6]).filter(function (k) { return r[6][k].due <= td; });
+        var days = {}; for (var i = -13; i <= 0; i++) days[todayStr(i)] = r[5].days[todayStr(i)] ? 1 : 0;
+        return {day:td, tg:TARGET, rows:rows, other:r[0].filter(function (c) { return mine.indexOf(c) < 0; }), due:due.slice(0, 40), dueN:due.length, days:days, streak:r[5].streak, best:r[5].best, today:{l:r[5].today.l || 0, r:r[5].today.r || 0}};
+      });
+    });
+  }
+  function pmTicks(m, n) { var h = ''; for (var i = 0; i < n; i++) h += '<i' + (m.charAt(i) === '1' ? ' class="on"' : i === m.indexOf('0') ? ' class="nx"' : '') + '></i>'; return '<span class="pm-ticks" style="--n:' + n + '" aria-hidden="true">' + h + '</span>'; }
+  function pmDraw(s) {
+    var cur = s.rows.filter(function (r) { return r.nx; })[0], fin = !cur && s.rows.length, c = cur ? cur.c : fin ? s.rows[0].c : s.other[0], g = goalOf(), name = first(USER.name || USER.email);
+    var img = c ? small(src(c), 600) : '', tint = (typeof EK_TINT !== 'undefined' && c && EK_TINT[c.slug]) || '#1b2150';
+    var hour = new Date().getHours(), hi = greet() + (name ? ', ' + name : '');
+    var scene = '<section class="pm" style="--tint:' + tint + '" data-slug="' + esc(c ? c.slug : '') + '" data-n="' + (cur ? cur.nx.num : 0) + '"><div class="pm-img">' + (c ? imgOf(src(c), true, '(max-width:860px) 100vw, 620px') : '') + '</div><div class="pm-t"><p class="pm-hi">' + esc(hi) + '</p>' +
+      (cur ? '<h1>' + esc(tr(cur.nx, 'title')) + '</h1><p class="pm-w"><a href="#/course/' + esc(c.id) + '">' + esc(tr(c, 'title')) + '</a>, ' + L('урок', 'lekcja', 'lesson') + ' ' + cur.nx.num + L(' із ', ' z ', ' of ') + cur.n + '</p><button type="button" class="pm-sub" hidden aria-label="' + esc(L('Показати переклад', 'Pokaż tłumaczenie', 'Show translation')) + '"></button><div class="pm-go"><a class="x-btn x-btn-a" href="#/lesson/' + esc(cur.nx.id) + '">' + (cur.d ? L('Дивитися далі', 'Oglądaj dalej', 'Keep watching') : L('Почати сеанс', 'Zacznij seans', 'Start the show')) + '</a></div>'
+        : fin ? '<h1>' + L('Титри. Усе пройдено', 'Napisy końcowe. Wszystko za tobą', 'Credits. You’ve finished it all') + '</h1><p class="pm-w">' + L('Обери, що дивитися далі.', 'Wybierz, co oglądać dalej.', 'Pick what to watch next.') + '</p><div class="pm-go"><a class="x-btn x-btn-a" href="#/catalog">' + L('До каталогу', 'Do katalogu', 'To the catalogue') + '</a></div>'
+        : '<h1>' + L('Твій перший сеанс', 'Twój pierwszy seans', 'Your first screening') + '</h1><p class="pm-w">' + L('Перший урок безкоштовний. Обери фільм і заходь.', 'Pierwsza lekcja jest darmowa. Wybierz film i wchodź.', 'The first lesson is free. Pick a film and come in.') + '</p><div class="pm-go"><a class="x-btn x-btn-a" href="#/trial">' + L('Обрати фільм', 'Wybierz film', 'Pick a film') + '</a><a class="x-btn x-btn-g" href="#/cabinet">' + L('У мене є ключ', 'Mam klucz', 'I have a key') + '</a></div>') + '</div></section>';
+    /* плівка: сім останніх днів; день із заняттям — проявлений кадр */
+    var fr = ''; for (var i = -6; i <= 0; i++) { var d = new Date(); d.setDate(d.getDate() + i); var on = s.days[todayStr(i)]; fr += '<li class="' + (on ? 'on' : '') + (i === 0 ? ' now' : '') + '" style="--k:' + (i + 6) + '"><span' + (on && img ? ' style="background-image:url(' + esc(img) + ')"' : '') + '></span><small>' + (i === 0 ? L('сьогодні', 'dziś', 'today') : d.toLocaleDateString(LANG === 'uk' ? 'uk-UA' : LANG === 'en' ? 'en-GB' : 'pl-PL', {weekday:'short'})) + '</small></li>'; }
+    var dN = function (n) { var a = n % 10, b = n % 100; return L(a === 1 && b !== 11 ? 'день' : a > 1 && a < 5 && (b < 12 || b > 14) ? 'дні' : 'днів', n === 1 ? 'dzień' : 'dni', n === 1 ? 'day' : 'days'); };
+    var film = '<section class="pm-film"><div class="pm-film-t"><h2>' + (s.streak ? s.streak + ' ' + dN(s.streak) + L(' без перерви', ' bez przerwy', ' in a row') : L('Плівка поки чиста', 'Taśma jest jeszcze czysta', 'The reel is still blank')) + '</h2><p>' + (s.today.l || s.today.r ? L('Сьогоднішній кадр уже знято.', 'Dzisiejszy kadr już jest.', 'Today’s frame is in the can.') : s.streak ? L('Сьогоднішній кадр ще порожній. Один урок його проявить.', 'Dzisiejszy kadr jest pusty. Wywoła go jedna lekcja.', 'Today’s frame is empty. One lesson will develop it.') : L('Кожен день із уроком лишає на ній кадр.', 'Każdy dzień z lekcją zostawia na niej kadr.', 'Every day with a lesson leaves a frame on it.')) + (s.best > s.streak ? ' ' + L('Рекорд: ', 'Rekord: ', 'Your best: ') + s.best + ' ' + dN(s.best) + '.' : '') + '</p></div><ol class="pm-strip">' + fr + '</ol></section>';
+    /* квиток на сьогодні: контролер пробиває виконане */
+    var okL = s.today.l >= g.l, okR = s.today.r >= g.r, lW = function (n) { return L(n === 1 ? 'урок' : n < 5 ? 'уроки' : 'уроків', n === 1 ? 'lekcja' : n < 5 ? 'lekcje' : 'lekcji', n === 1 ? 'lesson' : 'lessons'); };
+    var tick = '<section class="pm-tk"><div class="pm-tk-m"><h2>' + L('Квиток на сьогодні', 'Bilet na dziś', 'Today’s ticket') + '</h2><ul><li class="' + (okL ? 'ok' : '') + '"><b>' + g.l + ' ' + lW(g.l) + '</b><small>' + (okL ? L('пробито', 'skasowane', 'punched') : L('пройдено ', 'zrobione ', 'done ') + s.today.l) + '</small></li><li class="' + (okR ? 'ok' : '') + '"><b>' + g.r + ' ' + L('слів', 'słówek', 'words') + '</b><small>' + (okR ? L('пробито', 'skasowane', 'punched') : L('повторено ', 'powtórzone ', 'reviewed ') + s.today.r) + '</small></li></ul><button type="button" class="pm-lnk" id="goalEdit">' + L('Змінити ціль', 'Zmień cel', 'Change goal') + '</button></div>' +
+      '<a class="pm-tk-s" href="' + (s.dueN ? '#/review' : '#/words') + '">' + (s.dueN ? '<span class="pm-words">' + s.due.slice(0, 7).map(function (w) { return '<i>' + esc(w) + '</i>'; }).join(' ') + (s.dueN > 7 ? ' <em>+' + (s.dueN - 7) + '</em>' : '') + '</span><b>' + L('Згадати ці слова', 'Przypomnij sobie te słowa', 'Recall these words') + '</b>' : '<span class="pm-words"><i>' + L('Слів на повторення немає', 'Brak słówek do powtórki', 'No words due') + '</i></span><b>' + L('Відкрити словник', 'Otwórz słownik', 'Open my words') + '</b>') + '</a></section>';
+    /* афіша: мої фільми рядками, кожна риска — урок */
+    var list = s.rows.length ? '<section class="pm-list"><h2>' + L('Твоя афіша', 'Twój repertuar', 'Now showing for you') + '</h2><ol>' + s.rows.map(function (r) { return '<li><a href="#/course/' + esc(r.c.id) + '"><span class="pm-li-p x-pst">' + (src(r.c) ? '<img src="' + esc(small(src(r.c), 160)) + '" width="60" height="80" alt="" loading="lazy">' : '') + '</span><b>' + esc(tr(r.c, 'title')) + '</b><small>' + (r.nx ? r.d + L(' із ', ' z ', ' of ') + r.n : L('пройдено', 'ukończony', 'finished')) + '</small>' + pmTicks(r.m, r.n) + '</a></li>'; }).join('') + '</ol></section>' : '';
+    var more = s.other.length ? '<section class="pm-more"><h2>' + (s.rows.length ? L('Ще в прокаті', 'Jeszcze w kinach', 'Also showing') : L('Зараз у прокаті', 'Teraz w kinach', 'Now showing')) + '</h2><div class="ek-rail" tabindex="0" role="region">' + s.other.map(function (c) { return card(c); }).join('') + '</div></section>' : '';
+    $app.innerHTML = '<div class="x pm-page">' + scene + film + tick + list + more + '</div>';
+    bindGoal(); life($app);
+    if (cur) pmColds(c.slug).then(function (j) { var l = ((j[cur.nx.num] || {})[TARGET]) || [], b = $app.querySelector('.pm-sub'); if (!l.length || !b) return; var k = LANG === 'pl' ? 'tr_pl' : LANG === 'en' ? 'tr_en' : 'tr'; b.innerHTML = l.map(function (x) { return '<span lang="' + TARGET + '">' + esc(x.t) + '</span>'; }).join('') + '<em>' + l.map(function (x) { return esc(x[k] || x.tr); }).join(' ') + '</em>'; b.hidden = false; b.onclick = function () { b.classList.toggle('on'); }; });
+  }
+  function viewDashE() {
+    var key = 'ml_home_' + USER.id, old = lsGet(key, null), drawn = '';
+    if (old && old.tg === TARGET && old.day === todayStr()) { try { drawn = JSON.stringify(old); pmDraw(old); } catch (e) { drawn = ''; } }
+    var p = pmLoad().then(function (s) { var j = JSON.stringify(s); lsSet(key, s); if (j === drawn || !/^#?\/?$/.test(location.hash)) return; var y = scrollY; pmDraw(JSON.parse(j)); if (drawn) window.scrollTo({top:y, behavior:'instant'}); });
+    return drawn ? (p.catch(function () {}), Promise.resolve()) : p;
+  }
+
+  /* ---------- кабінет: абонемент, корінці квитків, штампи ---------- */
+  function cabE() {
+    var pg = $app.querySelector('.page'), dash = pg && pg.querySelector('.dash'); if (!USER || !dash || $app.querySelector('.cb')) return;
+    var g = function (q) { return pg.querySelector(q); }, name = USER.name || first(USER.email);
+    var folds = [].slice.call(pg.querySelectorAll('.cfold')), key = g('#keyForm'), tabs = g('.cabtabs'), main = g('.dmain'), search = g('#mySearch'), none = g('.cf-none'), recent = g('.done-list');
+    var box = document.createElement('div'); box.className = 'cb';
+    box.innerHTML = '<header class="cb-pass"><div><p>' + L('Абонемент', 'Karnet', 'Season pass') + '</p><h1>' + esc(name) + '</h1><small>' + esc(USER.email || '') + '</small></div><dl id="cbN"><div><dt>…</dt><dd>' + L('уроків', 'lekcji', 'lessons') + '</dd></div></dl></header>' +
+      '<div class="cb-g"><div class="cb-c"><section class="cb-films"><h2>' + L('Твої фільми', 'Twoje filmy', 'Your films') + '</h2></section><section class="cb-rec"><h2>' + L('Останні сеанси', 'Ostatnie seanse', 'Recent screenings') + '</h2></section></div>' +
+      '<div class="cb-c"><section class="cb-st"><h2>' + L('Штампи', 'Pieczątki', 'Stamps') + '</h2><div class="cb-sheet"></div><p><a href="#/achievements">' + L('Усі нагороди й сертифікати', 'Wszystkie nagrody i certyfikaty', 'All rewards and certificates') + '</a></p></section><section class="cb-key"><h2>' + L('Є ключ?', 'Masz klucz?', 'Got a key?') + '</h2></section></div><section class="cb-rest"></section></div>' +
+      '<nav class="cb-nav" aria-label="' + esc(L('Ще', 'Więcej', 'More')) + '">' + [['#/friends', L('Друзі', 'Znajomi', 'Friends')], ['#/top', L('Рейтинг', 'Ranking', 'Leaderboard')], ['#/gift', L('Подарувати курс', 'Podaruj kurs', 'Gift a course')], ['#/support', L('Підтримка', 'Pomoc', 'Support')]].map(function (x) { return '<a href="' + x[0] + '">' + x[1] + '</a>'; }).join('') + '</nav>';
+    var fl = box.querySelector('.cb-films'); if (tabs) fl.appendChild(tabs); if (search) fl.appendChild(search);
+    if (folds.length) folds.forEach(function (d) { fl.appendChild(d); }); else fl.insertAdjacentHTML('beforeend', '<p class="cb-empty">' + L('Тут з’являться корінці твоїх квитків. ', 'Tu pojawią się odcinki twoich biletów. ', 'Your ticket stubs will appear here. ') + '<a href="#/trial">' + L('Перший урок безкоштовний', 'Pierwsza lekcja jest darmowa', 'The first lesson is free') + '</a></p>');
+    if (none) fl.appendChild(none);
+    var kf = box.querySelector('.cb-key'); if (key) kf.appendChild(key);
+    if (recent) box.querySelector('.cb-rec').appendChild(recent);
+    /* решта (роботи, питання викладачу, налаштування пошти) лишається зі своєю логікою */
+    [].slice.call(main.children).forEach(function (n) { if (n.matches('.today-wrap,.quicklinks,.stats,.rows,.eyebrow')) n.hidden = true; });
+    main.classList.add('cb-main'); box.querySelector('.cb-rest').appendChild(main);
+    $app.innerHTML = ''; var w = document.createElement('div'); w.className = 'x cb-page'; w.appendChild(box); $app.appendChild(w);
+    API.listCourses(true).then(function (cs) { folds.forEach(function (d) { var a = d.querySelector('.cf-open'), id = a && a.getAttribute('href').split('/')[2], c = cs.filter(function (x) { return x.id === id; })[0]; if (c && EK_TINT[c.slug]) d.style.setProperty('--tint', EK_TINT[c.slug]); }); });
+    return Promise.all([loadActivity().catch(function () { return {days:{}, streak:0, best:0}; }), Promise.all(LANGS.map(function (l) { return API.myProgress(l).catch(function () { return []; }); })), srsRows().catch(function () { return {}; }), API.myEnrollments().catch(function () { return []; })]).then(function (r) {
+      var a = r[0], n = r[1].reduce(function (s, p) { return s + p.length; }, 0), w2 = Object.keys(r[2] || {}).length, perf = r[1].some(function (ps) { return ps.some(function (p) { return +p.score >= 100; }); }), dn = Object.keys(a.days).length;
+      box.querySelector('#cbN').innerHTML = [[n, L('уроків', 'lekcji', 'lessons')], [w2, L('слів у пам’яті', 'słówek w pamięci', 'words kept')], [dn, L('днів у залі', 'dni na sali', 'days in the hall')]].map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + x[1] + '</dd></div>'; }).join('');
+      var lg = ARC_LEAGUES.filter(function (x) { return n >= x[0]; }).pop(), nx = ARC_LEAGUES[ARC_LEAGUES.indexOf(lg) + 1];
+      box.querySelector('.cb-pass').insertAdjacentHTML('beforeend', '<p class="cb-lg"><a href="#/top">' + esc(lg[2]) + '</a>' + (nx ? ', ' + L('до наступної ще ', 'do następnej jeszcze ', 'next one in ') + (nx[0] - n) + ' ' + L('уроків', 'lekcji', 'lessons') : '') + '</p>');
+      var st = [[L('Перший сеанс', 'Pierwszy seans', 'First screening'), L('1 урок', '1 lekcja', '1 lesson'), n >= 1], [L('Кіноман', 'Kinoman', 'Movie buff'), L('10 уроків', '10 lekcji', '10 lessons'), n >= 10], [L('Тиждень у залі', 'Tydzień na sali', 'A week in'), L('7 днів поспіль', '7 dni z rzędu', '7 days in a row'), a.best >= 7], [L('Без дублів', 'Bez dubli', 'One take'), L('урок на 100%', 'lekcja na 100%', 'a 100% lesson'), perf], [L('Словник', 'Słownik', 'Word hoard'), L('100 слів', '100 słów', '100 words'), w2 >= 100], [L('Марафонець', 'Maratończyk', 'Marathoner'), L('50 уроків', '50 lekcji', '50 lessons'), n >= 50], [L('Колекціонер', 'Kolekcjoner', 'Collector'), L('3 курси', '3 kursy', '3 courses'), r[3].length >= 3], [L('Місяць без пауз', 'Miesiąc bez przerw', 'Non-stop month'), L('30 днів поспіль', '30 dni z rzędu', '30 days in a row'), a.best >= 30]];
+      box.querySelector('.cb-sheet').innerHTML = st.map(function (x, i) { return '<div class="cb-s' + (x[2] ? ' on' : '') + ' s' + i + '"><b>' + esc(x[0]) + '</b><small>' + esc(x[1]) + '</small></div>'; }).join('');
+    });
+  }
+
   /* ---------- podpięcie widoków ---------- */
   var OLD_ONCE = false;
   var _home = viewHome, _cat = viewCatalog, _course = viewCourse, _cab = viewCabinet;
-  viewHome = function () { return USER ? viewDashX().then(arcDash) : R.hasAttribute('data-ek') ? viewHomeE() : viewHomeX().then(arcHome); };
+  viewHome = function () { return USER ? (R.hasAttribute('data-ek') ? viewDashE() : viewDashX().then(arcDash)) : R.hasAttribute('data-ek') ? viewHomeE() : viewHomeX().then(arcHome); };
   /* «Аркада»: парад улюбленців курсів у hero головної та на дашборді */
   function arcParade(courses) {
     var seen = {}, out = '';
@@ -5343,7 +5459,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') window.addEv
     });
   };
   viewCourse = function (id) { if (OLD_ONCE) { OLD_ONCE = false; return _course(id); } return viewCourseX(id); };
-  viewCabinet = function () { return Promise.resolve(_cab()).then(function () { try { cabHero(); } catch (e) {} }); };
+  viewCabinet = function () { return Promise.resolve(_cab()).then(function () { try { return R.hasAttribute('data-ek') ? cabE() : cabHero(); } catch (e) { console.warn(e); } }); };
   /* inne strony: tylko animacja pojawiania */
   var _route = route;
   window.addEventListener('hashchange', function () { setTimeout(function () { if (!$app.querySelector('.x')) { scrollFns = scrollFns.filter(function () { return false; }); life($app); } }, 400); });
@@ -5521,7 +5637,7 @@ document.addEventListener('click', function (e) {
     window.addEventListener('hashchange', off);
   }
   function infoFor(c, done) {
-    return API.listLessons(c.id).then(function (ls) {
+    return API.listLessonsIdx(c.id).then(function (ls) {
       var avail = ls.filter(function (l) { return lessonTasks(l); });
       var dn = avail.filter(function (l) { return done[l.id]; }).length;
       var nx = avail.filter(function (l) { return !done[l.id]; })[0] || avail[avail.length - 1];
