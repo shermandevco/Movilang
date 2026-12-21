@@ -255,3 +255,44 @@ html[data-ek] .x-av{border-radius:14px;background:#ffd84a!important;color:#14213
 html[data-ek] .x-next-c{border:0;box-shadow:none;border-radius:16px;background:var(--x-card)}
 html[data-ek] .x-next-c *{box-shadow:none}
 html[data-ek] .x-cab{width:min(1240px,100%);margin-inline:auto!important}
+
+/* ---------- відкриття курсу: плакат → сцена → сторінка ---------- */
+html[data-ek] #app.pg-leave{opacity:1}
+html[data-ek] #app.pg-in{animation:none}
+html[data-ek] .x-chero-p .x-pst{aspect-ratio:3/4;border-radius:14px;box-shadow:none}
+html[data-ek] .x-course>.x-arcs{order:1}html[data-ek] .x-course>.x-sec:has(.x-gram){order:2}html[data-ek] .x-course>.x-sec:not(.x-arcs):not(:has(.x-gram)):not(.x-worldsec){order:3}
+html[data-ek] .x-course{gap:clamp(40px,6vw,88px)}
+html.ek-fly .x-chero-p .x-pst{visibility:hidden}
+html.ek-fly .x-chero-t{opacity:0;transform:translate3d(0,14px,0)}
+html.ek-fly-t .x-chero-t{opacity:1;transform:none;transition:opacity .38s ease,transform .5s cubic-bezier(.16,1,.3,1)}
+.ek-wait i{display:block;height:56px;min-width:200px;border-radius:12px;background:var(--x-card)}
+.ekc{position:fixed;inset:0;z-index:9999;overflow:hidden;color:#fff;contain:strict}
+.ekc:not(.st){pointer-events:none}.ekc.st{cursor:pointer}
+.ekc-bg{position:absolute;inset:0;background:var(--tint);opacity:0}
+.ekc.in .ekc-bg{opacity:1;transition:opacity .4s ease}
+.ekc:not(.st) .ekc-bg{display:none}
+.ekc-p{position:absolute;transform-origin:0 0;overflow:hidden;will-change:transform;backface-visibility:hidden}
+.ekc-p img{width:100%;height:100%;object-fit:cover;display:block}
+.ekc-sh{position:absolute;inset:40% 0 0;background:linear-gradient(transparent,rgba(5,8,20,.62) 42%,rgba(5,8,20,.92));opacity:0;transition:opacity .5s ease .15s}
+.ekc.wide .ekc-sh{display:none}
+.ekc.in .ekc-sh{opacity:1}
+.ekc-d{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .6s ease .25s;pointer-events:none}
+.ekc.in .ekc-d{opacity:1}
+.ekc-t{position:absolute;left:22px;right:22px;bottom:calc(9vh + env(safe-area-inset-bottom,0px))}
+.ekc.wide .ekc-t{bottom:auto;top:50%;right:40px;transform:translateY(-50%)}
+html[data-ek] .ekc-t h2{margin:6px 0 10px;font:850 clamp(52px,15.5vw,84px)/.88 var(--x-d);letter-spacing:-.012em;text-wrap:balance}
+html[data-ek] .ekc.wide .ekc-t h2{font-size:clamp(64px,7vw,112px)}
+.ekc-t .m{display:inline-block;overflow:hidden;padding:.09em 0 .16em;margin:-.09em 0 -.16em;vertical-align:top}
+.ekc-t .m>span{display:inline-block;transform:translate3d(0,112%,0)}
+.ekc.in .ekc-t .m>span{transform:none;transition:transform .75s cubic-bezier(.16,1,.3,1) calc(.28s + var(--i)*.055s)}
+.ekc-t p{margin:0;font:600 16px/1.4 var(--x-b);opacity:0}.ekc-t p:first-child{color:#ffd84a}.ekc-t .s{color:rgba(255,255,255,.88);font-weight:500}
+.ekc.in .ekc-t p{opacity:1;transition:opacity .5s ease .4s}.ekc.in .ekc-t .s{transition-delay:.7s}
+.ekc-skip{position:absolute;right:12px;top:calc(10px + env(safe-area-inset-top,0px));min-height:44px;padding:0 14px;border:0;border-radius:10px;background:rgba(5,8,20,.45);color:#fff;font:600 14px var(--x-b);cursor:pointer}
+.ekc.out .ekc-t,.ekc.out .ekc-sh,.ekc.out .ekc-d,.ekc.out .ekc-skip{opacity:0!important;transition:opacity .22s ease!important}
+html[data-ek] .x-pick.gone{opacity:0!important;pointer-events:none;transition:opacity .35s ease}
+html[data-ek] .x-pick .xp-c.pick{transform:none}
+/* мапа: підказка не закриває назву зони */
+@media (max-width:860px){html[data-ek] .arc-tip{transform:translateY(-18%);animation-name:ekTipIn}html[data-ek] .arc-zone-m{margin-top:-10px}}
+html[data-ek] .arc-tip{animation-duration:.35s;animation-timing-function:ease-out}@keyframes ekTipIn{from{opacity:0}}
+html[data-ek] .arc-node.now{animation:none}
+html[data-ek] #uxBar{background:#ffd84a}

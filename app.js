@@ -4109,7 +4109,7 @@ function route() {
   var nav = ROUTE_LAST !== h; ROUTE_LAST = h;
   if (nav && parts[0] !== 'course' && parts[0] !== 'lesson') setAmbient(null);
   var shell = document.documentElement.hasAttribute('data-shell') && !USER && !h; /* головна вже на екрані: без затемнення і скелета */
-  if (nav && !shell) { $app.classList.remove('pg-in'); $app.classList.add('pg-leave'); window.scrollTo(0, 0); }
+  if (nav && !shell) { $app.classList.remove('pg-in'); $app.classList.add('pg-leave'); window.scrollTo(document.documentElement.hasAttribute('data-ek') ? {top:0, left:0, behavior:'instant'} : {top:0, left:0}); }
   if (API.libFail) p = Promise.reject(new Error('Failed to fetch'));
   else switch (parts[0]) {
     case '': p = viewHome(); break;
@@ -5045,6 +5045,11 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') window.addEv
 
   /* =================== STRONA KURSU =================== */
   function viewCourseX(id) {
+    /* верх сторінки малюємо одразу з уже відомих даних; уроки дотягуються без заглушок і стрибків */
+    if (R.hasAttribute('data-ek')) API.getCourse(id).then(function (c) {
+      if (!c || location.hash.indexOf(id) < 0 || $app.querySelector('.x-course')) return;
+      $app.innerHTML = '<div class="x x-course" aria-busy="true"><section class="x-chero"><div class="x-chero-bg" aria-hidden="true" style="background-image:url(\'' + esc(small(src(c), 160)) + '\')"></div><div class="x-chero-in"><div class="x-chero-p">' + pst(c) + '</div><div class="x-chero-t"><div class="x-chips-s"><span class="x-chip">' + esc(c.level || '') + '</span><span class="x-chip">' + (c.kind === 'series' ? L('Серіал', 'Serial', 'Series') : L('Фільм', 'Film', 'Film')) + '</span><span class="x-chip">' + (c.lessons_count || 0) + ' ' + L('уроків', 'lekcji', 'lessons') + '</span></div><h1 class="x-h1">' + esc(tr(c, 'title')) + '</h1><p class="x-lead">' + esc(tr(c, 'description') || '') + '</p><div class="x-cta ek-wait"><i></i><i></i></div></div></div></section></div>';
+    }).catch(function () {});
     return Promise.all([API.getCourse(id), API.listLessons(id), API.myEnrollments().catch(function () { return []; }), API.myProgress().catch(function () { return []; })]).then(function (r) {
       var c = r[0], ls = r[1]; if (!c) { $app.innerHTML = '<div class="x"><div class="x-empty">' + L('Курс не знайдено.', 'Nie znaleziono kursu.', 'Course not found.') + ' <a href="#/catalog">' + L('До каталогу', 'Do katalogu', 'To the catalogue') + '</a></div></div>'; return; }
       var enrolled = r[2].indexOf(id) > -1 || isAdm() || isFreeCourse(c), done = {}; r[3].forEach(function (p) { done[p.lesson_id] = p; });
@@ -5110,7 +5115,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') window.addEv
     var map = box.querySelector('.arc-map');
     box.querySelectorAll('.arc-sw button').forEach(function (b) { b.onclick = function () { box.querySelectorAll('.arc-sw button').forEach(function (x) { x.classList.toggle('on', x === b); }); var list = b.dataset.v === 'list'; sec.classList.toggle('arc-off', list); map.style.display = list ? 'none' : ''; lsSet('ml_arc_list', list ? 1 : 0); }; });
     if (lsGet('ml_arc_list', 0)) box.querySelector('[data-v="list"]').click();
-    var now = box.querySelector('.arc-node.now'); if (now && !lsGet('ml_arc_list', 0)) setTimeout(function () { var r = now.getBoundingClientRect(); if (r.top > innerHeight) window.scrollTo({top:scrollY + r.top - innerHeight / 2, behavior:'smooth'}); }, 900);
+    var now = box.querySelector('.arc-node.now'); if (now && !R.hasAttribute('data-ek') && !lsGet('ml_arc_list', 0)) setTimeout(function () { var r = now.getBoundingClientRect(); if (r.top > innerHeight) window.scrollTo({top:scrollY + r.top - innerHeight / 2, behavior:'smooth'}); }, 900);
   }
 
   /* =================== KABINET: nowy nagłówek =================== */
@@ -5348,6 +5353,88 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') window.addEv
   try { ROUTE_LAST = null; } catch (e) {}
 })();
 
+/* =================== «ЕКРАН»: відкриття курсу — плакат сам стає сценою і сідає на своє місце ===================
+   Лише transform + opacity (без перемальовування), один елемент від початку до кінця. */
+var EK_TINT = {'harry-potter-1':'#1b2150','dune-1':'#7a3c17','home-alone':'#1c3a6b','friends-s1':'#7c2e14','vampire-diaries-1':'#6b1019','himym-s1':'#4b2f66','zootopia':'#3f4c8c','game-of-thrones-1':'#2f3c5a','cars':'#6e2433','mentalist-1':'#6b3f2c'};
+/* частинки поверх плаката: n — кількість, x/y — швидкість (px/с), s — розмір, c — колір, l — довжина сліду, w — погойдування, g — сяйво */
+var EK_DUST = {'harry-potter-1':{n:34, x:6, y:-34, s:[1, 2.6], c:'255,216,120', w:14, g:1}, 'dune-1':{n:60, x:230, y:14, s:[.8, 1.8], c:'255,214,160', l:16, w:6}, 'home-alone':{n:54, x:10, y:62, s:[1.2, 3.2], c:'255,255,255', w:20}, 'game-of-thrones-1':{n:62, x:-44, y:78, s:[1, 3], c:'240,246,255', w:16}, 'himym-s1':{n:46, x:-40, y:620, s:[.8, 1.2], c:'205,222,255', l:22}, 'vampire-diaries-1':{n:26, x:-22, y:44, s:[1.6, 3.4], c:'255,92,92', w:26}, 'friends-s1':{n:26, x:4, y:-22, s:[1, 2.4], c:'255,206,140', w:12, g:1}, 'cars':{n:26, x:-760, y:0, s:[1, 1.6], c:'255,226,170', l:70}, 'zootopia':{n:28, x:26, y:20, s:[1.4, 3], c:'255,224,130', w:26}, 'mentalist-1':{n:24, x:8, y:-14, s:[1, 2.2], c:'255,224,180', w:14, g:1}};
+function ekOn() { return document.documentElement.hasAttribute('data-ek') && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) && !!Element.prototype.animate; }
+function ekDust(cv, slug) {
+  var P = EK_DUST[slug]; if (!P) return function () {};
+  var W = innerWidth, H = innerHeight, d = Math.min(2, devicePixelRatio || 1), x = cv.getContext('2d'), a = [], run = true, t0 = 0;
+  cv.width = W * d; cv.height = H * d; x.scale(d, d);
+  for (var i = 0; i < P.n; i++) a.push({x:Math.random() * W, y:Math.random() * H, s:P.s[0] + Math.random() * (P.s[1] - P.s[0]), v:.6 + Math.random() * .8, f:Math.random() * 6.28, o:.35 + Math.random() * .55});
+  function draw(t) {
+    if (!run) return; var dt = Math.min(.05, (t - (t0 || t)) / 1000); t0 = t; x.clearRect(0, 0, W, H);
+    a.forEach(function (p) {
+      p.x += (P.x * p.v + (P.w ? Math.sin(t / 700 + p.f) * P.w : 0)) * dt; p.y += P.y * p.v * dt;
+      if (p.x < -80) p.x = W + 20; if (p.x > W + 80) p.x = -20; if (p.y < -40) p.y = H + 10; if (p.y > H + 40) p.y = -10;
+      var o = p.o * (P.g ? .55 + .45 * Math.sin(t / 420 + p.f) : 1);
+      if (P.l) { var k = P.l / Math.hypot(P.x, P.y); x.strokeStyle = 'rgba(' + P.c + ',' + (o * .7).toFixed(2) + ')'; x.lineWidth = p.s; x.beginPath(); x.moveTo(p.x, p.y); x.lineTo(p.x - P.x * k, p.y - P.y * k); x.stroke(); return; }
+      if (P.g) { x.fillStyle = 'rgba(' + P.c + ',' + (o * .16).toFixed(3) + ')'; x.beginPath(); x.arc(p.x, p.y, p.s * 4, 0, 6.3); x.fill(); }
+      x.fillStyle = 'rgba(' + P.c + ',' + o.toFixed(2) + ')'; x.beginPath(); x.arc(p.x, p.y, p.s, 0, 6.3); x.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw); return function () { run = false; };
+}
+/* o: {src, slug, from:DOMRect|null, title, sub, eyebrow, stage:true|false}. Повертає Promise — коли плакат сів на сторінку курсу. */
+function ekFly(o) {
+  var R = document.documentElement, W = innerWidth, H = innerHeight, wide = W > 860, old = document.querySelector('.ekc'); if (old) old.remove();
+  var box = document.createElement('div'); box.className = 'ekc' + (o.stage ? ' st' : '') + (wide ? ' wide' : '');
+  /* сценічний розмір плаката 3:4: на телефоні накриває екран, на комп'ютері стоїть ліворуч від назви */
+  var ph = wide ? Math.min(H * .78, 680) : Math.max(H, W * 4 / 3), pw = ph * 3 / 4, px = wide ? Math.max(40, W / 2 - pw - 24) : (W - pw) / 2, py = (H - ph) / 2;
+  box.style.setProperty('--tint', EK_TINT[o.slug] || '#0d1b38');
+  box.innerHTML = '<div class="ekc-bg"></div><div class="ekc-p"><img alt=""></div>' + (o.stage ? '<div class="ekc-sh"></div><canvas class="ekc-d"></canvas><div class="ekc-t"' + (wide ? ' style="left:' + (px + pw + 48) + 'px"' : '') + '>' + (o.eyebrow ? '<p><span>' + esc(o.eyebrow) + '</span></p>' : '') + '<h2>' + String(o.title || '').split(' ').map(function (w, i) { return '<span class="m"><span style="--i:' + i + '">' + esc(w) + '</span></span>'; }).join(' ') + '</h2>' + (o.sub ? '<p class="s"><span>' + esc(o.sub) + '</span></p>' : '') + '</div><button type="button" class="ekc-skip">' + L3('Пропустити', 'Pomiń', 'Skip') + '</button>' : '');
+  var p = box.querySelector('.ekc-p'), bg = box.querySelector('.ekc-bg'), im = p.firstChild; im.src = o.src;
+  p.style.cssText = 'left:' + px + 'px;top:' + py + 'px;width:' + pw + 'px;height:' + ph + 'px';
+  var tf = function (r) { var k = r.height / ph; return 'translate3d(' + (r.left - px + (r.width - pw * k) / 2).toFixed(1) + 'px,' + (r.top - py).toFixed(1) + 'px,0) scale(' + k.toFixed(4) + ')'; };
+  var rad = function (r, v) { return (v / (r.height / ph)).toFixed(1) + 'px'; };
+  var from = o.from, cur = from ? {transform:tf(from), borderRadius:rad(from, 14)} : {transform:'translate3d(0,24px,0) scale(.94)', borderRadius:'0px', opacity:0};
+  document.body.appendChild(box); R.classList.add('ek-fly');
+  var OUT = 'cubic-bezier(.16,1,.3,1)', stop = function () {}, fin = false, done, pr = new Promise(function (r) { done = r; }), timer = 0;
+  function target() { var t = document.querySelector('.x-chero-p .x-pst'); return t && t.offsetWidth ? t : null; }
+  function land() {
+    if (fin) return; fin = true; clearTimeout(timer);
+    var tries = 0; (function wait() {
+      var t = target(); if (!t && ++tries < 90) return requestAnimationFrame(wait);
+      window.scrollTo({top:0, left:0, behavior:'instant'});
+      var a = getComputedStyle(p), now = {transform:a.transform === 'none' ? 'translate3d(0,0,0) scale(1)' : a.transform, borderRadius:a.borderRadius};
+      p.getAnimations().forEach(function (x) { x.cancel(); });
+      box.classList.add('out');
+      if (!t) { box.animate([{opacity:1}, {opacity:0}], {duration:260, fill:'forwards'}); setTimeout(end, 270); return; }
+      var r = t.getBoundingClientRect(), D = o.stage ? 620 : 460;
+      p.animate([now, {transform:tf(r), borderRadius:rad(r, 14)}], {duration:D, easing:o.stage ? 'cubic-bezier(.5,0,.1,1)' : OUT, fill:'forwards'});
+      bg.animate([{opacity:getComputedStyle(bg).opacity}, {opacity:0}], {duration:D * .8, easing:'ease-in-out', fill:'forwards'});
+      setTimeout(function () { R.classList.add('ek-fly-t'); }, D * .45);
+      setTimeout(end, D + 10);
+    })();
+  }
+  function end() { R.classList.remove('ek-fly'); setTimeout(function () { R.classList.remove('ek-fly-t'); }, 420); stop(); requestAnimationFrame(function () { box.remove(); done(); }); }
+  p.animate([cur, {transform:'translate3d(0,0,0) scale(1)', borderRadius:wide ? '16px' : '0px', opacity:1}], {duration:o.stage ? 700 : 1, easing:OUT, fill:'both'}).pause();
+  if (!o.stage) { p.getAnimations()[0].cancel(); p.style.transform = cur.transform; p.style.borderRadius = cur.borderRadius; bg.style.opacity = 0; land(); return pr; }
+  (im.decode ? im.decode().catch(function () {}) : Promise.resolve()).then(function () {
+    if (fin) return; box.classList.add('in'); p.getAnimations().forEach(function (x) { x.play(); });
+    stop = ekDust(box.querySelector('.ekc-d'), o.slug); timer = setTimeout(land, 1900);
+  });
+  box.addEventListener('click', land);
+  return pr;
+}
+/* плавне підведення до потрібного уроку; дотик одразу віддає керування людині */
+function ekGlide(el) {
+  var y0 = scrollY, r = el.getBoundingClientRect(), y1 = Math.max(0, Math.min(document.documentElement.scrollHeight - innerHeight, y0 + r.top - innerHeight * .42)), d = Math.min(1300, 500 + Math.abs(y1 - y0) * .7), t0 = 0, stop = false;
+  var off = function () { stop = true; }; ['touchstart', 'wheel', 'keydown', 'mousedown'].forEach(function (e) { window.addEventListener(e, off, {once:true, passive:true}); });
+  requestAnimationFrame(function st(t) { if (stop) return; if (!t0) t0 = t; var k = Math.min(1, (t - t0) / d), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; window.scrollTo({top:y0 + (y1 - y0) * e, behavior:'instant'}); if (k < 1) requestAnimationFrame(st); });
+}
+/* натиск на картку курсу (каталог, головна, кабінет) */
+document.addEventListener('click', function (e) {
+  if (!ekOn() || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey) return;
+  var a = e.target.closest && e.target.closest('a[href^="#/course/"]'); if (!a || e.target.closest('button')) return;
+  var im = a.querySelector('.x-pst img'); if (!im || !im.complete || !im.naturalWidth) return;
+  var r = im.parentNode.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
+  ekFly({src:im.currentSrc || im.src, slug:(/posters\/(?:s\/)?([a-z0-9-]+?)(?:-\d{3})?\.webp/.exec(im.src) || [])[1], from:r, stage:false});
+});
+
 /* ===== Кнопка «Урок»: вибір курсу → «кінозаставка» → прокрутка до потрібного уроку ===== */
 (function () {
   var L = function (uk, pl, en) { return tx({uk:uk, pl:pl, en:en}); };
@@ -5403,8 +5490,14 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') window.addEv
   }
   window.__mlCine = function (slug) { return cine({c:{slug:slug, title:slug}, l:{num:3, title:'Test'}, k:'next'}); };
   /* --- перехід: заставка + сторінка курсу під нею --- */
-  function play(it) {
+  function play(it, from) {
     try { sessionStorage.setItem('ml_hl', JSON.stringify({c:it.c.id, l:it.l && it.l.id, k:it.k, t:Date.now()})); } catch (e) {}
+    if (document.documentElement.hasAttribute('data-ek')) {
+      if (!ekOn()) { location.replace('#/course/' + it.c.id); return; }
+      var s600 = pSrc(it.c).replace(/^assets\/posters\/([a-z0-9-]+)\.webp.*$/, '/assets/posters/s/$1-600.webp');
+      CINE = ekFly({src:s600, slug:it.c.slug, from:from || null, stage:true, title:tr(it.c, 'title'), eyebrow:it.k === 'free' ? L('Безкоштовний урок', 'Darmowa lekcja', 'Free lesson') : it.k === 'start' ? L('Початок курсу', 'Początek kursu', 'Course start') : L('Продовжуємо', 'Kontynuujemy', 'Continuing'), sub:it.l ? L('Урок', 'Lekcja', 'Lesson') + ' ' + it.l.num + '. ' + tr(it.l, 'title') : ''});
+      setTimeout(function () { location.replace('#/course/' + it.c.id); }, 420); return;
+    }
     CINE = cine(it);
     setTimeout(function () { location.replace('#/course/' + it.c.id); }, 60);
   }
@@ -5421,7 +5514,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') window.addEv
     document.body.appendChild(o); requestAnimationFrame(function () { o.classList.add('in'); });
     var close = function (cb) { o.classList.remove('in'); o.classList.add('out'); setTimeout(function () { o.remove(); if (cb) cb(); }, 280); };
     o.querySelector('.xp-x').onclick = function () { close(function () { location.replace('#/'); }); };
-    o.addEventListener('click', function (e) { if (e.target === o) close(function () { location.replace('#/'); }); var b = e.target.closest('.xp-c'); if (b) { var it = items[+b.dataset.i]; b.classList.add('pick'); setTimeout(function () { close(); play(it); }, 220); } });
+    o.addEventListener('click', function (e) { if (e.target === o) close(function () { location.replace('#/'); }); var b = e.target.closest('.xp-c'); if (b) { var it = items[+b.dataset.i]; b.classList.add('pick'); if (document.documentElement.hasAttribute('data-ek')) { play(it, b.querySelector('.xp-p').getBoundingClientRect()); o.classList.add('gone'); setTimeout(function () { o.remove(); }, 420); return; } setTimeout(function () { close(); play(it); }, 220); } });
     var off = function () { if (!/^#\/trial/.test(location.hash) && document.body.contains(o)) o.remove(); window.removeEventListener('hashchange', off); };
     window.addEventListener('hashchange', off);
   }
@@ -5462,6 +5555,11 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') window.addEv
     (function find() {
       var a = document.querySelector('a[href="#/lesson/' + h.l + '"]:not(.x-btn)');
       var li = a && a.closest('li');
+      if (document.documentElement.hasAttribute('data-ek')) {
+        var nd = document.querySelector('a.arc-node[href="#/lesson/' + h.l + '"]'), el = nd && nd.offsetParent ? nd : li;
+        if (!el) { if (++tries < 40) setTimeout(find, 150); return; }
+        wait.then(function () { setTimeout(function () { if (el.isConnected && scrollY < 40) ekGlide(el); }, 700); }); return;
+      }
       if (!li) { if (++tries < 25) setTimeout(find, 150); return; }
       var det = li.closest('details'); if (det) det.open = true;
       var label = h.k === 'free' ? L('Безкоштовно', 'Za darmo', 'Free') : h.k === 'start' ? L('Почни тут', 'Zacznij tutaj', 'Start here') : L('Тут ти зупинився', 'Tu skończyłeś', 'You stopped here');
