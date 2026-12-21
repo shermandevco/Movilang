@@ -20,7 +20,7 @@ Właściciel prosi: pilnuj limitów i zatrzymaj się, zanim się zbliżymy.
   **≥ 80%** → ZATRZYMAJ pracę, która zwiększa zużycie, i czekaj na decyzję właściciela.
 - Masowa zmiana lekcji = najpierw oszacuj przyrost (kopia ≈ rozmiar zmienianych wierszy), potem działaj.
 
-## Збірка / build (вигляд «Екран», гілка opus56)
+## Збірка / build (вигляд «Екран»)
 Сайт вантажить стиснуті файли: `app.min.js`, `world.min.js`, `pets.min.js`, `eco.min.js`, `app.min.css`.
 Після КОЖНОЇ правки `app.js`, `world.js`, `pets.js`, `eco.js` або `styles*.css`: `sh tools/build.sh`, потім підняти `?v=` в index.html.
 Новий вигляд — `styles-ekran.css` + блок «ЕКРАН» в app.js + `#ekHero` в index.html; вимикач `localStorage ml_ek = "0"`.

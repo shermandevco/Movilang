@@ -5511,6 +5511,8 @@ document.addEventListener('click', function (e) {
         return '<button type="button" class="xp-c" data-i="' + i + '" style="--d:' + (i * 70) + 'ms"><span class="xp-p"' + (src ? ' style="background-image:url(' + esc(src) + ')"' : '') + '></span><span class="xp-t">' +
           (it.last ? '<em>' + L('Останній перегляд', 'Ostatnio oglądane', 'Last watched') + '</em>' : '') + '<b>' + esc(tr(c, 'title')) + '</b><small>' + sub + '</small>' +
           (it.k !== 'free' ? '<span class="xp-bar"><i style="width:' + pct + '%"></i></span>' : '') + '</span><span class="xp-go">▶</span></button>'; }).join('') + '</div></div>';
+    /* постери для заставки — заздалегідь, щоб політ починався одразу після дотику */
+    if (document.documentElement.hasAttribute('data-ek')) items.slice(0, 4).forEach(function (it) { var m = /^assets\/posters\/([a-z0-9-]+)\.webp/.exec(pSrc(it.c)); if (m) { var im = new Image(); im.src = '/assets/posters/s/' + m[1] + '-600.webp'; if (im.decode) im.decode().catch(function () {}); } });
     document.body.appendChild(o); requestAnimationFrame(function () { o.classList.add('in'); });
     var close = function (cb) { o.classList.remove('in'); o.classList.add('out'); setTimeout(function () { o.remove(); if (cb) cb(); }, 280); };
     o.querySelector('.xp-x').onclick = function () { close(function () { location.replace('#/'); }); };
