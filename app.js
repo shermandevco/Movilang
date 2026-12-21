@@ -4617,7 +4617,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') window.addEv
   function barDone() { clearTimeout(barT); clearTimeout(barMax); if (!barOn) return; barOn = false; bar.className = 'end'; bar.style.width = '100%'; setTimeout(function () { if (!barOn) { bar.className = ''; bar.style.width = '0'; } }, 480); }
   window.addEventListener('hashchange', function () {
     clearTimeout(barT); clearTimeout(barMax);
-    barT = setTimeout(function () { barOn = true; bar.className = ''; bar.style.width = '0'; void bar.offsetWidth; bar.className = 'on'; bar.style.width = '78%'; }, 140);
+    barT = setTimeout(function () { if ($app.classList.contains('pg-in')) return; barOn = true; bar.className = ''; bar.style.width = '0'; void bar.offsetWidth; bar.className = 'on'; bar.style.width = '78%'; }, 140);
     barMax = setTimeout(barDone, 9000);
   });
 
@@ -5145,7 +5145,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') window.addEv
     var H = y + 10, path = 'M' + pts.map(function (p) { return p[0].toFixed(0) + ' ' + p[1]; }).join(' L');
     var doneLen = 0; for (var k = 1; k < pts.length && done[ls[k - 1].id] && done[ls[k].id]; k++) doneLen += Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]);
     var box = document.createElement('div');
-    box.innerHTML = '<div class="arc-sw"><button type="button" class="on" data-v="map">🗺️ ' + L('Мапа', 'Mapa', 'Map') + '</button><button type="button" data-v="list">☰ ' + L('Список', 'Lista', 'List') + '</button></div>' +
+    box.innerHTML = '<div class="arc-sw"><button type="button" class="on" data-v="map">' + L('Мапа', 'Mapa', 'Map') + '</button><button type="button" data-v="list">' + L('Список', 'Lista', 'List') + '</button></div>' +
       '<div class="arc-map"><div class="arc-path" style="height:' + H + 'px"><svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '"><path d="' + path + '" class="arc-road"/>' + (doneLen ? '<path d="' + path + '" class="arc-road-done" style="stroke-dasharray:' + doneLen.toFixed(0) + ' 99999"/>' : '') + '</svg>' + nodes + '</div></div>';
     var head = sec.querySelector('.x-head'); (head ? head.nextSibling : sec.firstChild) ? sec.insertBefore(box, head ? head.nextSibling : sec.firstChild) : sec.appendChild(box);
     var map = box.querySelector('.arc-map');

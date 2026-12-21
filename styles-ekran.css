@@ -512,3 +512,4 @@ html[data-ek] #adminBody .week i{background:var(--x-vi)!important;border-radius:
 html[data-ek] #adminBody .bars .t,html[data-ek] #adminBody .bars .t i{border-radius:0!important}
 @media (min-width:1000px){html[data-ek] .page:has(>#adminBody){width:min(1204px,calc(100vw - 36px))}html[data-ek] .page:has(>#adminBody)>.sec-head{justify-content:flex-start;gap:18px}html[data-ek] .page:has(>#adminBody)>.sec-head .v2-aq{margin-left:auto}}
 @media (max-width:860px){html[data-ek] .cb .cfold summary{justify-content:start;justify-items:start;text-align:left}html[data-ek] .cb .cfold summary>*{margin-left:0!important;text-align:left}html[data-ek] .pm-w{text-wrap:balance}}
+html[data-ek] .arc-node.now{z-index:4}
