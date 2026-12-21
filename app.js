@@ -4148,13 +4148,15 @@ var ROUTE_LAST = null;
 window.addEventListener('hashchange', route);
 document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-reload]')) location.reload(); });
 var EK_HERO = document.getElementById('ekHero'); /* перший екран уже намальовано в index.html */
-if (!document.documentElement.hasAttribute('data-shell')) $app.innerHTML = t('<div class="page"><p class="muted">Завантаження…</p></div>');
+if (!document.documentElement.hasAttribute('data-shell') && ($app.setAttribute('data-live', '1'), true)) $app.innerHTML = t('<div class="page"><p class="muted">Завантаження…</p></div>');
 applyStatic();
 if (/[?&]preview=1/.test(location.search)) document.documentElement.classList.add('is-preview');
 /* Szybki start: jeśli znamy ustawienia i użytkownika z poprzedniej wizyty, rysujemy stronę od razu,
    a prawdziwe dane dociągamy w tle i odświeżamy widok tylko wtedy, gdy coś się zmieniło. */
 (function () {
   var EKR = document.documentElement.hasAttribute('data-ek');
+  /* перший візит: список курсів запитуємо одразу, не чекаючи налаштувань */
+  if (EKR && !API.libFail && !lsGet('ml_boot_courses', null) && !/^#\/(admin|login|register)/.test(location.hash)) API.listCourses(false).catch(function () {});
   var special = /access_token=|type=signup|#\/confirmed|error_description=/.test(location.hash);
   var cs = lsGet('ml_boot_s', null), cu = lsGet('ml_boot_u', undefined), fast = !special && cs && cu !== undefined, started = false;
   var uKey = function (u) { return u ? [u.id, u.role, u.name, u.gender].join('|') : ''; };
@@ -5221,7 +5223,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') window.addEv
   }
   function viewHomeE() {
     var hero = EK_HERO; if (!hero) return viewHomeX();
-    var page = $app.querySelector('.x-ek');
+    $app.setAttribute('data-live', '1'); var page = $app.querySelector('.x-ek');
     if (!page || !hero.isConnected || hero.parentNode !== page) { page = document.createElement('div'); page.className = 'x x-ek'; $app.innerHTML = ''; page.appendChild(hero); $app.appendChild(page); }
     ekBind(hero);
     return API.listCourses(false).then(function (courses) {

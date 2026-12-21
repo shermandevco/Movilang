@@ -103,11 +103,10 @@ html[data-ek] .x-grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));
 /* ---------- перший екран: жива сцена ---------- */
 html[lang="uk"] [data-l]:not([data-l="uk"]),html[lang="pl"] [data-l]:not([data-l="pl"]),html[lang="en"] [data-l]:not([data-l="en"]){display:none}
 html[data-target="en"] .ek-sub [data-t]:not([data-t="en"]),html[data-target="pl"] .ek-sub [data-t]:not([data-t="pl"]),html[data-target="uk"] .ek-sub [data-t]:not([data-t="uk"]){display:none}
-html:not([data-ek]) .ek-hero,html:not([data-shell]) #app>.ek-hero{display:none}
+html:not([data-ek]) .ek-hero,html:not([data-shell]) #app:not([data-live])>.x-ek{display:none}
 html[data-ek] .seo-static{padding:40px 18px;max-width:760px;color:var(--x-mu)}
 html[data-ek]:not([data-shell]) .seo-static{visibility:hidden}
 html[data-ek] #app{min-height:100vh}
-html[data-ek][data-shell] #app{max-width:none;padding:0;margin:0;width:100%}
 .ek-hero{--sc:#1b2150;--scd:#11163a;background:var(--sc);color:#fff;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,480px);gap:clamp(24px,5vw,80px);align-items:center;padding:clamp(20px,3.4vw,48px) calc(max(0px,(100vw - 1240px)/2) + 18px);transition:background-color .6s}
 html[data-ek] .x-ek{gap:0!important}
 .ek-hero[data-film="dune-1"]{--sc:#7a3c17;--scd:#54270d}

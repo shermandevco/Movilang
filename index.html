@@ -38,8 +38,9 @@
 <meta name="theme-color" content="#0d1b38">
 <link rel="preload" href="/assets/fonts/sofia-xc-850-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/onest-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="/assets/posters/s/harry-potter-1-600.webp" imagesrcset="/assets/posters/s/harry-potter-1-360.webp 360w,/assets/posters/s/harry-potter-1-600.webp 600w" imagesizes="(max-width:860px) 100vw, 480px" fetchpriority="high">
 <script src="config.js?v=63"></script>
-<link rel="stylesheet" href="app.min.css?v=15">
+<link rel="stylesheet" href="app.min.css?v=16">
 </head>
 <body>
 <div id="demoBar" class="demo-bar" hidden>Демо-режим: дані зберігаються лише в цьому браузері. Адмін: admin@movielang.demo / admin123</div>
@@ -49,7 +50,7 @@
   <div class="row" id="navuser"></div>
 </div></nav>
 <main class="wrap app-main" id="app">
-<section class="ek-hero" id="ekHero" data-film="harry-potter-1">
+<div class="x x-ek"><section class="ek-hero" id="ekHero" data-film="harry-potter-1">
   <div class="ek-hero-t">
     <h1><span data-l="uk">Вчи мову з&nbsp;фільмів, які вже любиш</span><span data-l="pl">Ucz się języka z&nbsp;filmów, które już kochasz</span><span data-l="en">Learn a language from films you already love</span></h1>
     <p class="ek-lead"><span data-l="uk">Ти всередині сцени: торкаєшся слів, відповідаєш героям і вирішуєш, що буде далі.</span><span data-l="pl">Jesteś w środku sceny: dotykasz słów, odpowiadasz bohaterom i decydujesz, co dalej.</span><span data-l="en">You’re inside the scene: tap words, answer the characters and decide what happens next.</span></p>
@@ -62,9 +63,9 @@
     <img class="ek-img" src="/assets/posters/s/harry-potter-1-600.webp" srcset="/assets/posters/s/harry-potter-1-360.webp 360w,/assets/posters/s/harry-potter-1-600.webp 600w" sizes="(max-width:860px) 100vw, 480px" width="600" height="800" alt="" fetchpriority="high">
     <div class="ek-tip" hidden></div>
     <p class="ek-sub"><span data-t="en" lang="en">Someone is <button type="button" class="ek-w" data-w="0">waiting</button> for you at the <button type="button" class="ek-w" data-w="1">castle</button> <button type="button" class="ek-w" data-w="2">tonight</button>.</span><span data-t="pl" lang="pl">Ktoś <button type="button" class="ek-w" data-w="0">czeka</button> na ciebie w <button type="button" class="ek-w" data-w="1">zamku</button> <button type="button" class="ek-w" data-w="2">dziś w nocy</button>.</span><span data-t="uk" lang="uk"><button type="button" class="ek-w" data-w="0">Сьогодні вночі</button> на тебе хтось <button type="button" class="ek-w" data-w="1">чекає</button> у <button type="button" class="ek-w" data-w="2">замку</button>.</span></p>
-    <div class="ek-frames" role="group" aria-label="Scenes"><button type="button" class="ek-fr on" data-film="harry-potter-1" aria-label="The castle on the lake"><img src="/assets/posters/s/harry-potter-1-160.webp" width="60" height="80" alt=""></button><button type="button" class="ek-fr" data-film="dune-1" aria-label="The desert"><img src="/assets/posters/s/dune-1-160.webp" width="60" height="80" alt=""></button><button type="button" class="ek-fr" data-film="home-alone" aria-label="Winter night"><img src="/assets/posters/s/home-alone-160.webp" width="60" height="80" alt=""></button><button type="button" class="ek-fr" data-film="friends-s1" aria-label="The coffee shop"><img src="/assets/posters/s/friends-s1-160.webp" width="60" height="80" alt=""></button><button type="button" class="ek-fr" data-film="vampire-diaries-1" aria-label="The red moon"><img src="/assets/posters/s/vampire-diaries-1-160.webp" width="60" height="80" alt=""></button><button type="button" class="ek-fr" data-film="himym-s1" aria-label="The yellow umbrella"><img src="/assets/posters/s/himym-s1-160.webp" width="60" height="80" alt=""></button></div>
+    <div class="ek-frames" role="group" aria-label="Scenes"><button type="button" class="ek-fr on" data-film="harry-potter-1" aria-label="The castle on the lake"><img src="/assets/posters/s/harry-potter-1-160.webp" width="60" height="80" alt="" fetchpriority="low" decoding="async"></button><button type="button" class="ek-fr" data-film="dune-1" aria-label="The desert"><img src="/assets/posters/s/dune-1-160.webp" width="60" height="80" alt="" fetchpriority="low" decoding="async"></button><button type="button" class="ek-fr" data-film="home-alone" aria-label="Winter night"><img src="/assets/posters/s/home-alone-160.webp" width="60" height="80" alt="" fetchpriority="low" decoding="async"></button><button type="button" class="ek-fr" data-film="friends-s1" aria-label="The coffee shop"><img src="/assets/posters/s/friends-s1-160.webp" width="60" height="80" alt="" fetchpriority="low" decoding="async"></button><button type="button" class="ek-fr" data-film="vampire-diaries-1" aria-label="The red moon"><img src="/assets/posters/s/vampire-diaries-1-160.webp" width="60" height="80" alt="" fetchpriority="low" decoding="async"></button><button type="button" class="ek-fr" data-film="himym-s1" aria-label="The yellow umbrella"><img src="/assets/posters/s/himym-s1-160.webp" width="60" height="80" alt="" fetchpriority="low" decoding="async"></button></div>
   </div>
-</section>
+</section></div>
 <section class="seo-static">
   <h1>MoviLang — języki przez kino</h1>
   <p>MoviLang to online maratony językowe (angielski, polski, ukraiński) oparte na scenach z ulubionych filmów i seriali. Kupujesz osobisty klucz dostępu, otwierasz maraton i codziennie wykonujesz krótkie interaktywne zadania: słownictwo ze sceny, słuchanie, napisy z lukami, gramatyka w kontekście i mówienie. Wybierasz język nauki i język wskazówek.</p>
@@ -84,6 +85,6 @@
 <script defer src="world.min.js?v=6"></script>
 <script defer src="pets.min.js?v=2"></script>
 <script defer src="eco.min.js?v=3"></script>
-<script defer src="app.min.js?v=152"></script>
+<script defer src="app.min.js?v=153"></script>
 </body>
 </html>
