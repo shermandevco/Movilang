@@ -14,7 +14,7 @@ window.MOVILANG_CONFIG = {
 (function () { var S = window.MOVILANG_SITE || {}; try { if (S.URL && (S.REDIRECT_FROM || []).indexOf(location.hostname) > -1) { location.replace(S.URL.replace(/\/$/, '') + location.pathname + location.search + location.hash); } } catch (e) {} })();
 /* Перший кадр: тема, мова й вигляд сторінки відомі ще до малювання — без «стрибка» макета (CSP не дозволяє вбудований <script>). */
 (function () {
-  var R = document.documentElement, g = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  var R = document.documentElement, g = function (k) { try { var v = localStorage.getItem(k); return v && v.charAt(0) === '"' ? JSON.parse(v) : v; } catch (e) { return null; } };
   var nv = String(navigator.language || '').slice(0, 2).toLowerCase(), l = g('ml_lang') || (nv === 'pl' || nv === 'en' ? nv : 'uk');
   R.lang = l; R.setAttribute('data-target', g('ml_target') || 'en'); R.setAttribute('data-theme', g('ml_theme') || 'dark');
   if (String(g('ml_v5') || '1') === '0') return;

@@ -3571,3 +3571,4 @@ html[data-ek] .x-cab-in{padding-inline:18px}
 html[data-ek] .x-av{border-radius:14px;background:#ffd84a!important;color:#14213d!important;box-shadow:none!important}
 html[data-ek] .x-next-c{border:0;box-shadow:none;border-radius:16px;background:var(--x-card)}
 html[data-ek] .x-next-c *{box-shadow:none}
+html[data-ek] .x-cab{width:min(1240px,100%);margin-inline:auto!important}
