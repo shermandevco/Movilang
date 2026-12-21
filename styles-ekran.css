@@ -296,3 +296,6 @@ html[data-ek] .x-pick .xp-c.pick{transform:none}
 html[data-ek] .arc-tip{animation-duration:.35s;animation-timing-function:ease-out}@keyframes ekTipIn{from{opacity:0}}
 html[data-ek] .arc-node.now{animation:none}
 html[data-ek] #uxBar{background:#ffd84a}
+/* повідомлення: повна ширина на телефоні, не ховається за меню й банером cookie */
+html[data-ek] .toast{width:max-content;z-index:10000;border-radius:12px}
+@media (max-width:860px){html[data-ek] .toast{width:calc(100% - 24px);box-sizing:border-box;bottom:calc(74px + env(safe-area-inset-bottom,0px))}html[data-ek] body:has(.cookiebar) .toast{bottom:calc(146px + env(safe-area-inset-bottom,0px))}}
