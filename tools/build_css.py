@@ -9,7 +9,7 @@
 """
 import os
 
-ORDER = ['styles.css', 'styles-v2.css', 'styles-v3.css', 'styles-ux.css', 'styles-kino.css',
+ORDER = ['styles.css', 'styles-v2.css', 'styles-v3.css', 'styles-ux.css', 'styles-kino.css', 'styles-cx.css',
          'styles-v5.css', 'styles-eco.css', 'styles-world.css', 'styles-arc.css',
          'styles-ekran.css']
 

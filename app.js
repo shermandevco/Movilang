@@ -1578,13 +1578,14 @@ function runPlayer(container, lesson, onFinish, ctxLs) {
   function skipMsg() { return '⚠ ' + tx({uk:'Завдання пропущено — зараховано як помилку. Можна повернутися до нього, пройшовши урок ще раз.', pl:'Zadanie pominięte — liczy się jako błąd. Możesz do niego wrócić, przechodząc lekcję jeszcze raz.', en:'Task skipped — it counts as a mistake. You can come back to it by retaking the lesson.'}); }
   var firstR = true;
   function render() {
-    render0(); if (typeof sessTrack === 'function') sessTrack(lesson.id, cur, tasks.length, false); ASK_CTX = {lid:lesson.id, tasks:tasks};
+    render0(); if (PLAY && MLPLAY.dress) try { MLPLAY.dress(papi()); } catch (e) { console.warn('dress', e); }
+    if (typeof sessTrack === 'function') sessTrack(lesson.id, cur, tasks.length, false); ASK_CTX = {lid:lesson.id, tasks:tasks};
     var sk = card.querySelector('#skipErr'); if (sk) sk.onclick = function () { if (snaps[cur] || res[cur] != null) return; sk.disabled = true; done(false, skipMsg()); };
     if (firstR) { firstR = false; return; }
     var r = card.getBoundingClientRect(); if (r.top < 70 || r.top > window.innerHeight * 0.35) window.scrollTo({top:window.pageYOffset + r.top - 84, behavior:'smooth'});
   }
   function render0() {
-    card.classList.remove('tin'); void card.offsetWidth; card.classList.add('tin'); card.removeAttribute('data-play');
+    card.classList.remove('tin'); void card.offsetWidth; card.classList.add('tin'); card.removeAttribute('data-play'); card.removeAttribute('data-dress');
     var tk = tasks[cur]; window.PLAYER_CUR = {tk:tk, card:card}; if (cur > maxReached) maxReached = cur; if (!snaps[cur] && tStart[cur] == null) tStart[cur] = Date.now(); renderSide(); lpSave();
     if (snaps[cur]) { card.innerHTML = '<div class="tlock">🔒 ' + t('Відповідь уже дано. Щоб змінити, пройди урок ще раз.') + '</div>' + snaps[cur]; bindSay(tk); var nb = card.querySelector('#tnext'); if (nb) { nb.hidden = false; nb.disabled = false; nb.textContent = cur < tasks.length - 1 ? t('Далі') : t('Показати результат'); nb.onclick = next; } return; }
     var h = head(tk), type = tk.type;
@@ -1862,6 +1863,7 @@ function runPlayer(container, lesson, onFinish, ctxLs) {
     var n = card.querySelector('#tnext'); n.hidden = false; n.textContent = cur < tasks.length - 1 ? t('Далі') : t('Показати результат');
     snaps[cur] = card.innerHTML; lpSave();
     renderSide(); n.onclick = next; n.focus();
+    if (PLAY && MLPLAY.onDone) try { MLPLAY.onDone(ok); } catch (e) {}
     if (typeof fxDone === 'function') fxDone(ok, card);
   }
   function answerMC(b) {
@@ -1879,8 +1881,9 @@ function runPlayer(container, lesson, onFinish, ctxLs) {
     var per = tasks.map(function (tk, i) { var o = {n:i, type:tk.type, sec:durs[i] || 0, ok:res[i] == null ? null : !!res[i]}; if (hints[i]) o.h = hints[i]; return o; }); LAST_TIMES = {total:per.reduce(function (a, x) { return a + x.sec; }, 0), per:per};
     if (typeof sessTrack === 'function') sessTrack(lesson.id, tasks.length, tasks.length, true);
     var sc = res.filter(function (x) { return x === true; }).length, pct = scored ? Math.round(sc / scored * 100) : 0; cur = tasks.length; renderSide();
-    card.innerHTML = '<div class="tres"><span class="ttag">' + t('РЕЗУЛЬТАТ') + '</span><div class="big">' + sc + ' / ' + scored + '</div><p class="lead" style="text-align:center" id="tresText">' + pct + '%</p><div id="tresExtra" style="width:100%"></div><div class="row" style="justify-content:center" id="tresBtns"></div></div>';
+    card.removeAttribute('data-play'); card.removeAttribute('data-dress'); card.innerHTML = '<div class="tres"><span class="ttag">' + t('РЕЗУЛЬТАТ') + '</span><div class="big">' + sc + ' / ' + scored + '</div><p class="lead" style="text-align:center" id="tresText">' + pct + '%</p><div id="tresExtra" style="width:100%"></div><div class="row" style="justify-content:center" id="tresBtns"></div></div>';
     setTimeout(function () { if (typeof fxFinish === 'function') fxFinish(card, sc, scored, pct, lesson); }, 0);
+    if (PLAY && MLPLAY.result) try { MLPLAY.result(card, pct); } catch (e) {}
     onFinish(pct, finalText, card.querySelector('#tresText'), card.querySelector('#tresBtns'), function () { cur = 0; res = []; snaps = []; hints = {}; finalText = ''; maxReached = FREE ? tasks.length - 1 : 0; tStart = {}; durs = {}; if (PLAY) MLPLAY.start(papi({fresh:true})); render(); }, card.querySelector('#tresExtra'));
   }
   var LPK = 'ml_lp_' + lesson.id + '_' + TARGET;
@@ -2008,12 +2011,12 @@ function viewLesson(id) {
 }
 
 /* ігри вантажаться лише там, де вони є; без мережі урок відкриється у звичайному вигляді */
-var PLAY_ON = ['harry-potter-1'], PLAY_V = 1, PLAY_P = null;
+var PLAY_ON = ['harry-potter-1'], PLAY_V = 3, PLAY_P = null;
 function playLoad(c) {
   window.PLAY_SLUG = null; if (!c || PLAY_ON.indexOf(c.slug) < 0 || lsGet('ml_play', 1) === 0) return Promise.resolve();
   if (!PLAY_P) PLAY_P = new Promise(function (ok, no) {
-    var n = 2, one = function () { if (!--n) ok(); }, l = document.createElement('link'), s = document.createElement('script');
-    l.rel = 'stylesheet'; l.href = 'play.min.css?v=' + PLAY_V; l.onload = one; l.onerror = no; s.src = 'play.min.js?v=' + PLAY_V; s.onload = one; s.onerror = no; document.head.appendChild(l); document.head.appendChild(s);
+    var n = 3, one = function () { if (!--n) ok(); }, l = document.createElement('link'), s = document.createElement('script'), f = document.createElement('script');
+    l.rel = 'stylesheet'; l.href = 'play.min.css?v=' + PLAY_V; l.onload = one; l.onerror = no; s.src = 'play.min.js?v=' + PLAY_V; s.onload = one; s.onerror = no; f.src = 'play-fx.min.js?v=' + PLAY_V; f.onload = one; f.onerror = no; document.head.appendChild(f); document.head.appendChild(l); document.head.appendChild(s);
   });
   return PLAY_P.then(function () { window.PLAY_SLUG = c.slug; }, function () { PLAY_P = null; });
 }
