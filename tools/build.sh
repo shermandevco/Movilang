@@ -4,6 +4,7 @@
 set -e
 cd "$(dirname "$0")/.."
 python3 tools/build_css.py
-for f in app world pets eco; do npx --yes esbuild@0.25.0 "$f.js" --minify --charset=utf8 --target=es2019 --log-level=error --outfile="$f.min.js"; done
+for f in app world pets eco play; do npx --yes esbuild@0.25.0 "$f.js" --minify --charset=utf8 --target=es2019 --log-level=error --outfile="$f.min.js"; done
 npx --yes esbuild@0.25.0 app.css --minify --charset=utf8 --log-level=error --outfile=app.min.css
-ls -l app.min.js app.min.css
+npx --yes esbuild@0.25.0 play.css --minify --charset=utf8 --log-level=error --outfile=play.min.css
+ls -l play.min.js play.min.css app.min.js app.min.css

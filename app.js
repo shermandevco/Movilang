@@ -1548,6 +1548,16 @@ function runPlayer(container, lesson, onFinish, ctxLs) {
   function tag(tk) { return lf(tk, 'label') || ttName(tk.type); }
   container.innerHTML = (FREE ? '<div class="admnav">🛠 ' + tx({uk:'Режим адміна: можна вільно переходити між завданнями справа, не відповідаючи.', pl:'Tryb admina: możesz swobodnie przechodzić między zadaniami po prawej, bez odpowiadania.', en:'Admin mode: jump freely between tasks on the right without answering.'}) + '</div>' : '') + '<div class="trial"><div class="tcard" id="tcard" aria-live="polite"></div><div class="tside" id="tside"></div></div>';
   var card = container.querySelector('#tcard'), side = container.querySelector('#tside');
+  /* ігровий режим (play.js): ті самі завдання, розіграні як міні-ігри */
+  var PLAY = window.PLAY_SLUG && window.MLPLAY && MLPLAY.on(window.PLAY_SLUG) ? window.PLAY_SLUG : null, phud = null;
+  if (PLAY) { phud = document.createElement('div'); phud.className = 'pl-hud'; container.insertBefore(phud, container.querySelector('.trial')); container.classList.add('pl-on'); }
+  function papi(x) { var tk = tasks[cur]; return Object.assign({slug:PLAY, hud:phud, card:card, lesson:lesson, tasks:tasks, cur:cur, tk:tk, LANG:LANG, TARGET:TARGET, L:L3x, lf:lf, esc:esc, norm:norm, say:say, meaning:wordMeaning, done:done,
+    sound:function (k) { fxSound(k); }, head:function () { return head(tk); }, foot:foot, bind:function () { bindSay(tk); }, pass:function () { res[cur] = null; next(); },
+    off:function () { lsSet('ml_play', 0); location.reload(); },
+    adminSkip:function () { if (!FREE || cur >= tasks.length - 1) return; var b = card.querySelector('#tnext'); if (b) { b.hidden = false; b.textContent = '⏭ ' + L3x('Пропустити (адмін)', 'Pomiń (admin)', 'Skip (admin)'); b.onclick = function () { cur++; render(); }; } },
+    pairs:function () { return (lf(tk, 'options') || []).map(function (p, i) { var a = String(p).split('='), l0 = a[0].trim(), dd = LANG === TARGET && (WDEFS[TARGET] || {})[l0]; return {l:l0, r:dd || a.slice(1).join('=').trim(), i:i}; }); },
+    speed:function () { return (lf(tk, 'pairs') || tk.pairs || []).map(function (p) { var a = String(p).split('='), dd = LANG === TARGET && (WDEFS[TARGET] || {})[a[0]]; return {w:a[0], tr:dd || a.slice(1).join('=')}; }); },
+    redeem:function (ms) { var n = 0; res.forEach(function (ok, i) { if (ok !== false) return; var m = ms.filter(function (x) { return x.t === i; }); if (m.length && m.every(function (x) { return x.w; })) { res[i] = true; n++; } }); lpSave(); renderSide(); return n; }}, x || {}); }
   function renderSide() { side.innerHTML = tasks.map(function (tk, i) { var c = i === cur ? 'on' : ''; if (res[i] === true) c += ' ok'; if (res[i] === false) c += ' bad'; return '<button type="button" class="tstep ' + c + (i <= maxReached && i !== cur ? ' nav' : '') + '" data-go="' + i + '"' + (i > maxReached ? ' disabled' : '') + '><i>' + (tk.type === 'intro' ? '▶' : isInfo(tk.type) ? '📖' : numOf(i)) + '</i>' + esc(tag(tk)) + (res[i] != null ? '' : '') + '</button>'; }).join('');
     side.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { var i = +b.dataset.go; if (i <= maxReached && i !== cur) { cur = i; render(); } }; }); }
   function plainQ(s) { return String(s || '').replace(/<[^>]+>/g, '').replace(/_{2,}/g, '…'); }
@@ -1574,11 +1584,12 @@ function runPlayer(container, lesson, onFinish, ctxLs) {
     var r = card.getBoundingClientRect(); if (r.top < 70 || r.top > window.innerHeight * 0.35) window.scrollTo({top:window.pageYOffset + r.top - 84, behavior:'smooth'});
   }
   function render0() {
-    card.classList.remove('tin'); void card.offsetWidth; card.classList.add('tin');
+    card.classList.remove('tin'); void card.offsetWidth; card.classList.add('tin'); card.removeAttribute('data-play');
     var tk = tasks[cur]; window.PLAYER_CUR = {tk:tk, card:card}; if (cur > maxReached) maxReached = cur; if (!snaps[cur] && tStart[cur] == null) tStart[cur] = Date.now(); renderSide(); lpSave();
     if (snaps[cur]) { card.innerHTML = '<div class="tlock">🔒 ' + t('Відповідь уже дано. Щоб змінити, пройди урок ще раз.') + '</div>' + snaps[cur]; bindSay(tk); var nb = card.querySelector('#tnext'); if (nb) { nb.hidden = false; nb.disabled = false; nb.textContent = cur < tasks.length - 1 ? t('Далі') : t('Показати результат'); nb.onclick = next; } return; }
     var h = head(tk), type = tk.type;
     card.setAttribute('data-fx', tk.fx || type || '');
+    if (PLAY) try { if (MLPLAY.render(papi())) return; } catch (e) { console.warn('play', e); }
     if (type === 'intro') {
       h += '<ul class="goals">' + (lf(tk, 'options') || []).map(function (o) { return '<li>' + esc(o) + '</li>'; }).join('') + '</ul><div class="row"><button class="btn btn-red" type="button" id="tstart"><span class="play"></span>' + (tk.tip ? esc(lf(tk, 'tip')) : 'Start') + '</button><span class="hint">' + scored + ' ' + t('завдань') + ' · ~' + Math.max(5, Math.round(scored * 1.5)) + ' ' + t('хв') + '</span></div>';
       card.innerHTML = h; card.querySelector('#tstart').onclick = function () { res[cur] = null; next(); }; bindSay(tk); return;
@@ -1860,16 +1871,17 @@ function runPlayer(container, lesson, onFinish, ctxLs) {
     var why = lf(tk, 'why'), w = why && b.dataset.i != null ? why[+b.dataset.i] : '';
     done(ok, (ok ? t('Правильно! ') : t('Майже. ')) + (w ? w + ' ' : '') + (lf(tk, 'tip') || ''));
   }
-  function next() { if (cur < tasks.length - 1) { cur++; render(); } else if (res.filter(function (x, i) { return !isInfo(tasks[i].type) && x == null; }).length && firstOpen() > -1) { cur = firstOpen(); render(); toast(t('Є завдання без відповіді'), 'info'); } else finish(); }
+  function next() { if (PLAY) { var lastT = cur === tasks.length - 1 && firstOpen() < 0; return MLPLAY.gate(papi({last:lastT}), next0); } next0(); }
+  function next0() { if (cur < tasks.length - 1) { cur++; render(); } else if (res.filter(function (x, i) { return !isInfo(tasks[i].type) && x == null; }).length && firstOpen() > -1) { cur = firstOpen(); render(); toast(t('Є завдання без відповіді'), 'info'); } else finish(); }
   function firstOpen() { for (var i = 0; i < tasks.length; i++) if (!isInfo(tasks[i].type) && res[i] == null) return i; return -1; }
   function finish() {
-    lpClear();
+    lpClear(); if (PLAY) MLPLAY.clear();
     var per = tasks.map(function (tk, i) { var o = {n:i, type:tk.type, sec:durs[i] || 0, ok:res[i] == null ? null : !!res[i]}; if (hints[i]) o.h = hints[i]; return o; }); LAST_TIMES = {total:per.reduce(function (a, x) { return a + x.sec; }, 0), per:per};
     if (typeof sessTrack === 'function') sessTrack(lesson.id, tasks.length, tasks.length, true);
     var sc = res.filter(function (x) { return x === true; }).length, pct = scored ? Math.round(sc / scored * 100) : 0; cur = tasks.length; renderSide();
     card.innerHTML = '<div class="tres"><span class="ttag">' + t('РЕЗУЛЬТАТ') + '</span><div class="big">' + sc + ' / ' + scored + '</div><p class="lead" style="text-align:center" id="tresText">' + pct + '%</p><div id="tresExtra" style="width:100%"></div><div class="row" style="justify-content:center" id="tresBtns"></div></div>';
     setTimeout(function () { if (typeof fxFinish === 'function') fxFinish(card, sc, scored, pct, lesson); }, 0);
-    onFinish(pct, finalText, card.querySelector('#tresText'), card.querySelector('#tresBtns'), function () { cur = 0; res = []; snaps = []; hints = {}; finalText = ''; maxReached = FREE ? tasks.length - 1 : 0; tStart = {}; durs = {}; render(); }, card.querySelector('#tresExtra'));
+    onFinish(pct, finalText, card.querySelector('#tresText'), card.querySelector('#tresBtns'), function () { cur = 0; res = []; snaps = []; hints = {}; finalText = ''; maxReached = FREE ? tasks.length - 1 : 0; tStart = {}; durs = {}; if (PLAY) MLPLAY.start(papi({fresh:true})); render(); }, card.querySelector('#tresExtra'));
   }
   var LPK = 'ml_lp_' + lesson.id + '_' + TARGET;
   function lpSave() { if (FREE || !lesson.id) return; try { localStorage.setItem(LPK, JSON.stringify({n:tasks.length, cur:cur, maxReached:maxReached, res:res, snaps:snaps, durs:durs, hints:hints, finalText:finalText})); localStorage.setItem('ml_resume', JSON.stringify({lid:lesson.id, cid:lesson.course_id, tg:TARGET, num:lesson.num, idx:cur, n:tasks.length, at:Date.now()})); } catch (e) {} }
@@ -1877,6 +1889,7 @@ function runPlayer(container, lesson, onFinish, ctxLs) {
   if (!FREE) { try { var sv = JSON.parse(localStorage.getItem(LPK) || 'null'); if (sv && sv.n === tasks.length && sv.cur > 0) { cur = Math.min(sv.cur, tasks.length - 1); maxReached = sv.maxReached || cur; res = sv.res || []; snaps = sv.snaps || []; durs = sv.durs || {}; hints = sv.hints || {}; finalText = sv.finalText || ''; setTimeout(function () { toast(tx({uk:'Продовжуємо з того місця, де ти зупинився', pl:'Kontynuujemy od miejsca, w którym skończyłeś', en:'Picking up where you left off'}), 'info'); }, 300); } } catch (e) {} }
   loadGuide(TARGET).catch(function () {});
   if (!tasks.length) { card.innerHTML = t('<div class="empty">У цьому уроці ще немає завдань.</div>'); return; }
+  if (PLAY) MLPLAY.start(papi({fresh:!cur}));
   render();
 }
 
@@ -1976,7 +1989,8 @@ function viewLesson(id) {
       if (!enrolled && !isFirst) { $app.innerHTML = t('<div class="page"><div class="empty">Цей урок відкривається після активації ключа. <a href="#/course/') + esc(l.course_id) + t('">До марафону</a></div></div>'); return; }
       $app.innerHTML = '<div class="page"><div class="sec-head"><a href="#/course/' + esc(l.course_id) + '" class="muted small">← ' + esc(c ? tr(c, 'title') : t('Марафон')) + t('</a><div class="eyebrow">Урок ') + l.num + ' · ' + esc(lGram(l)) + '</div><h2>' + esc(tr(l, 'title')) + '</h2><p class="lead">' + esc(tr(l, 'scene')) + '</p></div><div id="player"></div></div>';
       window.ECO_LASTC = c; setTimeout(function () { ecoLessonTools(c); }, 0);
-      runPlayer(document.getElementById('player'), l, function (pct, finalText, textEl, btns, again, extra) {
+      return playLoad(c).then(function () { var pbox = document.getElementById('player'); if (!pbox) return; if (c && PLAY_ON.indexOf(c.slug) > -1 && lsGet('ml_play', 1) === 0) { pbox.insertAdjacentHTML('beforebegin', '<button type="button" class="btn btn-ghost btn-sm" id="plOn">' + L3('Увімкнути ігри', 'Włącz gry', 'Turn games on') + '</button>'); document.getElementById('plOn').onclick = function () { lsSet('ml_play', 1); location.reload(); }; }
+      runPlayer(pbox, l, function (pct, finalText, textEl, btns, again, extra) {
         if (!enrolled && extra) { var rest = ls.slice(idx + 1); extra.innerHTML = '<div class="upsell"><h3>' + (pct >= 70 ? t('Відмінно! Ти готовий до повного марафону.') : t('Гарний старт! Повний марафон допоможе закріпити.')) + '</h3><p class="muted">' + t('Ще') + ' ' + rest.length + ' ' + t('уроків чекають на тебе:') + '</p><ol class="uplist">' + rest.slice(0, 6).map(function (x) { return '<li><b>' + esc(tr(x, 'title')) + '</b> <span class="muted small">· ' + esc(x.grammar) + '</span></li>'; }).join('') + (rest.length > 6 ? '<li class="muted">+ ' + (rest.length - 6) + ' ' + t('уроків, фінальний проєкт і сертифікат') + '</li>' : '') + '</ol><div class="price-tag"><b>' + esc(c ? c.price : '') + '</b> <span class="muted">' + t('один раз · доступ на 12 місяців') + '</span></div></div>'; }
         var vb = l.variants || {};
         if (extra && vb.badge && pct >= 50) extra.insertAdjacentHTML('afterbegin', '<div class="badge-win"><span class="bw-i">' + esc(vb.badge.icon || '🏅') + '</span><div><div class="eyebrow">' + tx({uk:'Нагорода уроку', pl:'Nagroda lekcji', en:'Lesson reward'}) + '</div><b>' + esc(lf(vb.badge, 'name')) + '</b><p class="muted small">' + esc(lf(vb.badge, 'text') || '') + '</p></div></div>');
@@ -1988,11 +2002,21 @@ function viewLesson(id) {
         else textEl.textContent = t('Бал: ') + pct + t('%. Створи кабінет, щоб зберігати прогрес.');
         btns.innerHTML = (nextL && enrolled ? '<a class="btn btn-red" href="#/lesson/' + esc(nextL.id) + t('">Наступний урок</a>') : (!enrolled ? t('<a class="btn btn-red" href="#/buy">Отримати ключ доступу</a>') : '')) + '<a class="btn btn-ghost" href="' + (USER ? '#/cabinet' : '#/register') + '">' + (USER ? t('Мій кабінет') : t('Створити кабінет')) + t('</a><button class="btn btn-ghost" type="button" id="again">Пройти ще раз</button>');
         btns.querySelector('#again').onclick = again;
-      }, ls);
+      }, ls); });
     });
   });
 }
 
+/* ігри вантажаться лише там, де вони є; без мережі урок відкриється у звичайному вигляді */
+var PLAY_ON = ['harry-potter-1'], PLAY_V = 1, PLAY_P = null;
+function playLoad(c) {
+  window.PLAY_SLUG = null; if (!c || PLAY_ON.indexOf(c.slug) < 0 || lsGet('ml_play', 1) === 0) return Promise.resolve();
+  if (!PLAY_P) PLAY_P = new Promise(function (ok, no) {
+    var n = 2, one = function () { if (!--n) ok(); }, l = document.createElement('link'), s = document.createElement('script');
+    l.rel = 'stylesheet'; l.href = 'play.min.css?v=' + PLAY_V; l.onload = one; l.onerror = no; s.src = 'play.min.js?v=' + PLAY_V; s.onload = one; s.onerror = no; document.head.appendChild(l); document.head.appendChild(s);
+  });
+  return PLAY_P.then(function () { window.PLAY_SLUG = c.slug; }, function () { PLAY_P = null; });
+}
 function viewTrial() {
   return API.listCourses(false).then(function (cs) {
     var c = cs.filter(function (x) { return x.lessons_count && x.free_first !== false; })[0] || cs.filter(function (x) { return x.lessons_count; })[0];
