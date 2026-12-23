@@ -255,8 +255,8 @@ d) Rekwizyty: z czego jest wieża, co unosimy, co zapala światło, co mieszamy
 e) Nazwa, komunikat wygranej i przegranej dla każdej gry, UA|PL|EN, z humorem.
 
 Wymagania:
-- co najmniej 10 różnych scen w kursie; każda rola ma min. 2 sceny na zmianę
-  (wyjątek: jedna rola), a w jednej lekcji żadna scena się nie powtarza,
+- co najmniej 8 różnych scen zadań + 4 gry w pary; w jednej lekcji scena
+  nie powinna się powtarzać (różnorodność z własnych scen, nie z cudzych),
 - co najmniej 3 nowe rysunki, których nie ma w innych kursach, oraz 1 gra,
   która mogłaby istnieć TYLKO w tym filmie (jak pułapki w „Kevinie”),
 - dobra odpowiedź ma natychmiastowy, satysfakcjonujący skutek; błąd ma skutek
