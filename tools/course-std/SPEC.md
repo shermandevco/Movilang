@@ -81,3 +81,6 @@ Karta zestawu: `{"type":"drill","kind":"set","label*","q*" (krótki opis sytuacj
 3. Sprawdź: `python3 tools/course-std/validate.py <plik>` — popraw wszystkie BŁĘDY.
 4. Zbuduj SQL: `python3 tools/course-std/build_sql.py <plik> > /tmp/x.sql`, wyświetl go i wykonaj w Supabase (`execute_sql`, project_id `pybzpbkmdupvtsmxlqvr`). Skrypt sam robi kopię zapasową (tabela `lesson_backups`) i jest bezpieczny do ponownego uruchomienia. Odpowiedź SQL pokaże liczbę kart — sprawdź.
 5. NIE zmieniaj kodu strony ani innych lekcji/kursów niż przydzielone.
+
+## Gry i animacje (obowiązkowe od 12.2026)
+Każdy kurs ma motyw gry: przeciwnicy, rekwizyty, nazwy i zestaw scen pasujące do fabuły. Specyfikacja: `GAMES.md`, wymagania twórcze: `PROMPT.md` sekcja 9B.

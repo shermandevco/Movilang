@@ -73,6 +73,7 @@ e) Ton i humor: co jest śmieszne w tym świecie, czego unikamy
    (przemoc, treści nieodpowiednie dla grupy docelowej).
 f) Mapa 6 łuków: tytuł łuku, odcinki/sceny filmu, konflikt, kulminacja (boss),
    cliffhanger do następnego łuku.
+g) Świat gier wg sekcji 9B: strój i przedmiot ucznia, 6 przeciwników, tabela gier.
 
 ══════════════════════════════════════════════
 4. ETAP G2 — PLAN 36 LEKCJI (tabela, czekaj na akceptację)
@@ -104,7 +105,8 @@ Zasady planu:
 5. ETAP G3 — LEKCJA PILOTAŻOWA (lekcja 1, czekaj na akceptację)
 ══════════════════════════════════════════════
 Napisz pełną lekcję 1 w formacie poniżej, uruchom walidację, pokaż mi,
-co uczeń zobaczy (przykłady zadań w PL interfejsie). Dopiero po akceptacji
+co uczeń zobaczy (przykłady zadań w PL interfejsie) i zagraj ją w trybie gry —
+pilot obejmuje gotowy motyw w play-themes.js. Dopiero po akceptacji
 piszesz resztę — pilot ustala ton dla całego kursu.
 
 ══════════════════════════════════════════════
@@ -234,6 +236,38 @@ banalne pytania („What colour is…?”) bez związku z fabułą, morały wpro
 - Test autokontroli: „Czy uczeń zgadnie odpowiedź bez czytania sceny?” Jeśli tak — przepisz.
 
 ══════════════════════════════════════════════
+9B. GRY I ANIMACJE (OBOWIĄZKOWE — baza każdego kursu)
+══════════════════════════════════════════════
+Każde zadanie lekcji jest rozgrywane jako mini-gra z płynną animacją. Gry muszą
+wynikać z FABUŁY, różnić się między sobą i zmieniać z lekcji na lekcję.
+Technika i pola: tools/course-std/GAMES.md (dane w play-themes.js, rysunki w play-kit.js).
+
+Zaprojektuj „świat gier” kursu (pokazujesz go w G1 razem z biblią):
+a) Strój i przedmiot ucznia: jak wygląda jego rola w tym świecie i czym „strzela”
+   dobrą odpowiedzią (poduszka, werbena, śnieżka… — rzecz z tej historii).
+b) 6 przeciwników, po jednym na łuk, każdy z konkretnej sceny łuku. W komedii
+   przeciwnikiem może być przedmiot (budzik, rachunek, indyk), nie potwór.
+c) Tabela: rola zadania → scena → co widzi uczeń → dlaczego to pasuje do fabuły.
+   Role: wstaw słowo, ułóż kwestię, wpisz słowo, pytania do tekstu, gramatyka,
+   pisz i układaj, słowa na czas, pary słów, szybka runda, znajdź błąd, montaż.
+d) Rekwizyty: z czego jest wieża, co unosimy, co zapala światło, co mieszamy
+   w naczyniu (5 składników), co lata ze słowami, w co celujemy, co się podnosi.
+e) Nazwa, komunikat wygranej i przegranej dla każdej gry, UA|PL|EN, z humorem.
+
+Wymagania:
+- co najmniej 10 różnych scen w kursie; każda rola ma min. 2 sceny na zmianę
+  (wyjątek: jedna rola), a w jednej lekcji żadna scena się nie powtarza,
+- co najmniej 3 nowe rysunki, których nie ma w innych kursach, oraz 1 gra,
+  która mogłaby istnieć TYLKO w tym filmie (jak pułapki w „Kevinie”),
+- dobra odpowiedź ma natychmiastowy, satysfakcjonujący skutek; błąd ma skutek
+  zabawny lub napięty, nigdy karzący; serca i rewanż działają jak wszędzie,
+- własne rysunki: bez wizerunków znanych postaci, logotypów i cytatów;
+  bohaterem jest uczeń; z plakatu bierzemy tylko tło bez postaci,
+- 60 kl./s na telefonie, tryb ograniczonego ruchu, bez silnych błysków.
+Test: zasłoń tytuł. Czy po samej grze widać, z jakiego filmu jest kurs?
+Jeśli pasowałaby do dowolnego innego — przeprojektuj.
+
+══════════════════════════════════════════════
 10. AUTOKONTROLA PRZED ODDANIEM KAŻDEJ LEKCJI (OBOWIĄZKOWE)
 ══════════════════════════════════════════════
 Odhacz każdą pozycję; jeśli coś nie spełnia — popraw przed oddaniem.
@@ -246,6 +280,7 @@ Odhacz każdą pozycję; jeśli coś nie spełnia — popraw przed oddaniem.
 [ ] Zgodność z filmem (imiona, kolejność, fakty); brak dosłownych cytatów.
 [ ] Poziom CEFR: słownictwo i długość zdań pasują (A: ≤12 słów/zdanie, B: ≤22).
 [ ] Wymagania kreatywne z sekcji 9 spełnione.
+[ ] Gry (9B): każda scena pasuje do fabuły, brak powtórek w lekcji, teksty UA|PL|EN.
 [ ] Cliffhanger łączy się z następną lekcją wg planu.
 [ ] Sekcja 9a: cold open + echo, wybór, cliffhanger, 3 zadania kreatywne z puli (rotacja), alt w finale.
 Następnie: walidator (0 błędów) → stress test kursu (duplikaty, łatwe odpowiedzi,
@@ -266,6 +301,7 @@ G4 Łuki 1–6 (pisz łuk po łuku; po każdym łuku: walidacja, stress test,
 G5 Domknięcie: world.js (frakcje, waluta, kolekcja), pamiętnik
    content/journal-<slug>.js (1. osoba, końcówki {m|f}), kolor kursu w FX_COURSE,
    okładka w assets/posters/<slug>.jpg + poster_url, wpis w PROGRESS.md,
+   tryb gry: motyw w play-themes.js, slug w PLAY_ON, build, test 3 lekcji (9B),
    przejście 2 losowych lekcji w przeglądarce w PL i UA interfejsie.
 
 Zasady pracy: pracuj sam, bez agentów, oszczędzaj limit; nie pytaj o drobiazgi —

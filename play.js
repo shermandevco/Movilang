@@ -1,27 +1,53 @@
 /* MoviLang — ігровий режим уроку. Бере ГОТОВІ завдання уроку й розігрує їх як міні-ігри; дані в базі не змінюються.
    app.js викликає: MLPLAY.on(slug) · start(api) · render(api) → true, якщо гру намальовано · gate(api, cb) — лікування / реванш.
-   Нові курси: додати slug у SKINS (фон, вороги, назви). */
+   Сюжет кожного курсу (вороги, предмети, назви, які ігри чергуються) — у play-themes.js, малюнки — play-fx.js і play-kit.js. */
 (function () {
 'use strict';
 var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-var SKINS = {
-  'harry-potter-1': {
-    foes: [ /* по арках: до якого уроку включно */
-      {to:5,  k:'shadow', n:['Тінь під сходами', 'Cień spod schodów', 'The shadow under the stairs']},
-      {to:11, k:'chest',  n:['Кусюча скриня', 'Gryząca skrzynia', 'The biting trunk']},
-      {to:17, k:'ghost',  n:['Замковий привид', 'Zamkowy duch', 'The castle ghost']},
-      {to:23, k:'troll',  n:['Підвальний троль', 'Troll z lochów', 'The dungeon troll']},
-      {to:29, k:'spider', n:['Лісовий павук', 'Leśny pająk', 'The forest spider']},
-      {to:99, k:'knight', n:['Кам’яний кінь', 'Kamienny skoczek', 'The stone knight']}
-    ]
-  }
-};
+var TH = window.MLTH || {};
 var A = null, S = null;                       /* api поточного завдання, стан уроку */
 function L(uk, pl, en) { return A.L(uk, pl, en); }
 function esc(s) { return A.esc(s == null ? '' : s); }
-function skin() { return SKINS[A.slug] || SKINS['harry-potter-1']; }
-function foe() { var n = +A.lesson.num || 1; return skin().foes.filter(function (f) { return n <= f.to; })[0]; }
-function foeName() { return L.apply(null, foe().n); }
+function th() { return TH[A.slug] || {}; }
+function num() { return +A.lesson.num || 1; }
+function tri(v) { var a = String(v || '').split('|'); return a.length > 1 ? L(a[0], a[1], a[2]) : a[0]; }
+function foe() { var n = num(); return (th().foes || [{to:99, k:'shadow', n:'Тінь|Cień|The shadow'}]).filter(function (f) { return n <= f.to; })[0]; }
+function foeName() { return tri(foe().n); }
+/* гра чергується від уроку до уроку: roles[роль] = [сцена, сцена…] */
+function role(k, nth) { /* у межах одного уроку сцени не повторюються, якщо є з чого вибирати; nth — який раз ця роль трапляється в уроці */
+  var used = {}, out = k, R = th().roles || {}; ['rings', 'lift', 'torch', 'door', 'duel', 'stairs', 'chase'].forEach(function (r) { var a = R[r] || [r], i = (num() - 1) % a.length, v = a.slice(i).concat(a.slice(0, i)), z = v.filter(function (x) { return !used[x]; })[0] || v[0]; used[z] = 1; if (r === k) out = z; });
+  if (nth) { var all = []; ['duel', 'lift', 'torch', 'door', 'stairs'].forEach(function (r) { all = all.concat(R[r] || [r]); }); var fr = all.filter(function (x) { return !used[x]; }); out = fr.length ? fr[(num() + nth) % fr.length] : out; }
+  return out;
+}
+/* тексти: спершу сюжетні з play-themes.js, далі загальні. i: 0 назва, 1 правила, 2 перемога, 3 поразка */
+var TX = {
+  duel:['Дуель|Pojedynek|Duel', 'Правильне слово — твій удар. Помилка — удар у відповідь.|Dobre słowo to twój cios. Błąd to cios od rywala.|The right word is your strike. A mistake is a counter-attack.'],
+  race:['Перегони|Wyścig|The race', 'Правильна відповідь — прискорення й обгін. Помилка — занос.|Dobra odpowiedź to przyspieszenie i wyprzedzanie. Błąd to poślizg.|A right answer is a boost past your rival. A mistake is a skid.', 'Ти перший!|Jesteś pierwszy(-a)!|You came first!', 'Цього разу обігнали тебе|Tym razem wyprzedzili ciebie|They got ahead this time'],
+  traps:['Пастки|Pułapki|Traps', 'Правильна відповідь спускає пастку. Помилка — і крадій підходить ближче.|Dobra odpowiedź uruchamia pułapkę. Błąd i złodziej podchodzi bliżej.|A right answer springs a trap. A mistake lets the burglar closer.', 'Дім захищено|Dom obroniony|The house is safe', 'Крадій майже всередині|Złodziej prawie w środku|The burglar almost got in'],
+  lift:['Нагору!|W górę!|Up we go!', 'Склади слова по черзі. Кожна вдала репліка піднімає вантаж вище.|Ułóż słowa po kolei. Każda udana kwestia unosi ładunek wyżej.|Put the words in order. Every good line lifts the load higher.', 'Вище вже нікуди|Wyżej już się nie da|As high as it goes', 'Зірвалось. Спробуємо ще|Spadło. Spróbujemy jeszcze raz|It slipped. We will try again'],
+  stack:['Вежа|Wieża|The tower', 'Кожна правильна відповідь кладе наступний предмет на вежу. Помилка — предмет падає.|Każda dobra odpowiedź kładzie kolejny przedmiot na wieżę. Błąd i przedmiot spada.|Every right answer adds a piece to the tower. A mistake drops one.', 'Вежа стоїть!|Wieża stoi!|The tower stands!', 'Вежа похитнулась|Wieża się zachwiała|The tower is wobbling'],
+  torch:['Темно, хоч око виколи|Ciemno, choć oko wykol|Pitch dark', 'Склади слово з літер — і стане світліше.|Ułóż słowo z liter, a zrobi się jaśniej.|Spell the word and it gets brighter.', 'Світло є!|Jest światło!|Let there be light!', 'Ще темнувато…|Wciąż ciemnawo…|Still a bit dark…'],
+  door:['Замкнені двері|Zamknięte drzwi|The locked door', 'Кожна правильна відповідь за текстом знімає замок.|Każda dobra odpowiedź do tekstu zdejmuje jedną kłódkę.|Every right answer about the text removes a lock.', 'Двері відчинено|Drzwi otwarte|The door is open', 'Кілька замків заїло|Kilka kłódek się zacięło|Some locks are jammed'],
+  board:['Дошка підказок|Tablica wskazówek|The clue board', 'Правильна відповідь відкриває картку й протягує нитку до наступної.|Dobra odpowiedź odsłania kartkę i ciągnie nić do następnej.|A right answer turns a card and runs the thread to the next one.', 'Усе склалося в картину|Wszystko układa się w całość|It all fits together', 'Картина ще неповна|Obraz jeszcze niepełny|The picture is not complete yet'],
+  safe:['Сейф|Sejf|The safe', 'Кожна правильна відповідь — одна цифра коду.|Każda dobra odpowiedź to jedna cyfra kodu.|Every right answer is one digit of the code.', 'Сейф відчинено|Sejf otwarty|The safe is open', 'Кілька цифр не збіглося|Kilka cyfr się nie zgadza|Some digits do not match'],
+  stairs:['Сходинка за сходинкою|Krok po kroku|Step by step', 'Кожна правильна відповідь — ще одна сходинка нагору.|Każda dobra odpowiedź to kolejny stopień w górę.|Every right answer is one more step up.', 'Ти нагорі|Jesteś na górze|You made it to the top', 'До вершини ще трохи|Do szczytu jeszcze trochę|Not quite at the top'],
+  lanes:['Три смуги|Trzy pasy|Three lanes', 'Обери ворота з правильною формою, бо решта зачинені.|Wybierz bramkę z poprawną formą, bo reszta jest zamknięta.|Pick the gate with the correct form. The others are closed.', 'Чиста їзда|Czysty przejazd|A clean run', 'Кілька шлагбаумів зламано|Kilka szlabanów złamanych|A few barriers got broken'],
+  rings:['Три кільця|Trzy obręcze|Three hoops', 'Влуч у ціль із правильною формою.|Traf w cel z poprawną formą.|Hit the target with the correct form.', 'Гра твоя|Wygrywasz|You win', 'Програш по очках|Przegrana na punkty|Lost on points'],
+  portraits:['Хто це сказав?|Kto to powiedział?|Who said that?', '', 'Оце слух!|Co za słuch!|What an ear!', 'Послухай ще раз|Posłuchaj jeszcze raz|Listen once more'],
+  heal:['Перепочинок|Chwila oddechu|Time to recover', 'Серця скінчились. Три правильні відповіді на свої помилки — і ти знову в грі.|Serca się skończyły. Trzy dobre odpowiedzi na własne błędy i wracasz do gry.|You are out of hearts. Fix your own mistakes and you are back in the game.', 'Серця відновлено|Serca wróciły|Hearts restored'],
+  chase:['Погоня|Pościg|The chase', '', 'Ти відбився(-лась)!|Udało się uciec!|You held it off!', 'Ледве вдалося втекти|Ledwo się udało uciec|A narrow escape'],
+  rise:['Нагору, швидше!|W górę, szybciej!|Climb, quick!', '', 'Ти в безпеці|Jesteś bezpieczny(-a)|You are safe', 'Ще б трохи — і все|Było o włos|That was close'],
+  keys:['Злови слово|Złap słowo|Catch the word', 'Злови предмет із правильним словом.|Złap przedmiot z właściwym słowem.|Catch the item with the right word.', 'Усе зловлено|Wszystko złapane|All caught'],
+  memory:['Картки пам’яті|Karty pamięci|Memory cards', 'Запам’ятай, де що лежить: ліворуч слова, праворуч переклад. Потім відкривай пари.|Zapamiętaj, co gdzie leży: po lewej słowa, po prawej tłumaczenia. Potem odkrywaj pary.|Remember what is where: words on the left, translations on the right. Then find the pairs.', 'Усі пари знайдено|Wszystkie pary znalezione|All pairs found'],
+  potion:['Рецепт|Przepis|The recipe', 'Додавай те, що просить рецепт: торкнись або перетягни.|Dodawaj to, o co prosi przepis: dotknij albo przeciągnij.|Add what the recipe asks for: tap or drag.', 'Усе вийшло|Wszystko się udało|It turned out great', 'Вийшло… цікаво|Wyszło… ciekawie|It turned out… interesting'],
+  wires:['З’єднай лінії|Połącz przewody|Connect the lines', 'Протягни лінію від слова до перекладу. Можна й просто торкнутись обох.|Przeciągnij linię od słowa do tłumaczenia. Możesz też po prostu dotknąć obu.|Drag a line from the word to its translation, or just tap both.', 'Усе з’єднано|Wszystko połączone|All connected', 'Кілька разів іскрило|Kilka razy zaiskrzyło|There were a few sparks'],
+  wisps:['Вогники|Światełka|Little lights', 'Лови вогник із правильним перекладом.|Łap światełko z dobrym tłumaczeniem.|Catch the light with the right translation.'],
+  page:['Сторінка, що пише сама|Strona, która pisze się sama|The page that writes itself', 'Чорнило зупиняється, коли бракує слова. Підкажи його.|Atrament staje, gdy brakuje słowa. Podpowiedz je.|The ink stops when a word is missing. Give it the word.'],
+  bug:['Помилка в тексті|Błąd w tekście|A bug in the text', 'Торкнись слова з помилкою — або скажи, що рядок цілий.|Dotknij błędnego słowa albo powiedz, że wszystko gra.|Tap the wrong word, or say the line is fine.', 'Текст виправлено|Tekst naprawiony|The text is fixed', 'Помилки ще повернуться|Błędy jeszcze wrócą|The bugs will be back'],
+  mem:['Склади сцену|Ułóż scenę|Rebuild the scene', 'Торкайся подій у тому порядку, як усе сталося.|Dotykaj wydarzeń w kolejności, w jakiej wszystko się działo.|Tap the events in the order they happened.', 'Сцену відновлено|Scena odtworzona|The scene is restored', 'Кадри переплутались|Kadry się pomieszały|The frames got mixed up']
+};
+function tx(k, i) { var a = (th().tx || {})[k], v = a && a[i]; return tri(v || (TX[k] || [])[i]); }
+function pic(k) { return '<img class="pl-ic" src="' + MLFX.iconUrl(k) + '" alt="" draggable="false">'; }
 function shuf(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 function plain(s) { return String(s || '').replace(/<[^>]+>/g, ''); }
 function an(el, kf, o) { if (!el || !el.animate) return {finished:Promise.resolve()}; if (RM) o = Object.assign({}, o, {duration:1, delay:0}); return el.animate(kf, o); }
@@ -38,7 +64,7 @@ var HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C5 15.50
 function key() { return 'ml_pl_' + A.lesson.id + '_' + A.TARGET; }
 function save() { try { localStorage.setItem(key(), JSON.stringify(S)); } catch (e) {} }
 function start(api) {
-  A = api; var old = null;
+  A = api; MLFX.theme(th()); var old = null;
   if (!api.fresh) try { old = JSON.parse(localStorage.getItem(key()) || 'null'); } catch (e) {}
   S = old && old.miss ? old : {h:5, miss:[], heal:0, won:0}; hud();
 }
@@ -63,7 +89,7 @@ function forRev(it) {
 function once(kind, txt) { var k = 'ml_pl_seen', o = {}; try { o = JSON.parse(localStorage.getItem(k) || '{}'); } catch (e) {} o[kind] = (o[kind] || 0) + 1; try { localStorage.setItem(k, JSON.stringify(o)); } catch (e) {} return o[kind] > 2 ? '' : txt; }
 /* ---------- каркас ---------- */
 function frame(kind, title, sub, inner) {
-  A.card.innerHTML = A.head() + '<div class="pl pl-' + kind + '"><div class="pl-t"><h3>' + title + '</h3>' + (sub && once(kind, 1) ? '<p>' + sub + '</p>' : '') + '</div>' + inner + '</div>' + A.foot();
+  A.card.innerHTML = A.head() + '<div class="pl pl-' + kind + '"><div class="pl-t"><h3>' + title + '</h3>' + (sub && once(kind + A.slug, 1) ? '<p>' + sub + '</p>' : '') + '</div>' + inner + '</div>' + A.foot();
   A.bind(); A.card.setAttribute('data-play', kind); A.adminSkip();
   return A.card.querySelector('.pl');
 }
@@ -93,7 +119,7 @@ function ask(box, it, look) {
     if (k === 'mc') {
       var mx = Math.max.apply(null, it.options.map(function (o) { return String(o).length; }));
       var ops = it.options.map(function (o, i) { return {o:o, i:i}; }); ops = shuf(ops);
-      box.innerHTML = '<div class="pl-ops pl-ops-' + (look || 'std') + (mx > 13 ? ' long' : '') + '">' + ops.map(function (x, n) { return '<button type="button" class="pl-op" data-i="' + x.i + '" style="--n:' + n + '">' + (look === 'rings' ? '<span class="pl-ring"></span>' : look === 'portraits' ? portrait(n) : '') + '<span class="pl-ol">' + esc(x.o) + '</span></button>'; }).join('') + '</div>';
+      box.innerHTML = '<div class="pl-ops pl-ops-' + (look || 'std') + (mx > 13 ? ' long' : '') + '">' + ops.map(function (x, n) { return '<button type="button" class="pl-op" data-i="' + x.i + '" style="--n:' + n + '">' + (look === 'rings' ? '<span class="pl-ring' + (th().tgt ? ' ic' : '') + '">' + (th().tgt ? pic(th().tgt) : '') + '</span>' : look === 'portraits' ? portrait(n) : '') + '<span class="pl-ol">' + esc(x.o) + '</span></button>'; }).join('') + '</div>';
       box.querySelectorAll('.pl-op').forEach(function (b) { b.onclick = function () { var ok = +b.dataset.i === +it.answer; b.classList.add(ok ? 'right' : 'wrong'); if (!ok) box.querySelector('[data-i="' + (+it.answer) + '"]').classList.add('right'); var g = box.parentNode.querySelector('.pl-gap'); if (g) { g.textContent = it.options[+it.answer]; g.classList.add('in'); } end(ok, b); }; });
       return;
     }
@@ -133,43 +159,46 @@ function ask(box, it, look) {
 document.addEventListener('keydown', function (e) { if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target || {}).tagName || '')) return; var b = document.querySelector('.pl-a'); if (b && b._key) b._key(e); });
 function portrait(n) {
   var hair = ['M14 22C12 6 36 4 38 20c2 6 0 10-2 12 0-10-6-12-12-12s-10 4-9 12c-2-2-2-6-1-10z', 'M12 40c-2-20 2-32 14-32s15 12 13 32l-5-2c2-12-2-18-8-18s-10 6-8 18z', 'M15 17c2-9 20-9 22 0l-2 3H17z'][n % 3], extra = ['', '', '<path class="hr" d="M19 32c2 14 12 14 14 0-3 4-11 4-14 0z"/>'][n % 3];
-  return '<span class="pl-por"><svg viewBox="0 0 52 60" aria-hidden="true"><path class="cl" d="M4 60c0-14 10-20 22-20s22 6 22 20z"/><ellipse class="fc" cx="26" cy="27" rx="10" ry="12"/><path class="hr" d="' + hair + '"/>' + extra + '<path class="ey" d="M20.500 26h3M28.500 26h3"/><path class="mo" d="M24 34h4"/></svg></span>';
+  return '<span class="pl-por"><svg viewBox="0 0 52 60" aria-hidden="true">' + (th().ears ? ['<path class="hr" d="M17 20 14 2l11 13zM35 20 38 2 27 15z"/>', '<ellipse class="hr" cx="20" cy="9" rx="4" ry="12"/><ellipse class="hr" cx="32" cy="9" rx="4" ry="12"/>', '<circle class="hr" cx="15" cy="16" r="6.500"/><circle class="hr" cx="37" cy="16" r="6.500"/>'][n % 3] : '') + '<path class="cl" d="M4 60c0-14 10-20 22-20s22 6 22 20z"/><ellipse class="fc" cx="26" cy="27" rx="10" ry="12"/><path class="hr" d="' + hair + '"/>' + extra + '<path class="ey" d="M20.500 26h3M28.500 26h3"/><path class="mo" d="M24 34h4"/></svg></span>';
 }
 
 /* ---------- сцени, що реагують на відповіді ---------- */
 var SC = {
-  duel: {look:'std', fx:'duel', t:function () { return L('Дуель', 'Pojedynek', 'Duel'); }, s:function () { return L('Правильне слово — твоє закляття. Помилка — удар у відповідь.', 'Dobre słowo to twoje zaklęcie. Błąd to cios od rywala.', 'The right word is your spell. A mistake is a counter-attack.'); }, big:function (win) { return win ? foeName() + ': ' + L('переможено', 'pokonany!', 'defeated') : L('Суперник вистояв. Чекай на реванш', 'Rywal się obronił. Czeka cię rewanż', 'Your rival held out. A rematch awaits'); },
+  duel: {look:'std', fx:'duel', big:function (win) { return win ? foeName() + ': ' + L('переможено', 'pokonany!', 'defeated') : L('Суперник вистояв. Чекай на реванш', 'Rywal się obronił. Czeka cię rewanż', 'Your rival held out. A rematch awaits'); },
     html:function (n) { return '<div class="pl-st"><div class="pl-hp"><span>' + esc(foeName()) + '</span><div>' + '<i></i>'.repeat(n) + '</div></div><b class="pl-dmg"></b></div>'; },
     on:function (st, ok, c) { setTimeout(function () { if (ok) { var ps = st.querySelectorAll('.pl-hp i:not(.lost)'), z = ps[ps.length - 1]; if (z) { z.classList.add('lost'); an(z, [{transform:'scale(1)', background:'#fff'}, {transform:'scale(1.9,2.4)', background:'#fff', offset:.3}, {transform:'none'}], {duration:460}); } } var d = st.querySelector('.pl-dmg'); if (ok && c < 3) return; d.textContent = ok ? L('Серія ×', 'Seria ×', 'Streak ×') + c : ''; an(d, [{opacity:0, transform:'translateY(14px) scale(.6) rotate(-6deg)'}, {opacity:1, transform:'scale(1.15) rotate(-4deg)', offset:.18}, {opacity:1, transform:'rotate(-4deg)', offset:.7}, {opacity:0, transform:'translateY(-16px)'}], {duration:1100, fill:'forwards'}); }, RM ? 0 : ok ? 520 : 620); }},
-  lift: {look:'std', fx:'lift', t:function () { return L('Левітація', 'Lewitacja', 'Levitation'); }, s:function () { return L('Піднімай слова по черзі, щоб вийшла репліка. Перо злітає з кожною вдалою.', 'Unoś słowa po kolei, aż powstanie kwestia. Z każdą udaną pióro leci wyżej.', 'Raise the words in order to build the line. The feather climbs with every good one.'); }, big:function (win) { return win ? L('Перо під самою стелею', 'Pióro pod samym sufitem', 'The feather touched the ceiling') : L('Перо впало. Спробуємо ще', 'Pióro spadło. Spróbujemy jeszcze raz', 'The feather fell. We will try again'); }},
-  torch: {look:'std', fx:'torch', t:function () { return L('Темний коридор', 'Ciemny korytarz', 'The dark corridor'); }, s:function () { return L('Склади слово з літер — і спалахне смолоскип.', 'Ułóż słowo z liter, a zapłonie pochodnia.', 'Spell the word from letters and a torch lights up.'); }, big:function (win) { return win ? L('У коридорі світло, можна йти', 'W korytarzu jasno, można iść', 'The corridor is lit, go ahead') : L('Ще темнувато…', 'Wciąż ciemnawo…', 'Still a bit dark…'); }},
-  door: {look:'std', fx:'door', t:function () { return L('Замкнені двері', 'Zamknięte drzwi', 'The locked door'); }, s:function () { return L('Кожна правильна відповідь за текстом знімає замок.', 'Każda dobra odpowiedź do tekstu zdejmuje jedną kłódkę.', 'Every right answer about the text removes a lock.'); }, big:function (win) { return win ? L('Двері відчинено', 'Drzwi otwarte', 'The door is open') : L('Кілька замків заїло', 'Kilka kłódek się zacięło', 'Some locks are jammed'); }},
-  stairs: {look:'std', fx:'stairs', t:function () { return L('Рухомі сходи', 'Ruchome schody', 'Moving stairs'); }, s:function () { return L('Кожне речення — ще одна сходинка. Дійди до дверей.', 'Każde zdanie to kolejny stopień. Dojdź do drzwi.', 'Every sentence is one more step. Reach the door.'); }, big:function (win) { return win ? L('Ти нагорі', 'Jesteś na górze', 'You made it to the top') : L('Сходи повернули не туди', 'Schody skręciły nie tam', 'The stairs turned the wrong way'); }},
-  heal: {look:'std', fx:'heal', t:function () { return L('Лікарняне крило', 'Skrzydło szpitalne', 'The hospital wing'); }, s:function () { return L('Серця скінчились. Три правильні відповіді на свої помилки — і ти знову в грі.', 'Serca się skończyły. Trzy dobre odpowiedzi na własne błędy i wracasz do gry.', 'You are out of hearts. Fix your own mistakes and you are back in the game.'); }, big:function () { return L('Серця відновлено', 'Serca wróciły', 'Hearts restored'); }},
-  rings: {look:'rings', t:function () { return L('Три кільця', 'Trzy obręcze', 'Three hoops'); }, s:function () { return L('Кидай м’яч у кільце з правильною формою.', 'Rzucaj piłkę w obręcz z poprawną formą.', 'Throw the ball through the hoop with the correct form.'); }, big:function (win, g, n) { return (win ? L('Матч твій', 'Mecz wygrany', 'You win the match') : L('Програш по очках', 'Przegrana na punkty', 'Lost on points')) + ': ' + g * 10 + ' : ' + (n - g) * 10; }, html:function () { return '<div class="pl-score"><span>' + L('Ти', 'Ty', 'You') + ' <b>0</b></span><span><b>0</b> ' + L('Воротар', 'Obrońca', 'Keeper') + '</span></div>'; },
+  lift: {look:'std', fx:'lift'},
+  torch: {look:'std', fx:'torch'},
+  door: {look:'std', fx:'door'},
+  stairs: {look:'std', fx:'stairs'},
+  heal: {look:'std', fx:'heal'},
+  race: {look:'std', fx:'race'}, traps: {look:'std', fx:'traps'}, stack: {look:'std', fx:'stack'}, board: {look:'std', fx:'board'}, safe: {look:'std', fx:'safe'},
+  lanes: {look:'lanes', fx:'lanes', hit:function (st, ok, k, n, c, r, fx) { var b = r.el, a = [].slice.call(b.parentNode.children), i = a.indexOf(b), z = a.length === 2 ? [-1, 1] : [-1, 0, 1], q = a.map(function (x) { return x.classList.contains('right'); }).indexOf(true); return fx.go(z[i], z[q]); }},
+  rings: {look:'rings', big:function (win, g, n) { return tx('rings', win ? 2 : 3) + ': ' + g * 10 + ' : ' + (n - g) * 10; }, html:function () { return '<div class="pl-score"><span>' + L('Ти', 'Ty', 'You') + ' <b>0</b></span><span><b>0</b> ' + L('Суперник', 'Rywal', 'Rival') + '</span></div>'; },
     init:function (st, w) { this.bg = MLFX.scene(w, 'field'); this.ball = MLFX.scene(w, 'ball', {over:1}); },
     hit:function (st, ok, k, n, c, r) { var q = r.el.querySelector('.pl-ring'), a = q.getBoundingClientRect(), z = this.ball.st.cv.getBoundingClientRect(); return this.ball.throw_(ok, a.left - z.left + a.width / 2, a.top - z.top + a.height / 2, a.width / 2).then(function () { var s = st.querySelectorAll('b')[ok ? 0 : 1]; s.textContent = +s.textContent + 10; an(s, [{transform:'scale(2.1)'}, {transform:'scale(.9)', offset:.6}, {transform:'none'}], {duration:460, easing:'ease-out'}); an(q, ok ? [{transform:'scale(1)'}, {transform:'scale(1.22)'}, {transform:'scale(.94)'}, {transform:'none'}] : [{transform:'none'}, {transform:'rotate(9deg)'}, {transform:'rotate(-6deg)'}, {transform:'none'}], {duration:560, easing:'ease-out'}); return wait(200); }); }},
-  portraits: {look:'portraits', t:function () { return L('Балакучі портрети', 'Gadające portrety', 'Talking portraits'); }, s:function () { return A.lf(A.tk, 'ins') || ''; }, big:function (win) { return win ? L('Портрети шепочуться: «Оце слух!»', 'Portrety szepczą: „Co za słuch!”', 'The portraits whisper: “What an ear!”') : L('Портрети позіхають', 'Portrety ziewają', 'The portraits are yawning'); }, html:function (n) { return '<div class="pl-dots">' + '<i></i>'.repeat(n) + '</div>'; },
+  portraits: {look:'portraits', s:function () { return A.lf(A.tk, 'ins') || ''; }, html:function (n) { return '<div class="pl-dots">' + '<i></i>'.repeat(n) + '</div>'; },
     init:function (st, w) { this.ov = MLFX.scene(w, 'over', {over:1}).st; },
     hit:function (st, ok, k, n, c, r) { st.children[k].className = ok ? 'on' : 'bad'; var p = r.el.querySelector('.pl-por'), a = p.getBoundingClientRect(), z = this.ov.cv.getBoundingClientRect(), x = a.left - z.left + a.width / 2, y = a.top - z.top + a.height / 2; r.el.classList.add(ok ? 'talk' : 'away'); if (ok) { this.ov.burst(x, y, 34, 230, ['#ffd84a', '#fff', '#7fe0b0']); this.ov.ring(x, y, 78, '#ffd84a', 480, 7); an(p, [{transform:'none'}, {transform:'rotate(-5deg) scale(1.1)'}, {transform:'rotate(4deg) scale(1.05)'}, {transform:'none'}], {duration:620}); } else { this.ov.smoke(x, y, 6, '#8a7fa8', {a:.5}); an(p, [{transform:'none', transformOrigin:'50% 0'}, {transform:'rotate(12deg)', transformOrigin:'50% 0'}, {transform:'rotate(-7deg)', transformOrigin:'50% 0'}, {transform:'rotate(3deg)', transformOrigin:'50% 0'}, {transform:'none', transformOrigin:'50% 0'}], {duration:900}); } return wait(620); }}
 };
+Object.keys(SC).forEach(function (k) { var z = SC[k]; z.t = z.t || function () { return tx(k, 0); }; z.s = z.s || function () { return tx(k, 1); }; z.big = z.big || function (win) { return tx(k, win === false ? 3 : 2); }; });
 SC.rev = Object.assign({}, SC.duel, {t:function () { return L('Реванш', 'Rewanż', 'Rematch'); }, s:function () { return L('Тут зібрані всі твої помилки. Відіграєш усі з одного завдання — завдання зарахується.', 'Tu są wszystkie twoje błędy. Odrobisz wszystkie z jednego zadania, a zadanie się zaliczy.', 'All your mistakes are here. Fix every one from a task and that task counts as passed.'); }});
 
 /* послідовність пунктів у сцені; повертає масив true/false */
 function run(root, items, name, o) {
   var sc = SC[name], res = [], combo = 0, n = items.length; o = o || {};
-  root.innerHTML = '<div class="pl-t"><h3>' + sc.t() + '</h3>' + (name === 'portraits' || once(name, 1) ? '<p>' + esc(sc.s()) + '</p>' : '') + '</div><div class="pl-w">' + (sc.html ? sc.html(n) : '<div class="pl-st"></div>') + '<div class="pl-b"><div class="pl-qw" aria-live="polite"></div><div class="pl-a"></div><div class="pl-fb"></div></div></div>';
+  root.innerHTML = '<div class="pl-t"><h3>' + sc.t() + '</h3>' + (name === 'portraits' || once(name + A.slug, 1) ? '<p>' + esc(sc.s()) + '</p>' : '') + '</div><div class="pl-w">' + (sc.html ? sc.html(n) : '<div class="pl-st' + (sc.look === 'lanes' ? ' tall' : '') + '"></div>') + '<div class="pl-b"><div class="pl-qw" aria-live="polite"></div><div class="pl-a"></div><div class="pl-fb"></div></div></div>';
   var pw = root.querySelector('.pl-w'), st = pw.firstElementChild, fx = sc.fx ? MLFX.scene(st, sc.fx, {n:n, foe:foe().k}) : null, qw = root.querySelector('.pl-qw'), a = root.querySelector('.pl-a'), fb = root.querySelector('.pl-fb');
   if (sc.init) sc.init(st, pw);
   function step(k) {
     if (k >= n) { var g = res.filter(Boolean).length, win = g / n >= .7; return Promise.resolve(fx && fx.end ? fx.end(win) : wait(150)).then(function () { return res; }); }
-    var it = items[k]; fb.innerHTML = ''; a._key = null;
+    var it = items[k]; fb.innerHTML = ''; a._key = null; if (fx && fx.fresh) fx.fresh();
     qw.innerHTML = '<span class="pl-n">' + (k + 1) + ' / ' + n + (A.lf(it, 'tag') ? ' · ' + esc(A.lf(it, 'tag')) : '') + '</span>' + qBlock(it); an(qw, [{opacity:0, transform:'translateX(18px)'}, {opacity:1, transform:'none'}], {duration:240, easing:'ease-out'});
     return ask(a, it, sc.look).then(function (r) {
       res[k] = r.ok; combo = r.ok ? combo + 1 : 0; A.sound(r.ok ? 'ok' : 'bad');
       if (!r.ok) { hurt(); miss(forRev(it)); }
       if (sc.on) sc.on(st, r.ok, combo);
-      return Promise.resolve(fx ? fx.hit(r.ok, k, n, combo) : sc.hit(st, r.ok, k, n, combo, r)).then(function () {
+      return Promise.resolve(sc.hit ? sc.hit(st, r.ok, k, n, combo, r, fx) : fx.hit(r.ok, k, n, combo)).then(function () {
         if (!alive(root)) return new Promise(function () {});
         if (r.ok) return wait(fx ? 160 : 320);
         var ex = A.lf(it, 'exp') || rightText(it); fb.innerHTML = '<p><b>' + esc(rightText(it)) + '</b>' + (!foreign(ex) && plain(ex) !== plain(rightText(it)) ? esc(ex) : '') + '</p><button type="button" class="pl-go">' + L('Зрозуміло', 'Rozumiem', 'Got it') + '</button>';
@@ -180,7 +209,7 @@ function run(root, items, name, o) {
   return step(0);
 }
 function drill(name) {
-  var root = frame(name, '', '', ''), its = A.tk.items;
+  var its = A.tk.items; var kd = name, nth = 0; for (var q = 0; q < A.cur; q++) if (A.tasks[q].type === 'drill' && drillKind(A.tasks[q]) === kd) nth++; name = role(name, nth); if (name === 'lanes' && its.some(function (i) { return (i.k || 'mc') !== 'mc' || i.options.length > 3; })) name = 'rings'; if (name === 'rings' && its.some(function (i) { return (i.k || 'mc') !== 'mc'; })) name = 'duel'; var root = frame(name, '', '', '');
   run(root, its, name).then(function (res) { if (!alive(root)) return; var g = res.filter(Boolean).length, win = g / its.length >= .7;
     log(root, its.map(function (it, i) { return rowOf(it, res[i]); }), SC[name].big(win, g, its.length)); A.done(win, g + ' / ' + its.length); });
 }
@@ -190,6 +219,7 @@ function drillKind(tk) {
   if (tk.fx) return 'portraits';
   var tag = (its[0].tag_en || '').toLowerCase(), c = {mc:0, order:0, type:0}; its.forEach(function (i) { c[i.k || 'mc']++; });
   if (tag === 'word' && !c.order && !c.type) return 'chase'; if (tag === 'grammar' && c.mc === its.length) return 'rings'; if (tag === 'story' && c.mc === its.length) return 'door';
+  var by = {line:'duel', build:'lift', type:'torch', write:'stairs'}[tag]; if (by) return by;
   if (c.type && c.order) return 'stairs'; if (c.order > its.length / 2) return 'lift'; if (c.type > its.length / 2) return its.some(function (i) { return i.k === 'type' && String(i.options[0]).length > 16; }) ? 'stairs' : 'torch';
   return 'duel';
 }
@@ -197,14 +227,14 @@ function drillKind(tk) {
 /* ---------- погоня: ворог наближається, слова відкидають його ---------- */
 function chase() {
   var its = A.tk.items, k = 0, res = [], pos = 0, last = 0, on = false, busy = false, SP = 1 / 13;
-  var root = frame('chase', L('Погоня', 'Pościg', 'The chase'), esc(foeName()) + ' ' + L('іде просто на тебе. Кожне вгадане слово відкидає його назад.', 'idzie prosto na ciebie. Każde trafione słowo go odpycha.', 'is coming straight at you. Every correct word pushes it back.'),
-    '<div class="pl-w"><div class="pl-st"></div><div class="pl-b"><div class="pl-qw"></div><div class="pl-a"><button type="button" class="pl-go">' + L('Чарівну паличку напоготів!', 'Różdżka w pogotowiu!', 'Wand at the ready!') + '</button></div><div class="pl-fb"></div></div></div>');
-  var st = root.querySelector('.pl-st'), fx = MLFX.scene(st, 'chase', {foe:foe().k}), qw = root.querySelector('.pl-qw'), a = root.querySelector('.pl-a'), fb = root.querySelector('.pl-fb');
+  var kd = role('chase'), root = frame('chase', tx(kd, 0), tx(kd, 1) ? esc(tx(kd, 1)) : kd === 'rise' ? L('Кожне вгадане слово — кілька щаблів угору.', 'Każde trafione słowo to kilka szczebli w górę.', 'Every correct word takes you a few rungs up.') : esc(foeName()) + ' ' + L('вже близько. Кожне вгадане слово дає тобі відрив.', 'jest coraz bliżej. Każde trafione słowo daje ci przewagę.', 'is getting close. Every correct word buys you distance.'),
+    '<div class="pl-w"><div class="pl-st"></div><div class="pl-b"><div class="pl-qw"></div><div class="pl-a"><button type="button" class="pl-go">' + (tri(th().go) || L('Готово, біжимо!', 'Gotowe, biegniemy!', 'Ready, go!')) + '</button></div><div class="pl-fb"></div></div></div>');
+  var st = root.querySelector('.pl-st'), fx = MLFX.scene(st, kd, {foe:th().chasef || foe().k}), qw = root.querySelector('.pl-qw'), a = root.querySelector('.pl-a'), fb = root.querySelector('.pl-fb');
   function put() { fx.set(pos); }
   function tick(t) { if (!alive(st)) return; if (on && !busy && !document.hidden) { pos += Math.min(.05, (t - last) / 1000) * SP; if (pos >= 1) { pos = 1; if (a._end) a._end(false, null); } put(); } last = t; requestAnimationFrame(tick); }
   function push(to) { var p0 = pos, t0 = null; return new Promise(function (r) { requestAnimationFrame(function s(t) { t0 = t0 || t; var q = Math.min(1, (t - t0) / 380); pos = p0 + (to - p0) * (1 - Math.pow(1 - q, 3)); put(); q < 1 && alive(st) ? requestAnimationFrame(s) : r(); }); }); }
   function step() {
-    if (k >= its.length) { on = false; var g = res.filter(Boolean).length, win = g / its.length >= .7; fx.end(win).then(function () { log(root, its.map(function (it, i) { return rowOf(it, res[i]); }), win ? L('Відбився!', 'Udało się!', 'You held it off!') : L('Ледве втік', 'Ledwo uciekasz', 'A narrow escape')); A.done(win, g + ' / ' + its.length); }); return; }
+    if (k >= its.length) { on = false; var g = res.filter(Boolean).length, win = g / its.length >= .7; fx.end(win).then(function () { log(root, its.map(function (it, i) { return rowOf(it, res[i]); }), tx(kd, win ? 2 : 3)); A.done(win, g + ' / ' + its.length); }); return; }
     var it = its[k]; fb.innerHTML = ''; qw.innerHTML = '<span class="pl-n">' + (k + 1) + ' / ' + its.length + '</span>' + qBlock(it); busy = false;
     ask(a, it, 'std').then(function (r) { busy = true; res[k] = r.ok; A.sound(r.ok ? 'ok' : 'bad'); if (!r.ok) { hurt(); miss(forRev(it)); if (!r.el) { var x = a.querySelector('[data-i="' + (+it.answer) + '"]'); if (x) x.classList.add('right'); } }
       k++; (r.ok ? fx.hit(true).then(function () { return push(Math.max(0, pos - .42)); }) : (fx.hit(false), push(Math.min(1, pos + .12)).then(function () { return wait(900); }).then(function () { return push(Math.min(pos, .45)); }))).then(function () { return wait(200); }).then(function () { if (alive(st)) step(); }); });
@@ -222,46 +252,46 @@ function floaters(sky, els, sp) { /* кожен елемент має свою �
 }
 function keys() {
   var ps = A.pairs(), queue = shuf(ps), bad = [], cur = 0;
-  var root = frame('keys', L('Летючі ключі', 'Latające klucze', 'Flying keys'), L('Злови ключ, що підходить до замка.', 'Złap klucz, który pasuje do zamka.', 'Catch the key that fits the lock.'),
-    '<div class="pl-w"><div class="pl-sky">' + shuf(ps).map(function (p) { return '<button type="button" class="pl-fk" data-i="' + p.i + '">' + KEY + '<span>' + esc(p.l) + '</span></button>'; }).join('') + '</div><div class="pl-keyhole">' + LOCK + '<div aria-live="polite"><small></small><b></b></div></div></div>');
+  var fly = th().fly, root = frame('keys', tx('keys', 0), tx('keys', 1),
+    '<div class="pl-w"><div class="pl-sky">' + shuf(ps).map(function (p) { return '<button type="button" class="pl-fk" data-i="' + p.i + '">' + (fly ? pic(fly) : KEY) + '<span>' + esc(p.l) + '</span></button>'; }).join('') + '</div><div class="pl-keyhole">' + (th().slot ? pic(th().slot) : LOCK) + '<div aria-live="polite"><small></small><b></b></div></div></div>');
   MLFX.scene(root.querySelector('.pl-sky'), 'night'); var ov = MLFX.scene(root.querySelector('.pl-w'), 'over', {over:1}).st;
   var kh = root.querySelector('.pl-keyhole'), els = [].slice.call(root.querySelectorAll('.pl-fk'));
-  function show() { kh.querySelector('small').textContent = L('Замок ', 'Zamek ', 'Lock ') + (cur + 1) + ' / ' + ps.length; kh.querySelector('b').textContent = queue[cur].r; an(kh.querySelector('div'), [{opacity:0, transform:'translateY(8px)'}, {opacity:1, transform:'none'}], {duration:240}); }
+  function show() { kh.querySelector('small').textContent = L('Шукаємо ', 'Szukamy ', 'Looking for ') + (cur + 1) + ' / ' + ps.length; kh.querySelector('b').textContent = queue[cur].r; an(kh.querySelector('div'), [{opacity:0, transform:'translateY(8px)'}, {opacity:1, transform:'none'}], {duration:240}); }
   els.forEach(function (e) { e.onclick = function () { if (kh._b) return; var p = queue[cur];
     if (+e.dataset.i !== p.i) { A.sound('bad'); if (bad.indexOf(p) < 0) { bad.push(p); pairMiss(p, ps); } hurt(); e.classList.remove('no'); void e.offsetWidth; e.classList.add('no'); an(kh, [{transform:'none'}, {transform:'translateX(-6px)'}, {transform:'translateX(6px)'}, {transform:'none'}], {duration:280}); return; }
-    kh._b = 1; e._stop = 1; e.disabled = true; e.classList.add('go'); A.sound('ok'); var lk = kh.querySelector('svg').getBoundingClientRect(), z0 = ov.cv.getBoundingClientRect(), o = {x:e._x, y:e._y, s:1, r:0}, lx = lk.left - z0.left + lk.width / 2, ly = lk.top - z0.top + lk.height * .62;
+    kh._b = 1; e._stop = 1; e.disabled = true; e.classList.add('go'); A.sound('ok'); var lk = kh.querySelector('svg,img').getBoundingClientRect(), z0 = ov.cv.getBoundingClientRect(), o = {x:e._x, y:e._y, s:1, r:0}, lx = lk.left - z0.left + lk.width / 2, ly = lk.top - z0.top + lk.height * .62;
     ov.burst(o.x + 40, o.y + 24, 16, 170, ['#ffd84a', '#fff']); ov.keep = 1; ov.up = function (dt) { e.style.transform = 'translate3d(' + o.x + 'px,' + o.y + 'px,0) rotate(' + o.r + 'deg) scale(' + o.s + ')'; ov.p(3, function () { return {x:o.x + 40 * o.s + Math.random() * 20 - 10, y:o.y + 24 * o.s + Math.random() * 12 - 6, vx:Math.random() * 30 - 15, vy:Math.random() * 30 - 5, l:.3 + Math.random() * .4, r:2 + Math.random() * 3, col:'#ffd84a'}; }); };
     ov.tw(o, {y:o.y - 34, r:-14, s:1.15}, 200, 'out').then(function () { ov.tw(o, {x:lx - 24, r:20, s:.42}, 380, 'io'); return ov.tw(o, {y:ly - 14}, 380, 'in'); }).then(function () { ov.keep = 0; ov.up = null; ov.stop(40); ov.shake(3); ov.burst(lx, ly, 40, 260, ['#ffd84a', '#fff', '#7fe0b0']); ov.ring(lx, ly, 64, '#ffd84a', 460, 7);
-      e.style.visibility = 'hidden'; kh.classList.add('ok'); return wait(420); }).then(function () { if (!alive(root)) return; kh.classList.remove('ok'); kh._b = 0; cur++; if (cur < ps.length) show(); else pairEnd(root, ps, bad, L('Усі замки відчинено', 'Wszystkie zamki otwarte', 'Every lock is open'), bad.length <= 1); });
+      e.style.visibility = 'hidden'; kh.classList.add('ok'); return wait(420); }).then(function () { if (!alive(root)) return; kh.classList.remove('ok'); kh._b = 0; cur++; if (cur < ps.length) show(); else pairEnd(root, ps, bad, tx('keys', 2), bad.length <= 1); });
   }; });
   show(); floaters(root.querySelector('.pl-sky'), els, .9);
   if (!RM) (function dust() { if (!alive(root) || !els[0].isConnected) return; if (!document.hidden) els.forEach(function (e) { if (e._stop || Math.random() > .5) return; ov.p(1, function () { return {x:e._x + (e._v < 0 ? e.offsetWidth - 14 : 16), y:e._y + 24 + Math.random() * 8 - 4, vx:Math.random() * 14 - 7, vy:8 + Math.random() * 18, l:.6 + Math.random() * .5, r:1.2 + Math.random() * 1.8, col:'#ffe48a', a:.8}; }); }); setTimeout(dust, 70); })();
 }
 function memory() {
   var ps = A.pairs(), sel = [], left = ps.length, bad = 0, lock = true;
-  var c = function (p, s) { return '<button type="button" class="pl-mc" data-i="' + p.i + '" data-s="' + s + '" aria-label="' + esc(L('Картка', 'Karta', 'Card')) + '"><span class="f"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.200 7.800L22 12l-7.800 2.200L12 22l-2.200-7.800L2 12l7.800-2.200z"/></svg></span><span class="k">' + esc(s ? p.r : p.l) + '</span></button>'; };
+  var c = function (p, s) { return '<button type="button" class="pl-mc" data-i="' + p.i + '" data-s="' + s + '" aria-label="' + esc(L('Картка', 'Karta', 'Card')) + '"><span class="f">' + (th().cards ? pic(th().cards) : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.200 7.800L22 12l-7.800 2.200L12 22l-2.200-7.800L2 12l7.800-2.200z"/></svg>') + '</span><span class="k">' + esc(s ? p.r : p.l) + '</span></button>'; };
   var L1 = shuf(ps), R1 = shuf(ps), h = ''; ps.forEach(function (_, i) { h += c(L1[i], 0) + c(R1[i], 1); });
-  var root = frame('memo', L('Чарівні картки', 'Magiczne karty', 'Magic cards'), L('Запам’ятай, де що лежить: ліворуч слова, праворуч переклад. Потім відкривай пари.', 'Zapamiętaj, co gdzie leży: po lewej słowa, po prawej tłumaczenia. Potem odkrywaj pary.', 'Remember what is where: words on the left, translations on the right. Then find the pairs.'), '<div class="pl-mgrid">' + h + '</div>');
+  var root = frame('memo', tx('memory', 0), tx('memory', 1), '<div class="pl-mgrid">' + h + '</div>');
   var ov = MLFX.scene(root.querySelector('.pl-mgrid'), 'over', {over:1}).st, cs = root.querySelectorAll('.pl-mc'); cs.forEach(function (x, i) { x.classList.add('up'); an(x, [{transform:'translateY(60px) rotateY(0) rotateZ(' + (i % 2 ? 8 : -8) + 'deg) scale(.7)', opacity:0}, {transform:'rotateY(180deg)', opacity:1}], {duration:520, delay:i * 45, easing:'cubic-bezier(.2,.9,.3,1.15)', fill:'backwards'}); });
   setTimeout(function () { cs.forEach(function (x, i) { setTimeout(function () { x.classList.remove('up'); }, i * 40); }); lock = false; }, 4200);
   cs.forEach(function (b) { b.onclick = function () { if (lock || b.classList.contains('up')) return; if (sel.length && sel[0].dataset.s === b.dataset.s) { sel[0].classList.remove('up'); sel = []; } b.classList.add('up'); A.sound('tick'); sel.push(b); if (sel.length < 2) return; lock = true;
     var ok = sel[0].dataset.i === sel[1].dataset.i; setTimeout(function () { if (!alive(root)) return; if (ok) { A.sound('ok'); sel.forEach(function (x) { x.classList.add('won'); var cx = x.offsetLeft + x.offsetWidth / 2, cy = x.offsetTop + x.offsetHeight / 2; ov.burst(cx, cy, 24, 230, ['#ffd84a', '#7fe0b0', '#fff']); ov.ring(cx, cy, 80, '#7fe0b0', 480, 6); }); left--; } else { bad++; sel.forEach(function (x) { x.classList.remove('up'); }); } sel = []; lock = false;
-      if (!left) wait(500).then(function () { pairEnd(root, ps, [], L('Усі пари знайдено', 'Wszystkie pary znalezione', 'All pairs found') + (bad ? '' : ' ' + L('з першого разу', 'za pierwszym razem', 'first time')), true); }); }, ok ? 380 : 950); }; });
+      if (!left) wait(500).then(function () { pairEnd(root, ps, [], tx('memory', 2) + (bad ? '' : ' ' + L('з першого разу', 'za pierwszym razem', 'first time')), true); }); }, ok ? 380 : 950); }; });
 }
 function potion() {
   var ps = A.pairs(), queue = shuf(ps), bad = [], cur = 0, COL = ['#7fe0b0', '#f5a9b8', '#b9cdfb', '#ffd84a', '#ff9d6b', '#c9a3ff'];
-  var root = frame('pot', L('Зілля', 'Eliksir', 'The potion'), L('Кидай у казан інгредієнти за рецептом: торкнись пляшечки або перетягни її.', 'Wrzucaj składniki według przepisu: dotknij buteleczki albo ją przeciągnij.', 'Follow the recipe: tap a bottle or drag it into the cauldron.'),
-    '<div class="pl-w"><div class="pl-st pl-lab"><p class="pl-rec" aria-live="polite"><small></small><b></b></p></div><div class="pl-shelf">' + shuf(ps).map(function (p, n) { return '<button type="button" class="pl-ing" data-i="' + p.i + '" style="--c:' + COL[n % 6] + '">' + BOTTLE + '<span>' + esc(p.l) + '</span></button>'; }).join('') + '</div></div>');
+  var ing = th().ing, ic = {}, root = frame('pot', tx('potion', 0), tx('potion', 1),
+    '<div class="pl-w"><div class="pl-st pl-lab"><p class="pl-rec" aria-live="polite"><small></small><b></b></p></div><div class="pl-shelf">' + shuf(ps).map(function (p, n) { ic[p.i] = ing && ing[n % ing.length]; return '<button type="button" class="pl-ing" data-i="' + p.i + '" style="--c:' + COL[n % 6] + '">' + (ing ? pic(ic[p.i]) : BOTTLE) + '<span>' + esc(p.l) + '</span></button>'; }).join('') + '</div></div>');
   var rec = root.querySelector('.pl-rec'), cw = root.querySelector('.pl-lab'), fx = MLFX.scene(root.querySelector('.pl-w'), 'pot', {over:1, stage:cw});
   function show() { rec.querySelector('small').textContent = L('Рецепт, крок ', 'Przepis, krok ', 'Recipe, step ') + (cur + 1) + ' / ' + ps.length; rec.querySelector('b').textContent = queue[cur].r; an(rec, [{opacity:0, transform:'translateY(-8px)'}, {opacity:1, transform:'none'}], {duration:260}); }
   function drop(b, dx, dy) {
-    if (cw._b) return; cw._b = 1; var p = queue[cur], ok = +b.dataset.i === p.i, svg = b.querySelector('svg'), a = svg.getBoundingClientRect(); svg.style.visibility = 'hidden'; setTimeout(function () { if (alive(root)) A.sound(ok ? 'ok' : 'bad'); }, RM ? 0 : 1000);
-    fx.pour(ok, {left:a.left + (dx || 0), top:a.top + (dy || 0), width:a.width, height:a.height}, b.style.getPropertyValue('--c')).then(function () {
+    if (cw._b) return; cw._b = 1; var p = queue[cur], ok = +b.dataset.i === p.i, svg = b.querySelector('svg,img'), a = svg.getBoundingClientRect(); svg.style.visibility = 'hidden'; setTimeout(function () { if (alive(root)) A.sound(ok ? 'ok' : 'bad'); }, RM ? 0 : 1000);
+    fx.pour(ok, {left:a.left + (dx || 0), top:a.top + (dy || 0), width:a.width, height:a.height}, b.style.getPropertyValue('--c'), ic[b.dataset.i]).then(function () {
       if (!alive(root)) return; svg.style.visibility = ''; if (ok) { b.classList.add('used'); b.disabled = true; cur++; } else { an(svg, [{transform:'scale(0)'}, {transform:'none'}], {duration:320, easing:'cubic-bezier(.2,.9,.3,1.4)'}); if (bad.indexOf(p) < 0) { bad.push(p); pairMiss(p, ps); } hurt(); }
-      return wait(120).then(function () { cw._b = 0; if (!ok || !alive(root)) return; if (cur < ps.length) show(); else fx.end(bad.length <= 1).then(function () { if (alive(root)) pairEnd(root, ps, bad, bad.length <= 1 ? L('Зілля вдалося', 'Eliksir gotowy', 'A perfect potion') : L('Зілля вийшло… цікавим', 'Eliksir wyszedł… ciekawy', 'The potion turned out… interesting'), bad.length <= 1); }); });
+      return wait(120).then(function () { cw._b = 0; if (!ok || !alive(root)) return; if (cur < ps.length) show(); else fx.end(bad.length <= 1).then(function () { if (alive(root)) pairEnd(root, ps, bad, bad.length <= 1 ? tx('potion', 2) : tx('potion', 3), bad.length <= 1); }); });
     });
   }
-  root.querySelectorAll('.pl-ing').forEach(function (b) { var s = null, sv = b.querySelector('svg');
+  root.querySelectorAll('.pl-ing').forEach(function (b) { var s = null, sv = b.querySelector('svg,img');
     b.addEventListener('pointerdown', function (e) { if (b.disabled) return; s = {x:e.clientX, y:e.clientY, m:false}; try { b.setPointerCapture(e.pointerId); } catch (x) {} });
     b.addEventListener('pointermove', function (e) { if (!s) return; var dx = e.clientX - s.x, dy = e.clientY - s.y; if (!s.m && Math.hypot(dx, dy) < 8) return; s.m = true; b.style.zIndex = 5; sv.style.transform = 'translate(' + dx + 'px,' + dy + 'px)'; });
     var up = function (e) { if (!s) return; var m = s.m, dx = e.clientX - s.x, dy = e.clientY - s.y; s = null; sv.style.transform = ''; b.style.zIndex = ''; if (!m) return; b._drag = 1; setTimeout(function () { b._drag = 0; }, 60); var z = cw.getBoundingClientRect(); if (e.type === 'pointerup' && e.clientX > z.left && e.clientX < z.right && e.clientY < z.bottom + 6 && e.clientY > z.top - 40) drop(b, dx, dy); };
@@ -269,16 +299,37 @@ function potion() {
   show();
 }
 
+/* ---------- дроти: протягни лінію від слова до перекладу ---------- */
+function wires() {
+  var ps = A.pairs(), L1 = shuf(ps), R1 = shuf(ps), bad = [], left = ps.length, sel = null, COL = ['#ffd84a', '#7fe0b0', '#8ab4ff', '#ff8fa8', '#ff9a3c', '#c9a3ff', '#5fd6ff'], cab = [], cur = null, zap = null;
+  var bt = function (p, d) { var m = Math.max.apply(null, String(d === 'l' ? p.l : p.r).split(/\s+/).map(function (x) { return x.length; })); return '<button type="button" class="pl-wb ' + d + (m > 13 ? ' xl' : m > 10 ? ' lw' : '') + '" data-i="' + p.i + '"><span>' + esc(d === 'l' ? p.l : p.r) + '</span><i></i></button>'; };
+  var root = frame('wires', tx('wires', 0), tx('wires', 1), '<div class="pl-w pl-wr"><div>' + L1.map(function (p) { return bt(p, 'l'); }).join('') + '</div><div>' + R1.map(function (p) { return bt(p, 'r'); }).join('') + '</div></div>');
+  var w = root.querySelector('.pl-wr'); MLFX.scene(w, 'back'); var ov = MLFX.scene(w, 'over', {over:1}).st, bs = [].slice.call(root.querySelectorAll('.pl-wb'));
+  function at(b) { var q = b.querySelector('i').getBoundingClientRect(), z = ov.cv.getBoundingClientRect(); return {x:q.left - z.left + q.width / 2, y:q.top - z.top + q.height / 2}; }
+  function rope(c, a, b, col, t, al, hot) { var sag = 14 + Math.abs(b.x - a.x) * .12, mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2 + sag + Math.sin(t * 2.4 + a.y) * 2; c.save(); c.globalAlpha = al; c.lineCap = 'round'; [[8, 'rgba(8,10,28,.55)'], [5, col], [1.6, 'rgba(255,255,255,.6)']].forEach(function (q) { c.strokeStyle = q[1]; c.lineWidth = q[0]; c.beginPath(); c.moveTo(a.x, a.y); c.quadraticCurveTo(mx, my, b.x, b.y); c.stroke(); }); c.restore(); if (hot) for (var k = 0; k < 2; k++) { var u = (t * .55 + k / 2 + a.y * .01) % 1, x = (1 - u) * (1 - u) * a.x + 2 * u * (1 - u) * mx + u * u * b.x, y = (1 - u) * (1 - u) * a.y + 2 * u * (1 - u) * my + u * u * b.y; ov.light(x, y, 13, col, .95); ov.light(x, y, 5, '#ffffff', 1); } }
+  ov.keep = 1; ov.draw = function (c, t) { cab.forEach(function (z) { rope(c, at(z.a), at(z.b), z.col, t, 1, true); }); if (cur) { var a = at(cur.b); rope(c, a, cur.p || {x:a.x + (cur.b.classList.contains('l') ? 26 : -26), y:a.y + Math.sin(t * 5) * 5}, cur.col, t, 1); } if (zap) rope(c, at(zap.a), at(zap.b), '#ff5f78', t, Math.random() < .5 ? .35 : 1); };
+  function pick(b) { sel = b; bs.forEach(function (x) { x.classList.toggle('on', x === b); }); cur = b ? {b:b, col:COL[(ps.length - left) % COL.length], p:null} : null; }
+  function join(a, b) { if (zap || a === b) return; if (a.classList.contains('l') === b.classList.contains('l')) { pick(b); A.sound('tick'); return; } var ok = a.dataset.i === b.dataset.i, l = a.classList.contains('l') ? a : b, rr = l === a ? b : a, col = cur ? cur.col : COL[0], q = at(rr), z = at(l), p = ps.filter(function (x) { return x.i === +l.dataset.i; })[0]; pick(null); A.sound(ok ? 'ok' : 'bad');
+    if (ok) { cab.push({a:l, b:rr, col:col}); [l, rr].forEach(function (x) { x.disabled = true; x.classList.add('won'); x.style.setProperty('--c', col); }); ov.burst(q.x, q.y, 24, 210, [col, '#fff']); ov.ring(q.x, q.y, 46, col, 420, 6); ov.burst(z.x, z.y, 12, 150, [col, '#fff']); if (!--left) { ov.shake(3); wait(1100).then(function () { if (!alive(w)) return; ov.keep = 0; pairEnd(root, ps, bad, tx('wires', bad.length <= 1 ? 2 : 3), bad.length <= 1); }); } return; }
+    if (bad.indexOf(p) < 0) { bad.push(p); pairMiss(p, ps); } hurt(); zap = {a:l, b:rr}; ov.shake(6); ov.burst(q.x, q.y, 22, 260, ['#ff5f78', '#ffd84a', '#fff'], {g:380}); ov.smoke(q.x, q.y, 6, '#8a90a8', {up:30}); [l, rr].forEach(function (x) { x.classList.add('no'); }); wait(520).then(function () { zap = null; [l, rr].forEach(function (x) { x.classList.remove('no'); }); }); }
+  bs.forEach(function (b) { var s = null;
+    b.addEventListener('pointerdown', function (e) { if (b.disabled || zap) return; s = {x:e.clientX, y:e.clientY, m:0}; try { b.setPointerCapture(e.pointerId); } catch (x) {} });
+    b.addEventListener('pointermove', function (e) { if (!s) return; if (!s.m && Math.hypot(e.clientX - s.x, e.clientY - s.y) < 9) return; if (!s.m) { s.m = 1; pick(b); } var z = ov.cv.getBoundingClientRect(); if (cur) cur.p = {x:e.clientX - z.left, y:e.clientY - z.top}; });
+    var up = function (e) { if (!s) return; var m = s.m; s = null; if (!m) return; b._drag = 1; setTimeout(function () { b._drag = 0; }, 60); if (e.type === 'pointercancel') return pick(null); var hit = bs.filter(function (x) { var q = x.getBoundingClientRect(); return !x.disabled && x !== b && e.clientX > q.left - 8 && e.clientX < q.right + 8 && e.clientY > q.top - 4 && e.clientY < q.bottom + 4; })[0]; if (hit && hit.classList.contains('l') !== b.classList.contains('l')) join(b, hit); else pick(null); };
+    b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up);
+    b.onclick = function () { if (b._drag || zap) return; if (!sel) { pick(b); A.sound('tick'); } else if (sel === b) pick(null); else join(sel, b); }; });
+}
+
 /* ---------- світлячки: швидкий раунд ---------- */
 function wisps() {
   var sp = A.speed(), T = A.tk.sec || 45, i = 0, good = 0, left = T, tm = null, over = false, rows = [];
-  var root = frame('wisp', L('Світлячки', 'Świetliki', 'Fireflies'), L('Лови світлячка з правильним перекладом. У тебе ', 'Łap świetlika z dobrym tłumaczeniem. Masz ', 'Catch the firefly with the right translation. You have ') + T + ' ' + L('секунд.', 'sekund.', 'seconds.'),
+  var root = frame('wisp', tx('wisps', 0), tx('wisps', 1) + ' ' + L('У тебе ', 'Masz ', 'You have ') + T + ' ' + L('секунд.', 'sekund.', 'seconds.'),
     '<div class="pl-w"><div class="pl-wt"><span><i></i></span><b>' + T + '</b></div><div class="pl-ww" aria-live="polite">' + sp.length + ' ' + L('слів', 'słów', 'words') + '</div><div class="pl-sky forest"><button type="button" class="pl-go">' + L('Почати', 'Zaczynamy', 'Start') + '</button></div></div>');
   var sky = root.querySelector('.pl-sky'), ww = root.querySelector('.pl-ww'), bar = root.querySelector('.pl-wt i'), num = root.querySelector('.pl-wt b'), hd = root.querySelector('.pl-ww'), ov = MLFX.scene(root.querySelector('.pl-w'), 'over', {over:1}).st, lights = [], fly = null, jar = {n:0, p:0}; MLFX.scene(sky, 'woods');
   jarScene();
   function pos(b) { return {x:b._x + 12, y:sky.offsetTop + 10 + b._y + b.offsetHeight / 2}; }
   function jarScene() { ov.keep = 1; var c = ov.c, gl = MLFX.colors; ov.draw = function (_, t) {
-      lights.forEach(function (b, i) { if (!b.isConnected || b._x == null || b.classList.contains('gone')) return; var p = pos(b), k = b.classList.contains('no') ? .25 : 1, pu = 1 + Math.sin(t * 5 + i * 2) * .16; ov.light(p.x, p.y, 46 * pu, '#ffe27a', .42 * k); ov.light(p.x, p.y, 17 * pu, '#fff3b8', k); c.globalAlpha = .55 * k; c.fillStyle = '#fff'; [-1, 1].forEach(function (d) { c.beginPath(); c.ellipse(p.x + d * 5, p.y - 5, 6, 2.6 + Math.abs(Math.sin(t * 38 + i)) * 2.4, d * -.6, 0, 6.3); c.fill(); }); c.globalAlpha = 1; if (!MLFX.RM && Math.random() < .3) ov.p(1, function () { return {x:p.x, y:p.y, vx:Math.random() * 16 - 8, vy:Math.random() * 16 - 4, l:.5 + Math.random() * .4, r:1.5 + Math.random() * 1.6, col:'#ffe27a', a:.8}; }); });
+      lights.forEach(function (b, i) { if (!b.isConnected || b._x == null || b.classList.contains('gone')) return; var p = pos(b), k = b.classList.contains('no') ? .25 : 1, pu = 1 + Math.sin(t * 5 + i * 2) * .16; ov.light(p.x, p.y, 46 * pu, '#ffe27a', .42 * k); if (th().spark) return MLFX.icon(c, th().spark, p.x, p.y, .62 * pu, Math.sin(t * 2 + i) * .3, t); ov.light(p.x, p.y, 17 * pu, '#fff3b8', k); if (th().fly) return; c.globalAlpha = .55 * k; c.fillStyle = '#fff'; [-1, 1].forEach(function (d) { c.beginPath(); c.ellipse(p.x + d * 5, p.y - 5, 6, 2.6 + Math.abs(Math.sin(t * 38 + i)) * 2.4, d * -.6, 0, 6.3); c.fill(); }); c.globalAlpha = 1; if (!MLFX.RM && Math.random() < .3) ov.p(1, function () { return {x:p.x, y:p.y, vx:Math.random() * 16 - 8, vy:Math.random() * 16 - 4, l:.5 + Math.random() * .4, r:1.5 + Math.random() * 1.6, col:'#ffe27a', a:.8}; }); });
       var jx = ov.w - 32, jy = hd.offsetTop + hd.offsetHeight / 2 + 2, s = 1 + jar.p * .22; c.save(); c.translate(jx, jy); c.scale(s, s); c.fillStyle = 'rgba(20,33,61,.86)'; c.beginPath(); c.moveTo(-9, -15); c.bezierCurveTo(-17, -10, -15, 6, -14, 13); c.quadraticCurveTo(-13, 18, -8, 18); c.lineTo(8, 18); c.quadraticCurveTo(13, 18, 14, 13); c.bezierCurveTo(15, 6, 17, -10, 9, -15); c.fill(); for (var i = 0; i < jar.n; i++) ov.light(Math.sin(t * (1 + i * .13) + i * 2.1) * 8, 3 + Math.cos(t * (1.2 + i * .1) + i * 1.7) * 9, 8 + Math.sin(t * 6 + i) * 1.5, '#ffe27a', .85); c.fillStyle = '#8c5a2c'; c.fillRect(-10, -21, 20, 6); c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(-10, -8); c.quadraticCurveTo(-13, 2, -10, 11); c.stroke(); c.restore();
       if (fly) { ov.light(fly.x, fly.y, 40, '#ffe27a', .6); ov.light(fly.x, fly.y, 16, '#ffffff', 1); ov.p(2, function () { return {x:fly.x, y:fly.y, vx:Math.random() * 30 - 15, vy:Math.random() * 30 - 15, l:.3 + Math.random() * .3, r:2 + Math.random() * 3, col:'#ffe27a'}; }); } }; }
   function catchIt(b) { var p = pos(b), o = fly = {x:p.x, y:p.y}; b.classList.add('gone'); ov.burst(p.x, p.y, 20, 190, ['#ffe27a', '#fff']); ov.ring(p.x, p.y, 44, '#ffe27a', 360, 5); ov.tw(o, {x:ov.w - 32}, 380, 'io'); ov.tw(o, {y:hd.offsetTop + hd.offsetHeight / 2}, 380, 'back').then(function () { if (fly === o) fly = null; jar.n++; jar.p = 1; ov.tw(jar, {p:0}, 460, 'spring'); ov.burst(ov.w - 32, hd.offsetTop + 20, 9, 110, ['#ffe27a']); }); }
@@ -311,7 +362,7 @@ function deck() {
 /* ---------- читання: сторінка пише себе сама ---------- */
 function page() {
   var its = A.tk.items || [], gaps = its.filter(function (x) { return (x.options || []).length; }), g = 0, n = 0; if (!gaps.length) return false;
-  var root = frame('page', L('Сторінка, що пише сама', 'Strona, która pisze się sama', 'The page that writes itself'), L('Чорнило зупиняється, коли бракує слова. Підкажи його.', 'Atrament staje, gdy brakuje słowa. Podpowiedz je.', 'The ink stops when a word is missing. Give it the word.'), (A.lf(A.tk, 'title') ? '<h4>' + esc(A.lf(A.tk, 'title')) + '</h4>' : '') + '<div class="pl-pg" aria-live="polite"></div><div class="pl-ink"></div>');
+  var root = frame('page', tx('page', 0), tx('page', 1), (A.lf(A.tk, 'title') ? '<h4>' + esc(A.lf(A.tk, 'title')) + '</h4>' : '') + '<div class="pl-pg" aria-live="polite"></div><div class="pl-ink"></div>');
   var pg = root.querySelector('.pl-pg'), qi = document.createElement('i'); qi.className = 'pl-quill'; qi.setAttribute('aria-hidden', 'true'); qi.innerHTML = '<svg viewBox="0 0 60 60"><path d="M4 57 13 41C15 20 32 5 57 3c-1 25-15 41-36 44L6 58z" fill="#fff"/><path d="M4 57C16 38 32 21 57 3M17 37l-3-9M25 29l-3-11M33 22l-1-9M20 40l14 1M28 32l14-1M36 25l12-3" fill="none" stroke="#a9b6dc" stroke-width="1.600"/><path d="M4 57l9-16 5 5z" fill="#5a3420"/></svg>'; root.querySelector('.pl-pg').parentNode.appendChild(qi);
   function pen(el, busy) { var rr = document.createRange(); rr.selectNodeContents(el); rr.collapse(false); var a = rr.getClientRects(); a = a[a.length - 1] || el.getBoundingClientRect(); var z = qi.offsetParent.getBoundingClientRect(); qi.style.transform = 'translate(' + (a.right - z.left - 3) + 'px,' + (a.bottom - z.top - 52) + 'px)'; qi.classList.toggle('wr', busy); }
   var ink = root.querySelector('.pl-ink');
@@ -329,7 +380,7 @@ function page() {
 
 /* ---------- лікування і реванш між завданнями ---------- */
 function gate(api, cb) {
-  A = api; var open = S.miss.filter(function (m) { return !m.w; }), last = api.last;
+  A = api; MLFX.theme(th()); var open = S.miss.filter(function (m) { return !m.w; }), last = api.last;
   if (last ? !open.length : S.h > 0) return cb();
   if (!last && !open.length) { S.h = 5; save(); hud(); return cb(); }
   var set = (last ? open.slice(0, 12) : open.slice(-3)), name = last ? 'rev' : 'heal'; A.replay = true;
@@ -345,7 +396,7 @@ function gate(api, cb) {
 /* ---------- чорнильні жуки: знайди зіпсоване слово ---------- */
 function ink() {
   var its = A.tk.items || [], k = 0, res = []; if (!its.length || its.some(function (i) { return !i.tok || !(i.opts || []).length; })) return false;
-  var root = frame('bug', L('Чорнильні жуки', 'Atramentowe żuki', 'Ink beetles'), L('Жуки зіпсували рядки. Торкнись слова з помилкою — або скажи, що рядок цілий.', 'Żuki popsuły tekst. Dotknij błędnego słowa albo powiedz, że wszystko gra.', 'Beetles have spoiled the lines. Tap the wrong word, or say the line is fine.'), '<div class="pl-w"><div class="pl-scr"><span class="pl-n"></span><p class="pl-ln"></p></div><div class="pl-b"><div class="pl-a"></div><div class="pl-fb"></div></div></div>');
+  var root = frame('bug', tx('bug', 0), tx('bug', 1), '<div class="pl-w"><div class="pl-scr"><span class="pl-n"></span><p class="pl-ln"></p></div><div class="pl-b"><div class="pl-a"></div><div class="pl-fb"></div></div></div>');
   var scr = root.querySelector('.pl-scr'), ln = root.querySelector('.pl-ln'), a = root.querySelector('.pl-a'), fb = root.querySelector('.pl-fb'), fx = MLFX.scene(scr, 'bugs', {over:1});
   function at(el) { var q = el.getBoundingClientRect(), z = fx.st.cv.getBoundingClientRect(); return [q.left - z.left + q.width / 2, q.top - z.top + q.height / 2]; }
   function whole(it) { var t = it.tok.slice(); if (it.bad != null) t.splice(it.bad, it.blen || 1, it.fix); return t.join(' '); }
@@ -353,7 +404,7 @@ function ink() {
     if (!ok) { hurt(); if (it.bad != null && it.opts.length > 1) { var q = it.tok.slice(); q.splice(it.bad, it.blen || 1, '___'); miss({k:'mc', q:q.join(' '), options:it.opts, answer:it.opts.indexOf(it.fix)}); } } else fx.clear();
     k++; (ok ? wait(850) : new Promise(function (go) { fb.innerHTML = '<p>' + (note ? esc(note) : '') + '<b>' + esc(whole(it)) + '</b></p><button type="button" class="pl-go">' + L('Зрозуміло', 'Rozumiem', 'Got it') + '</button>'; fb.querySelector('button').onclick = go; fb.scrollIntoView({block:'nearest', behavior:'smooth'}); })).then(function () { if (alive(root)) step(); }); }
   function step() { fb.innerHTML = '';
-    if (k >= its.length) { var g = res.filter(Boolean).length, win = g >= Math.ceil(its.length * .67); log(root, its.map(function (it, i) { return {ok:res[i], h:'<b>' + esc(whole(it)) + '</b>'}; }), win ? L('Сувій врятовано', 'Zwój uratowany', 'The scroll is saved') : L('Жуки ще повернуться', 'Żuki jeszcze wrócą', 'The beetles will be back')); A.done(win, g + ' / ' + its.length); return; }
+    if (k >= its.length) { var g = res.filter(Boolean).length, win = g >= Math.ceil(its.length * .67); log(root, its.map(function (it, i) { return {ok:res[i], h:'<b>' + esc(whole(it)) + '</b>'}; }), tx('bug', win ? 2 : 3)); A.done(win, g + ' / ' + its.length); return; }
     var it = its[k], bl = it.blen || 1; fx.fresh(); root.querySelector('.pl-n').textContent = (k + 1) + ' / ' + its.length; ln.innerHTML = it.tok.map(function (w, j) { return '<button type="button" data-j="' + j + '" style="--n:' + j + '">' + esc(w) + '</button>'; }).join(' '); a.innerHTML = '<button type="button" class="pl-op pl-clean">' + L('Рядок цілий', 'Tu nie ma błędu', 'This line is fine') + '</button>';
     var ws = [].slice.call(ln.children), lock = false, mark = function () { ws.slice(it.bad, it.bad + bl).forEach(function (x) { x.classList.add('was'); }); };
     a.querySelector('.pl-clean').onclick = function () { if (lock) return; lock = true; ws.forEach(function (x) { x.disabled = true; }); if (it.bad == null) { ln.classList.remove('gold'); void ln.offsetWidth; ln.classList.add('gold'); var c = at(ln); fx.zap(c[0], c[1], true); fin(true); } else { mark(); fin(false, ''); } };
@@ -366,20 +417,20 @@ function ink() {
 /* ---------- вир спогадів: склади події за порядком ---------- */
 function memories() {
   var its = (A.tk.items || []).map(function (t, i) { return {t:t, i:i}; }), ord = [], n = its.length; if (n < 3 || its.some(function (x) { return typeof x.t !== 'string'; })) return false; var mix = shuf(its); if (mix.every(function (x, i) { return x.i === i; })) mix.reverse();
-  var root = frame('mem', L('Вир спогадів', 'Wir wspomnień', 'The pool of memories'), L('Торкайся спогадів у тому порядку, як усе сталося.', 'Dotykaj wspomnień w kolejności, w jakiej wszystko się wydarzyło.', 'Tap the memories in the order they happened.'), '<div class="pl-w pl-mm"><div class="pl-ms">' + its.map(function (_, i) { return '<div class="pl-sl"><b>' + (i + 1) + '</b></div>'; }).join('') + '</div><div class="pl-mp">' + mix.map(function (x, j) { return '<button type="button" class="pl-mi" data-i="' + x.i + '" style="--n:' + j + '">' + esc(x.t) + '</button>'; }).join('') + '</div><button type="button" class="pl-go" hidden>' + L('Оживити спогад', 'Ożyw wspomnienie', 'Bring the memory to life') + '</button></div>');
+  var root = frame('mem', tx('mem', 0), tx('mem', 1), '<div class="pl-w pl-mm"><div class="pl-ms">' + its.map(function (_, i) { return '<div class="pl-sl"><b>' + (i + 1) + '</b></div>'; }).join('') + '</div><div class="pl-mp">' + mix.map(function (x, j) { return '<button type="button" class="pl-mi" data-i="' + x.i + '" style="--n:' + j + '">' + esc(x.t) + '</button>'; }).join('') + '</div><button type="button" class="pl-go" hidden>' + L('Перевірити', 'Sprawdź', 'Check') + '</button></div>');
   var sl = root.querySelectorAll('.pl-sl'), pool = root.querySelector('.pl-mp'), go = root.querySelector('.pl-go'), ov = MLFX.scene(root.querySelector('.pl-w'), 'over', {over:1}).st, busy = false;
   function xy(el) { var q = el.getBoundingClientRect(), z = ov.cv.getBoundingClientRect(); return [q.left - z.left + q.width / 2, q.top - z.top + q.height / 2, q.width]; }
   function move(b, to) { var p = b.getBoundingClientRect(); to.appendChild(b); var z = b.getBoundingClientRect(); an(b, [{transform:'translate(' + (p.left - z.left) + 'px,' + (p.top - z.top) + 'px) scale(' + p.width / z.width + ')', borderRadius:'26px'}, {transform:'translate(' + (p.left - z.left) * .3 + 'px,' + ((p.top - z.top) * .3 - 14) + 'px) scale(1.03)', offset:.6}, {transform:'none'}], {duration:460, easing:'cubic-bezier(.3,.8,.3,1)'}).finished.then(function () { if (to.className === 'pl-sl' && alive(root)) { var c = xy(b); ov.ring(c[0], c[1], c[2] * .45, '#8ab4ff', 380, 4); } }); }
   root.querySelectorAll('.pl-mi').forEach(function (b) { b.onclick = function () { if (busy) return; A.sound('tick'); var i = ord.indexOf(b); if (i > -1) { ord[i] = null; move(b, pool); } else { i = ord.indexOf(null); if (i < 0) i = ord.length; ord[i] = b; move(b, sl[i]); } go.hidden = ord.filter(Boolean).length !== n; if (!go.hidden) go.scrollIntoView({block:'nearest', behavior:'smooth'}); }; });
   go.onclick = function () { busy = true; go.hidden = true; var good = 0, o = {k:0}; ov.keep = 1; var c0 = xy(sl[0]), c1 = xy(sl[n - 1]), lx = xy(sl[0])[0] - c0[2] / 2 + 17; ov.draw = function () { ov.light(lx, c0[1] + (c1[1] - c0[1]) * o.k, 54, '#8ab4ff', .8); ov.light(lx, c0[1] + (c1[1] - c0[1]) * o.k, 18, '#ffffff', 1); }; ov.up = function () { ov.p(2, function () { return {x:lx, y:c0[1] + (c1[1] - c0[1]) * o.k, vx:Math.random() * 50 - 25, vy:Math.random() * 50 - 25, l:.3 + Math.random() * .4, r:2 + Math.random() * 3, col:'#8ab4ff'}; }); };
-    (function run1(j) { if (!alive(root)) return; if (j >= n) { ov.keep = 0; ov.draw = ov.up = null; var win = good >= Math.ceil(n * .67); if (!win) hurt(); wait(win ? 500 : 900).then(function () { if (!alive(root)) return; log(root, its.map(function (x, i) { return {ok:+ord[i].dataset.i === i, h:'<b>' + (i + 1) + '.</b> ' + esc(x.t)}; }), win ? L('Спогад ожив', 'Wspomnienie ożyło', 'The memory is alive') : L('Спогад розплився', 'Wspomnienie się rozmyło', 'The memory blurred')); A.done(win, good + ' / ' + n); }); return; }
+    (function run1(j) { if (!alive(root)) return; if (j >= n) { ov.keep = 0; ov.draw = ov.up = null; var win = good >= Math.ceil(n * .67); if (!win) hurt(); wait(win ? 500 : 900).then(function () { if (!alive(root)) return; log(root, its.map(function (x, i) { return {ok:+ord[i].dataset.i === i, h:'<b>' + (i + 1) + '.</b> ' + esc(x.t)}; }), tx('mem', win ? 2 : 3)); A.done(win, good + ' / ' + n); }); return; }
       ov.tw(o, {k:n > 1 ? j / (n - 1) : 0}, j ? 340 : 10, 'io').then(function () { var ok = +ord[j].dataset.i === j, c = xy(sl[j]); if (ok) good++; sl[j].classList.add(ok ? 'ok' : 'bad'); A.sound(ok ? 'ok' : 'bad'); if (ok) { ov.burst(c[0], c[1], 22, 210, ['#8ab4ff', '#fff', '#ffd84a']); } else { ov.smoke(c[0], c[1], 7, '#6b6f96', {sx:60}); an(ord[j], [{transform:'none'}, {transform:'translateX(-7px)'}, {transform:'translateX(7px)'}, {transform:'none'}], {duration:300}); } return wait(170); }).then(function () { run1(j + 1); }); })(0); };
   return true;
 }
 /* ---------- сцени над завданнями, які лишаються у звичайному вигляді ---------- */
 var DR = null;
 function dress(api) {
-  A = api; DR = null; var c = api.card, tk = api.tk, t = tk.type, nm = {cold:'owl', cliff:'owl', intro:api.cur > 4 ? 'book' : 'letter', choice:'fork', quest:'path', speaking:'voice', final:'desk'}[t];
+  A = api; MLFX.theme(th()); DR = null; var c = api.card, tk = api.tk, t = tk.type, nm = {cold:'owl', cliff:'owl', intro:api.cur > 4 ? 'book' : 'letter', choice:'fork', quest:'path', speaking:'voice', final:'desk'}[t];
   if (!nm || c.querySelector('.tlock') || c.getAttribute('data-play') || c.querySelector('.pl-dress')) return;
   var d = document.createElement('div'); d.className = 'pl-st pl-dress pl-d-' + t; c.insertBefore(d, c.firstChild); c.setAttribute('data-dress', t);
   var fx = MLFX.scene(d, nm, {n:(tk.opts || []).length, away:t === 'cliff'}); DR = {t:t, fx:fx, el:d};
@@ -392,8 +443,8 @@ function onDone(ok) { if (!DR || !alive(DR.el)) return; var f = DR.fx; if (DR.t 
 function result(card, pct) { var o = card.querySelector('.tres') || card; var d = document.createElement('div'); d.className = 'pl-st pl-dress pl-d-res'; o.insertBefore(d, o.firstChild); MLFX.scene(d, 'fire', {big:pct >= 70}); }
 
 function render(api) {
-  A = api; var tk = api.tk, t = tk.type, k; api.card.removeAttribute('data-play');
-  if (t === 'match') { var ps = A.pairs(); if (ps.length < 3 || ps.length > 7) return false; var c = 0; for (var i = 0; i < api.cur; i++) if (api.tasks[i].type === 'match') c++; [keys, memory, potion][c % 3](); return true; }
+  A = api; MLFX.theme(th()); var tk = api.tk, t = tk.type, k; api.card.removeAttribute('data-play');
+  if (t === 'match') { var ps = A.pairs(); if (ps.length < 3 || ps.length > 7) return false; var c = 0; for (var i = 0; i < api.cur; i++) if (api.tasks[i].type === 'match') c++; var G = {keys:keys, memory:memory, potion:potion, wires:wires}, pool = th().match || ['keys', 'memory', 'potion', 'wires']; G[pool[(num() - 1 + c) % pool.length]](); return true; }
   if (t === 'speed') { if (A.speed().length < 4) return false; wisps(); return true; }
   if (t === 'glossary') return deck();
   if (t === 'fix') return ink();
@@ -402,5 +453,5 @@ function render(api) {
   if (t === 'drill' && (k = drillKind(tk))) { if (k === 'chase') chase(); else drill(k); return true; }
   return false;
 }
-window.MLPLAY = {on:function (s) { return !!SKINS[s] && !!window.MLFX; }, start:start, render:render, gate:gate, dress:dress, onDone:onDone, result:result, clear:function () { try { localStorage.removeItem(key()); } catch (e) {} if (A && A.hud) A.hud.innerHTML = ''; }};
+window.MLPLAY = {on:function (s) { return !!TH[s] && !!window.MLFX && !!MLFX.icon; }, start:start, render:render, gate:gate, dress:dress, onDone:onDone, result:result, clear:function () { try { localStorage.removeItem(key()); } catch (e) {} if (A && A.hud) A.hud.innerHTML = ''; }};
 })();

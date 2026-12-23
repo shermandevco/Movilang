@@ -2011,12 +2011,13 @@ function viewLesson(id) {
 }
 
 /* ігри вантажаться лише там, де вони є; без мережі урок відкриється у звичайному вигляді */
-var PLAY_ON = ['harry-potter-1'], PLAY_V = 3, PLAY_P = null;
+var PLAY_ON = ['harry-potter-1', 'cars', 'dune-1', 'friends-s1', 'game-of-thrones-1', 'himym-s1', 'home-alone', 'vampire-diaries-1', 'mentalist-1', 'zootopia'], PLAY_V = 4, PLAY_P = null;
 function playLoad(c) {
   window.PLAY_SLUG = null; if (!c || PLAY_ON.indexOf(c.slug) < 0 || lsGet('ml_play', 1) === 0) return Promise.resolve();
   if (!PLAY_P) PLAY_P = new Promise(function (ok, no) {
-    var n = 3, one = function () { if (!--n) ok(); }, l = document.createElement('link'), s = document.createElement('script'), f = document.createElement('script');
-    l.rel = 'stylesheet'; l.href = 'play.min.css?v=' + PLAY_V; l.onload = one; l.onerror = no; s.src = 'play.min.js?v=' + PLAY_V; s.onload = one; s.onerror = no; f.src = 'play-fx.min.js?v=' + PLAY_V; f.onload = one; f.onerror = no; document.head.appendChild(f); document.head.appendChild(l); document.head.appendChild(s);
+    var js = ['play-fx', 'play-kit', 'play-themes', 'play'], n = js.length + 1, one = function () { if (!--n) ok(); }, l = document.createElement('link');
+    l.rel = 'stylesheet'; l.href = 'play.min.css?v=' + PLAY_V; l.onload = one; l.onerror = no; document.head.appendChild(l);
+    js.forEach(function (k) { var s = document.createElement('script'); s.async = false; s.src = k + '.min.js?v=' + PLAY_V; s.onload = one; s.onerror = no; document.head.appendChild(s); });
   });
   return PLAY_P.then(function () { window.PLAY_SLUG = c.slug; }, function () { PLAY_P = null; });
 }
