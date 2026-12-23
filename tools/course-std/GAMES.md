@@ -12,25 +12,29 @@ Kod: `play.js` (logika), `play-fx.js` (silnik canvas, `MLFX`), `play-kit.js` (pr
 ## Role zadań → sceny
 | Rola (typ zadania) | Dozwolone sceny |
 |---|---|
-| `rings` gramatyka (3 opcje) | `rings`, `lanes` |
+| `duel` wstaw słowo | **firmowa gra kursu** (`play-sig.js`), `duel` |
+| `rings` gramatyka (3 opcje) | `rings` (własny cel i pocisk), `lanes` |
 | `lift` ułóż kwestię | `lift`, `stack` |
-| `torch` wpisz słowo | `torch`, `safe`, `race` |
-| `door` pytania do tekstu | `door`, `board`, `safe` |
-| `duel` wstaw słowo | `duel`, `race`, `traps`, `board`, `safe` |
-| `stairs` pisz i układaj | `stairs`, `race`, `stack`, `safe`, `lift`, `traps`, `duel` |
-| `chase` słowa lekcji (na czas) | `chase`, `rise` |
+| `torch` wpisz słowo | `torch` (własna `lamp`), `safe` |
+| `door` pytania do tekstu | `door`, `board` (własny styl `st`) |
+| `stairs` pisz i układaj | `stairs`, `duel`, firmowa gra |
+| `chase` słowa lekcji (na czas) | `chase`, `rise` (własne `bg`) |
 | `match` pary słów | kolejność: `keys`, `memory`, `potion`, `wires` |
 
-`roles` = listy; scena zmienia się co lekcję, a w obrębie lekcji się nie powtarza. Każda rola (poza jedną) ma mieć ≥ 2 sceny.
+Firmowe gry (każda należy do jednego kursu, nie używać ponownie): `chess` Potter, `race` Auta, `ride` Diuna, `cafe` Przyjaciele, `joust` Gra o tron, `sneak` Jak poznałem waszą matkę, `traps` Kevin, `sun` Pamiętniki wampirów, `lie` Mentalista, `train` Zwierzogród.
+Nowa scena: funkcja w `SC` w `play-sig.js` z metodami `hit(ok, k, n, combo)` i `end(win)`, wpis w `SC` w `play.js`.
+
+`roles` = listy; scena zmienia się co lekcję, a w obrębie lekcji się nie powtarza. Różnorodność ma wynikać z firmowej gry i własnych rekwizytów, nie z pożyczania scen innych kursów.
 
 ## Pola motywu
 - Tło: `img` (plakat 600 px), `py` (kadr 0–1) i `ph` (jaka część wysokości plakatu może być widoczna; **bez rozpoznawalnych postaci**), `nt` (rgb nocy), `fl`, `wall`, `door` + `dk` (`room`/`garage`), `void`/`step`/`voidc`, `hall`, `open`, `far`/`mid`/`city`, `road`/`side`/`grass`, `fog`, `dust`, `mote`.
 - Bohater `hero`: `hat` (`wizard`, `cap`, `beanie`, `hood`, `helmet`, `fedora`, `police`, `long`, `quiff`), `hc`, `coat`, `cape`, `scarf`, `leg`, `sleeve`, `tool` (przedmiot z `I`), `tr`/`ts`/`tx`, `deco`.
 - Walka: `mag`, `shot`, `shot2`, `nospin`, `foes:[{to:<do lekcji>, k:<FO>, n:'ukr|pol|eng'}]` — jeden wróg na łuk.
 - Rekwizyty: `stack`, `lift` (+`rope`/`liftsky`), `lamp` (`candle`, `street`, `neon`, `garland`, `globe`, `desk`, `brazier`), `sign`, `vessel` (`cup`, `tank`, `flask`, `goblet`, `pan`), `pot`, `nofire`, `ing` (5 przedmiotów), `fly`, `slot`, `cards`, `ball` + `tgt`, `bird`, `spirit`, `spark`, `race`, `ride`, `prop`, `rise`, `board`, `run`.
+- Wygląd karty: `acc` (akcent), `wood`, `pap` [papier, atrament], `intro`/`rule`/`mark` (przedmioty), `fk` (`sign`/`door`), `dsk` [lewy, prawy], `vc`; kolory tła i kształty przycisków, kafelków i kartki — blok `[data-th=<slug>]` w `play.css`.
 - `tx`: `scena:[nazwa, zasady, wygrana, przegrana]`; pusty tekst = ogólny z `TX` w `play.js`.
 
 ## Zasady jakości
 - Własne rysunki. Bez wizerunków znanych postaci, logotypów i charakterystycznych projektów z filmu; bohaterem jest uczeń.
-- Zdjęcia ani wideo nie są potrzebne (tylko plakat jako tło). Wszystkie pliki gry razem ≤ 130 KB po kompresji.
+- Zdjęcia ani wideo nie są potrzebne (tylko plakat jako tło). Wszystkie pliki gry razem ≤ 150 KB po kompresji.
 - 60 kl./s, `prefers-reduced-motion`, bez silnych błysków. Każda dobra odpowiedź daje widoczny skutek w ≤ 0,6 s.

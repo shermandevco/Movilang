@@ -9,6 +9,8 @@ var A = null, S = null;                       /* api поточного завд
 function L(uk, pl, en) { return A.L(uk, pl, en); }
 function esc(s) { return A.esc(s == null ? '' : s); }
 function th() { return TH[A.slug] || {}; }
+/* курс вбирає картку у свої кольори й матеріали (play.css: [data-th=…]) */
+function dressUp() { var z = th(), c = A.card; MLFX.theme(z); if (!c) return; c.setAttribute('data-th', A.slug); [['--acc', z.acc], ['--wood', z.wood], ['--pap', z.pap && z.pap[0]], ['--papi', z.pap && z.pap[1]]].forEach(function (v) { if (v[1]) c.style.setProperty(v[0], v[1]); }); }
 function num() { return +A.lesson.num || 1; }
 function tri(v) { var a = String(v || '').split('|'); return a.length > 1 ? L(a[0], a[1], a[2]) : a[0]; }
 function foe() { var n = num(); return (th().foes || [{to:99, k:'shadow', n:'Тінь|Cień|The shadow'}]).filter(function (f) { return n <= f.to; })[0]; }
@@ -64,7 +66,7 @@ var HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C5 15.50
 function key() { return 'ml_pl_' + A.lesson.id + '_' + A.TARGET; }
 function save() { try { localStorage.setItem(key(), JSON.stringify(S)); } catch (e) {} }
 function start(api) {
-  A = api; MLFX.theme(th()); var old = null;
+  A = api; dressUp(); var old = null;
   if (!api.fresh) try { old = JSON.parse(localStorage.getItem(key()) || 'null'); } catch (e) {}
   S = old && old.miss ? old : {h:5, miss:[], heal:0, won:0}; hud();
 }
@@ -172,6 +174,7 @@ var SC = {
   door: {look:'std', fx:'door'},
   stairs: {look:'std', fx:'stairs'},
   heal: {look:'std', fx:'heal'},
+  chess: {look:'std', fx:'chess'}, ride: {look:'std', fx:'ride'}, cafe: {look:'std', fx:'cafe'}, joust: {look:'std', fx:'joust'}, sneak: {look:'std', fx:'sneak'}, sun: {look:'std', fx:'sun'}, lie: {look:'std', fx:'lie'}, train: {look:'std', fx:'train'},
   race: {look:'std', fx:'race'}, traps: {look:'std', fx:'traps'}, stack: {look:'std', fx:'stack'}, board: {look:'std', fx:'board'}, safe: {look:'std', fx:'safe'},
   lanes: {look:'lanes', fx:'lanes', hit:function (st, ok, k, n, c, r, fx) { var b = r.el, a = [].slice.call(b.parentNode.children), i = a.indexOf(b), z = a.length === 2 ? [-1, 1] : [-1, 0, 1], q = a.map(function (x) { return x.classList.contains('right'); }).indexOf(true); return fx.go(z[i], z[q]); }},
   rings: {look:'rings', big:function (win, g, n) { return tx('rings', win ? 2 : 3) + ': ' + g * 10 + ' : ' + (n - g) * 10; }, html:function () { return '<div class="pl-score"><span>' + L('Ти', 'Ty', 'You') + ' <b>0</b></span><span><b>0</b> ' + L('Суперник', 'Rywal', 'Rival') + '</span></div>'; },
@@ -188,7 +191,7 @@ SC.rev = Object.assign({}, SC.duel, {t:function () { return L('Реванш', 'R
 function run(root, items, name, o) {
   var sc = SC[name], res = [], combo = 0, n = items.length; o = o || {};
   root.innerHTML = '<div class="pl-t"><h3>' + sc.t() + '</h3>' + (name === 'portraits' || once(name + A.slug, 1) ? '<p>' + esc(sc.s()) + '</p>' : '') + '</div><div class="pl-w">' + (sc.html ? sc.html(n) : '<div class="pl-st' + (sc.look === 'lanes' ? ' tall' : '') + '"></div>') + '<div class="pl-b"><div class="pl-qw" aria-live="polite"></div><div class="pl-a"></div><div class="pl-fb"></div></div></div>';
-  var pw = root.querySelector('.pl-w'), st = pw.firstElementChild, fx = sc.fx ? MLFX.scene(st, sc.fx, {n:n, foe:foe().k}) : null, qw = root.querySelector('.pl-qw'), a = root.querySelector('.pl-a'), fb = root.querySelector('.pl-fb');
+  var pw = root.querySelector('.pl-w'), st = pw.firstElementChild, fx = sc.fx ? MLFX.scene(st, sc.fx, {n:n, foe:name === 'traps' ? (num() % 2 ? 'thief' : 'thief2') : foe().k}) : null, qw = root.querySelector('.pl-qw'), a = root.querySelector('.pl-a'), fb = root.querySelector('.pl-fb');
   if (sc.init) sc.init(st, pw);
   function step(k) {
     if (k >= n) { var g = res.filter(Boolean).length, win = g / n >= .7; return Promise.resolve(fx && fx.end ? fx.end(win) : wait(150)).then(function () { return res; }); }
@@ -380,7 +383,7 @@ function page() {
 
 /* ---------- лікування і реванш між завданнями ---------- */
 function gate(api, cb) {
-  A = api; MLFX.theme(th()); var open = S.miss.filter(function (m) { return !m.w; }), last = api.last;
+  A = api; dressUp(); var open = S.miss.filter(function (m) { return !m.w; }), last = api.last;
   if (last ? !open.length : S.h > 0) return cb();
   if (!last && !open.length) { S.h = 5; save(); hud(); return cb(); }
   var set = (last ? open.slice(0, 12) : open.slice(-3)), name = last ? 'rev' : 'heal'; A.replay = true;
@@ -430,7 +433,7 @@ function memories() {
 /* ---------- сцени над завданнями, які лишаються у звичайному вигляді ---------- */
 var DR = null;
 function dress(api) {
-  A = api; MLFX.theme(th()); DR = null; var c = api.card, tk = api.tk, t = tk.type, nm = {cold:'owl', cliff:'owl', intro:api.cur > 4 ? 'book' : 'letter', choice:'fork', quest:'path', speaking:'voice', final:'desk'}[t];
+  A = api; dressUp(); DR = null; var c = api.card, tk = api.tk, t = tk.type, nm = {cold:'owl', cliff:'owl', intro:api.cur > 4 ? 'book' : 'letter', choice:'fork', quest:'path', speaking:'voice', final:'desk'}[t];
   if (!nm || c.querySelector('.tlock') || c.getAttribute('data-play') || c.querySelector('.pl-dress')) return;
   var d = document.createElement('div'); d.className = 'pl-st pl-dress pl-d-' + t; c.insertBefore(d, c.firstChild); c.setAttribute('data-dress', t);
   var fx = MLFX.scene(d, nm, {n:(tk.opts || []).length, away:t === 'cliff'}); DR = {t:t, fx:fx, el:d};
@@ -443,7 +446,7 @@ function onDone(ok) { if (!DR || !alive(DR.el)) return; var f = DR.fx; if (DR.t 
 function result(card, pct) { var o = card.querySelector('.tres') || card; var d = document.createElement('div'); d.className = 'pl-st pl-dress pl-d-res'; o.insertBefore(d, o.firstChild); MLFX.scene(d, 'fire', {big:pct >= 70}); }
 
 function render(api) {
-  A = api; MLFX.theme(th()); var tk = api.tk, t = tk.type, k; api.card.removeAttribute('data-play');
+  A = api; dressUp(); var tk = api.tk, t = tk.type, k; api.card.removeAttribute('data-play');
   if (t === 'match') { var ps = A.pairs(); if (ps.length < 3 || ps.length > 7) return false; var c = 0; for (var i = 0; i < api.cur; i++) if (api.tasks[i].type === 'match') c++; var G = {keys:keys, memory:memory, potion:potion, wires:wires}, pool = th().match || ['keys', 'memory', 'potion', 'wires']; G[pool[(num() - 1 + c) % pool.length]](); return true; }
   if (t === 'speed') { if (A.speed().length < 4) return false; wisps(); return true; }
   if (t === 'glossary') return deck();

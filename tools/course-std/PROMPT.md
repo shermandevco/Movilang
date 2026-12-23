@@ -264,6 +264,14 @@ Wymagania:
 - własne rysunki: bez wizerunków znanych postaci, logotypów i cytatów;
   bohaterem jest uczeń; z plakatu bierzemy tylko tło bez postaci,
 - 60 kl./s na telefonie, tryb ograniczonego ruchu, bez silnych błysków.
+UNIKALNOŚĆ (twarda zasada właściciela: kursy nie mogą być do siebie podobne):
+- FIRMOWA GRA: nowa scena z najważniejszego motywu fabuły, której NIE MA w żadnym
+  innym kursie (wzorce: szachy, jazda na olbrzymie, kawiarnia, turniej, kradzież rogu,
+  zasłony i słońce, przesłuchanie, ekspres, pułapki, wyścig). Gra się w prawie każdej lekcji.
+- Zero wspólnych przeciwników, nazw gier i głównych rekwizytów z innymi kursami.
+- Własny świat koloru i materiału: tło lekcji, akcent, kształt przycisków, kafelków,
+  liter i kartki do czytania (np. bilety, magnesy, kamień, maszyna do pisania).
+- Przed oddaniem: `node tools/course-std/uniq.js` musi pokazać 0 powtórek.
 Test: zasłoń tytuł. Czy po samej grze widać, z jakiego filmu jest kurs?
 Jeśli pasowałaby do dowolnego innego — przeprojektuj.
 
