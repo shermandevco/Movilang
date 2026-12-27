@@ -229,6 +229,7 @@ function runAct(root, items, w) {
     var it = items[k], kd = it.k || 'mc'; fb.innerHTML = ''; a._key = null; a.innerHTML = ''; HD.el = null;
     qw.innerHTML = '<span class="pl-n">' + (k + 1) + ' / ' + n + (A.lf(it, 'tag') ? ' · ' + esc(A.lf(it, 'tag')) : '') + '</span>' + qBlock(it); an(qw, [{opacity:0, transform:'translateX(18px)'}, {opacity:1, transform:'none'}], {duration:240, easing:'ease-out'});
     host.hidden = kd === 'type';
+    if (!host.hidden) setTimeout(function () { if (alive(root)) host.scrollIntoView({block:'nearest', behavior:RM ? 'auto' : 'smooth'}); }, k ? 60 : 420);
     return (kd === 'mc' ? one(it) : kd === 'order' ? line(it) : ask(a, it)).then(function (z) {
       res[k] = z.ok; if (!z.ok) { hurt(); miss(forRev(it)); } if (!alive(root)) return new Promise(function () {}); if (z.ok) return wait(kd === 'type' ? 380 : 90);
       if (kd === 'type') A.sound('bad'); var ex = A.lf(it, 'exp') || rightText(it); fb.innerHTML = '<p><b>' + esc(rightText(it)) + '</b>' + (!foreign(ex) && plain(ex) !== plain(rightText(it)) ? esc(ex) : '') + '</p><button type="button" class="pl-go">' + L('Зрозуміло', 'Rozumiem', 'Got it') + '</button>'; fb.scrollIntoView({block:'nearest', behavior:'smooth'}); return new Promise(function (go) { fb.querySelector('button').onclick = go; fb.querySelector('button').focus({preventScroll:true}); });
