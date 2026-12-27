@@ -3838,3 +3838,6 @@ html[data-ek] .x-dash .x-card .x-pst{border-radius:14px}html[data-ek] .x-dash .x
 @media (max-width:860px){html[data-ek] .x-dash .x-dhero{padding-top:24px}html[data-ek] .x-dash{gap:44px!important}}
 html[data-ek][data-theme="light"] .arc-pg-h em{background:#ffd84a;color:#14213d}
 html[data-ek][data-theme="light"] .x-dash .x-next-go{background:#ffd84a;color:#14213d}
+
+/* фільтри каталогу: прихована картка справді зникає (styles-arc задає display:flex!important) */
+html[data-arc] .x-grid .x-card[hidden],html[data-ek] .x-grid .x-card[hidden]{display:none!important}

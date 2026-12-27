@@ -268,6 +268,16 @@ UNIKALNOŚĆ (twarda zasada właściciela: kursy nie mogą być do siebie podobn
 - FIRMOWA GRA: nowa scena z najważniejszego motywu fabuły, której NIE MA w żadnym
   innym kursie (wzorce: szachy, jazda na olbrzymie, kawiarnia, turniej, kradzież rogu,
   zasłony i słońce, przesłuchanie, ekspres, pułapki, wyścig). Gra się w prawie każdej lekcji.
+- DWA WŁASNE GESTY (play-acts.js): uczeń odpowiada czynnością W SCENIE, nie przyciskiem pod
+  obrazkiem. a_<slug> = wybór jednej z trzech odpowiedzi, b_<slug> = układanie zdania.
+  Gest ma wynikać z filmu i być inny niż w każdym istniejącym kursie (zajęte: rysowanie run,
+  skoki po stopniach, kierownica, drift, przytrzymanie, ścieranie piasku, pchnięcie filiżanki,
+  kanapka, katapulta, jedna linia, obracanie płyty, montaż taśmy, cięcie sznurka, domino,
+  latarnia w mroku, łapanie kruków, trzy filiżanki, maszyna do pisania, zwrotnica, wsiadanie).
+  Zmiana tła lub kolorów to NIE jest nowy gest.
+- WŁASNA DROGA (play-worlds.js + play-way-tx.js): po wstępie uczeń wybiera, dokąd iść dalej;
+  świat w_<slug> ma własną technikę rysunku, podróż, dobre i złe skutki oraz 3 zakończenia,
+  9 nazw miejsc, zasób (np. woda, paliwo) i 6 zdarzeń z decyzją, UA|PL|EN.
 - Zero wspólnych przeciwników, nazw gier i głównych rekwizytów z innymi kursami.
 - Własny świat koloru i materiału: tło lekcji, akcent, kształt przycisków, kafelków,
   liter i kartki do czytania (np. bilety, magnesy, kamień, maszyna do pisania).

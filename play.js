@@ -211,8 +211,51 @@ function run(root, items, name, o) {
   }
   return step(0);
 }
+/* ---------- «дії»: відповідь — жестом у сцені курсу (play-acts.js). which: 'a' — вибір, 'b' — складання речення ---------- */
+function acts() { return MLFX.acts && MLFX.acts(A.slug); }
+function atx(w, i) { var z = (window.MLAT || {})[A.slug]; return z ? tri(z[w][i]) : ''; }
+function runAct(root, items, w) {
+  var res = [], n = items.length, HD = {el:null};
+  root.innerHTML = '<div class="pl-t"><h3>' + esc(atx(w, 0)) + '</h3>' + (once('act' + w + A.slug, 1) ? '<p>' + esc(atx(w, 1)) + '</p>' : '') + '</div><div class="pl-w"><div class="pl-qw pl-qa" aria-live="polite"></div><div class="pl-scn"></div><div class="pl-b"><div class="pl-a"></div><div class="pl-fb"></div></div></div>'; root.classList.add('pl-acts');
+  var host = root.querySelector('.pl-scn'), qw = root.querySelector('.pl-qw'), a = root.querySelector('.pl-a'), fb = root.querySelector('.pl-fb'), m = MLFX.scene(host, acts()[w], {n:n}), st = m.st, pd = false;
+  if (m.pan) host.style.touchAction = 'pan-y';
+  function xy(e) { var z = host.getBoundingClientRect(); return [e.clientX - z.left, e.clientY - z.top]; }
+  host.addEventListener('pointerdown', function (e) { if (e.button) return; pd = true; try { host.setPointerCapture(e.pointerId); } catch (x) {} var q = xy(e); if (m.down) m.down(q[0], q[1]); });
+  host.addEventListener('pointermove', function (e) { if (!pd || !m.move) return; var L0 = e.getCoalescedEvents ? e.getCoalescedEvents() : [e]; (L0.length ? L0 : [e]).forEach(function (z) { var q = xy(z); m.move(q[0], q[1]); }); });
+  host.addEventListener('pointerup', function (e) { if (!pd) return; pd = false; var q = xy(e); if (m.up) m.up(q[0], q[1]); });
+  host.addEventListener('pointercancel', function () { if (!pd) return; pd = false; if (m.move) m.move(-999, -999); if (m.cancel) m.cancel(); });
+  function step(k) {
+    if (k >= n) return wait(200).then(function () { return res; });
+    var it = items[k], kd = it.k || 'mc'; fb.innerHTML = ''; a._key = null; a.innerHTML = ''; HD.el = null;
+    qw.innerHTML = '<span class="pl-n">' + (k + 1) + ' / ' + n + (A.lf(it, 'tag') ? ' · ' + esc(A.lf(it, 'tag')) : '') + '</span>' + qBlock(it); an(qw, [{opacity:0, transform:'translateX(18px)'}, {opacity:1, transform:'none'}], {duration:240, easing:'ease-out'});
+    host.hidden = kd === 'type';
+    return (kd === 'mc' ? one(it) : kd === 'order' ? line(it) : ask(a, it)).then(function (z) {
+      res[k] = z.ok; if (!z.ok) { hurt(); miss(forRev(it)); } if (!alive(root)) return new Promise(function () {}); if (z.ok) return wait(kd === 'type' ? 380 : 90);
+      if (kd === 'type') A.sound('bad'); var ex = A.lf(it, 'exp') || rightText(it); fb.innerHTML = '<p><b>' + esc(rightText(it)) + '</b>' + (!foreign(ex) && plain(ex) !== plain(rightText(it)) ? esc(ex) : '') + '</p><button type="button" class="pl-go">' + L('Зрозуміло', 'Rozumiem', 'Got it') + '</button>'; fb.scrollIntoView({block:'nearest', behavior:'smooth'}); return new Promise(function (go) { fb.querySelector('button').onclick = go; fb.querySelector('button').focus({preventScroll:true}); });
+    }).then(function () { return step(k + 1); });
+  }
+  function hid(ops, cls, f) { var d = document.createElement('div'); d.className = cls === 'pl-tile' ? 'pl-tiles vh' : 'pl-ops vh'; ops.forEach(function (x) { var b = document.createElement('button'); b.type = 'button'; b.className = cls; b.dataset.i = x.i; b.textContent = x.o; b.onclick = function () { f(x.i); }; d.appendChild(b); }); a.appendChild(d); return d; }
+  function one(it) { return new Promise(function (done) {
+    var ops = shuf(it.options.map(function (o, i) { return {o:String(o), i:i}; })), mx = Math.max.apply(null, ops.map(function (x) { return x.o.length; })), lt = mx > (host.clientWidth < 560 ? 26 : 44), used = false;
+    if (lt) { var g = document.createElement('div'); g.className = 'pl-abc'; g.innerHTML = ops.map(function (x, j) { return '<div><b>' + 'ABCDEF'[j] + '</b><span>' + esc(x.o) + '</span></div>'; }).join(''); qw.appendChild(g); }
+    var pick = function (i) { if (used) return; used = true; var ok = i === +it.answer; [].forEach.call(a.querySelectorAll('button'), function (b) { b.disabled = true; }); m.ops.lock = true; m.ops.sel = m.ops.ops.filter(function (p) { return p.i === i; })[0].n;
+      Promise.race([m.res(ok, i, +it.answer), wait(4200)]).then(function () { var gp = qw.querySelector('.pl-gap'); if (gp) { gp.textContent = it.options[+it.answer]; gp.classList.add('in'); } done({ok:ok}); }); setTimeout(function () { A.sound(ok ? 'ok' : 'bad'); }, RM ? 0 : 420); };
+    m.ask(ops.map(function (x, j) { return {t:lt ? 'ABCDEF'[j] : x.o, i:x.i}; }), false, pick); hid(ops, 'pl-op', pick);
+  }); }
+  function line(it) { return new Promise(function (done) {
+    var words = it.options.map(String), ord = shuf(words.map(function (_, i) { return i; })), got = 0, slip = 0, busy = false; if (words.length > 1 && ord.every(function (x, i) { return x === i; })) ord.reverse();
+    var ln = document.createElement('div'); ln.className = 'pl-line'; ln.setAttribute('aria-live', 'polite'); a.appendChild(ln); m.ops.done = 0;
+    var pick = function (i) { if (busy) return; busy = true; m.ops.lock = true; var b = hd.querySelector('[data-i="' + i + '"]'), free = function () { busy = false; m.ops.lock = false; };
+      if (A.norm(words[i]) === A.norm(words[got])) { got++; m.ops.done = got; b.disabled = true; b.classList.add('gone'); A.sound('tick'); var c = document.createElement('span'); c.className = 'pl-tile up'; c.textContent = words[i]; ln.appendChild(c); an(c, [{opacity:0, transform:'translateY(-16px) scale(.8)'}, {opacity:1, transform:'none'}], {duration:240}); Promise.race([m.take(i, got, words.length), wait(2600)]).then(function () { if (got < words.length) return free(); ln.classList.add('good'); A.sound('ok'); return Promise.race([m.full(), wait(4200)]).then(function () { done({ok:slip <= (words.length > 4 ? 1 : 0)}); }); }); }
+      else { slip++; A.sound('bad'); Promise.race([m.deny(i), wait(1500)]).then(free); } };
+    m.ask(ord.map(function (i) { return {t:words[i], i:i}; }), true, pick); var hd = hid(ord.map(function (i) { return {o:words[i], i:i}; }), 'pl-tile', pick);
+  }); }
+  return step(0);
+}
+function actMatch(w) { var ps = A.pairs(), its = shuf(ps).map(function (p) { var o = shuf(ps.filter(function (x) { return x !== p; })).slice(0, 2).concat(p), z = shuf(o); return {k:'mc', q:p.r, options:z.map(function (x) { return x.l; }), answer:z.indexOf(p), _p:p}; }), root = frame('act', '', '', '');
+  runAct(root, its, w).then(function (r) { if (!alive(root)) return; pairEnd(root, ps, its.filter(function (_, i) { return !r[i]; }).map(function (x) { return x._p; }), L('Усі слова на місці', 'Wszystkie słowa na miejscu', 'Every word in place'), r.filter(function (x) { return !x; }).length <= 1); }); }
 function drill(name) {
-  var its = A.tk.items; var kd = name, nth = 0; for (var q = 0; q < A.cur; q++) if (A.tasks[q].type === 'drill' && drillKind(A.tasks[q]) === kd) nth++; name = role(name, nth); if (name === 'lanes' && its.some(function (i) { return (i.k || 'mc') !== 'mc' || i.options.length > 3; })) name = 'rings'; if (name === 'rings' && its.some(function (i) { return (i.k || 'mc') !== 'mc'; })) name = 'duel'; var root = frame(name, '', '', '');
+  var its = A.tk.items; var kd = name, nth = 0; for (var q = 0; q < A.cur; q++) if (A.tasks[q].type === 'drill' && drillKind(A.tasks[q]) === kd) nth++; name = role(name, nth); if ((name === 'A' || name === 'B') && acts()) { var w = name.toLowerCase(), rt = frame('act', '', '', ''); if (w === 'a' && its.some(function (i) { return i.k === 'order'; })) w = 'b'; runAct(rt, its, w).then(function (res) { if (!alive(rt)) return; var g = res.filter(Boolean).length, win = g / its.length >= .7; log(rt, its.map(function (it, i) { return rowOf(it, res[i]); }), win ? atx(w, 2) : L('Ще трохи, і вийде', 'Jeszcze trochę i się uda', 'Almost there')); A.done(win, g + ' / ' + its.length); }); return; } if (name === 'lanes' && its.some(function (i) { return (i.k || 'mc') !== 'mc' || i.options.length > 3; })) name = 'rings'; if (name === 'rings' && its.some(function (i) { return (i.k || 'mc') !== 'mc'; })) name = 'duel'; var root = frame(name, '', '', '');
   run(root, its, name).then(function (res) { if (!alive(root)) return; var g = res.filter(Boolean).length, win = g / its.length >= .7;
     log(root, its.map(function (it, i) { return rowOf(it, res[i]); }), SC[name].big(win, g, its.length)); A.done(win, g + ' / ' + its.length); });
 }
@@ -447,7 +490,7 @@ function result(card, pct) { var o = card.querySelector('.tres') || card; var d 
 
 function render(api) {
   A = api; dressUp(); var tk = api.tk, t = tk.type, k; api.card.removeAttribute('data-play');
-  if (t === 'match') { var ps = A.pairs(); if (ps.length < 3 || ps.length > 7) return false; var c = 0; for (var i = 0; i < api.cur; i++) if (api.tasks[i].type === 'match') c++; var G = {keys:keys, memory:memory, potion:potion, wires:wires}, pool = th().match || ['keys', 'memory', 'potion', 'wires']; G[pool[(num() - 1 + c) % pool.length]](); return true; }
+  if (t === 'match') { var ps = A.pairs(); if (ps.length < 3 || ps.length > 7) return false; var c = 0; for (var i = 0; i < api.cur; i++) if (api.tasks[i].type === 'match') c++; var G = {keys:keys, memory:memory, potion:potion, wires:wires}, pool = th().match || ['keys', 'memory', 'potion', 'wires']; var g0 = pool[(num() - 1 + c) % pool.length]; if (g0 === 'A' || g0 === 'B') { if (acts()) actMatch(g0.toLowerCase()); else keys(); } else G[g0](); return true; }
   if (t === 'speed') { if (A.speed().length < 4) return false; wisps(); return true; }
   if (t === 'glossary') return deck();
   if (t === 'fix') return ink();

@@ -38,3 +38,17 @@ Nowa scena: funkcja w `SC` w `play-sig.js` z metodami `hit(ok, k, n, combo)` i `
 - Własne rysunki. Bez wizerunków znanych postaci, logotypów i charakterystycznych projektów z filmu; bohaterem jest uczeń.
 - Zdjęcia ani wideo nie są potrzebne (tylko plakat jako tło). Wszystkie pliki gry razem ≤ 150 KB po kompresji.
 - 60 kl./s, `prefers-reduced-motion`, bez silnych błysków. Każda dobra odpowiedź daje widoczny skutek w ≤ 0,6 s.
+
+## «Дії» — відповідь жестом у сцені (`play-acts.js`)
+Кожен курс має дві власні механіки: `K.SC['a_<slug>']` (вибір з трьох) і `K.SC['b_<slug>']` (складання речення; вміє й вибір).
+- Інтерфейс: `ask(ops, seq, pick)`, `res(ok, i, right)` → проміс, `take(i, done, total)`, `deny(i)`, `full()`, `down/move/up(x, y)`; `pan:1` — якщо вертикальне гортання сторінки можна лишити. Основа — `Base(st, o)`.
+- Ролі в `play-themes.js`: `'A'` і `'B'` можна ставити в `roles` і `match`. `duel` має містити `'A'`, `lift` — `'B'`.
+- Тексти: `window.MLAT[slug] = {a:[назва, правило, перемога], b:[…]}`.
+- Дотик до відповіді теж має працювати (запасний шлях), а прихованими кнопками відповідають з клавіатури та зчитувача екрана.
+- Довгі варіанти самі стають літерами A/B/C з розшифровкою над сценою.
+- Анімація результату — до 1 с: у граматиці 12 пунктів поспіль.
+
+## «Шлях» (`play-way.js`, `play-worlds.js`, `play-way-tx.js`)
+Урок розкладено на місця (сцени 1–3, граматика, голос, помилки, слова, діалог, читання, порядок подій). Учень обирає, куди йти; залежності — `PRE` у `play-way.js`. Дані уроку не змінюються, порядок зберігається у `ml_lp_<урок>_<мова>` (`way`).
+- Світ: `K.SC['w_<slug>'](st, W)` → `{go(k), ev(±1, що), fin(0..2), pick(x, y)}`; `go` — до 3 с.
+- Тексти: `window.MLWT[slug]`: `t, r, i, q, one, p, ev, f0, f`. Додаткові правила: `traps` (пастки спрацьовують у фіналі), `sus` (викреслювання підозрюваних).

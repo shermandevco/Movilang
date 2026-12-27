@@ -1551,6 +1551,10 @@ function runPlayer(container, lesson, onFinish, ctxLs) {
   /* ігровий режим (play.js): ті самі завдання, розіграні як міні-ігри */
   var PLAY = window.PLAY_SLUG && window.MLPLAY && MLPLAY.on(window.PLAY_SLUG) ? window.PLAY_SLUG : null, phud = null;
   if (PLAY) { phud = document.createElement('div'); phud.className = 'pl-hud'; container.insertBefore(phud, container.querySelector('.trial')); container.classList.add('pl-on'); }
+  /* «Шлях» (play-way.js): учень обирає, куди йти далі; T0 — порядок з бази, tasks — порядок за його вибором */
+  var T0 = tasks.slice(), WJ = null; if (PLAY && window.MLWAY && MLWAY.on(PLAY)) try { WJ = MLWAY.plan(T0, +lesson.num || 1, PLAY); } catch (e) { console.warn('way', e); }
+  function wayOrder() { if (WJ) { var o = MLWAY.order(WJ); for (var i = 0; i < o.length; i++) tasks[i] = T0[o[i]]; } }
+  function wayStep(cb) { if (!WJ || cur < maxReached && !FREE) return false; try { return MLWAY.step(papi({way:WJ, base:T0, res:res, reorder:function () { wayOrder(); renderSide(); }, saveWay:lpSave}), cb); } catch (e) { console.warn('way', e); return false; } }
   function papi(x) { var tk = tasks[cur]; return Object.assign({slug:PLAY, hud:phud, card:card, lesson:lesson, tasks:tasks, cur:cur, tk:tk, LANG:LANG, TARGET:TARGET, L:L3x, lf:lf, esc:esc, norm:norm, say:say, meaning:wordMeaning, done:done,
     sound:function (k) { fxSound(k); }, head:function () { return head(tk); }, foot:foot, bind:function () { bindSay(tk); }, pass:function () { res[cur] = null; next(); },
     off:function () { lsSet('ml_play', 0); location.reload(); },
@@ -1558,7 +1562,7 @@ function runPlayer(container, lesson, onFinish, ctxLs) {
     pairs:function () { return (lf(tk, 'options') || []).map(function (p, i) { var a = String(p).split('='), l0 = a[0].trim(), dd = LANG === TARGET && (WDEFS[TARGET] || {})[l0]; return {l:l0, r:dd || a.slice(1).join('=').trim(), i:i}; }); },
     speed:function () { return (lf(tk, 'pairs') || tk.pairs || []).map(function (p) { var a = String(p).split('='), dd = LANG === TARGET && (WDEFS[TARGET] || {})[a[0]]; return {w:a[0], tr:dd || a.slice(1).join('=')}; }); },
     redeem:function (ms) { var n = 0; res.forEach(function (ok, i) { if (ok !== false) return; var m = ms.filter(function (x) { return x.t === i; }); if (m.length && m.every(function (x) { return x.w; })) { res[i] = true; n++; } }); lpSave(); renderSide(); return n; }}, x || {}); }
-  function renderSide() { side.innerHTML = tasks.map(function (tk, i) { var c = i === cur ? 'on' : ''; if (res[i] === true) c += ' ok'; if (res[i] === false) c += ' bad'; return '<button type="button" class="tstep ' + c + (i <= maxReached && i !== cur ? ' nav' : '') + '" data-go="' + i + '"' + (i > maxReached ? ' disabled' : '') + '><i>' + (tk.type === 'intro' ? '▶' : isInfo(tk.type) ? '📖' : numOf(i)) + '</i>' + esc(tag(tk)) + (res[i] != null ? '' : '') + '</button>'; }).join('');
+  function renderSide() { side.innerHTML = tasks.map(function (tk, i) { var c = i === cur ? 'on' : '', fg = WJ && MLWAY.fogged(WJ, i) && !FREE; if (res[i] === true) c += ' ok'; if (res[i] === false) c += ' bad'; return '<button type="button" class="tstep ' + c + (i <= maxReached && i !== cur ? ' nav' : '') + '" data-go="' + i + '"' + (i > maxReached ? ' disabled' : '') + '><i>' + (tk.type === 'intro' ? '▶' : isInfo(tk.type) ? '📖' : numOf(i)) + '</i>' + (fg ? '· · ·' : esc(tag(tk))) + (res[i] != null ? '' : '') + '</button>'; }).join('');
     side.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { var i = +b.dataset.go; if (i <= maxReached && i !== cur) { cur = i; render(); } }; }); }
   function plainQ(s) { return String(s || '').replace(/<[^>]+>/g, '').replace(/_{2,}/g, '…'); }
   function qFmt(v) { return esc(v).replace(/&lt;(\/?)(b|i)&gt;/g, '<$1$2>').replace(/_{3,}/g, '<span class="gap">____</span>'); }
@@ -1874,22 +1878,22 @@ function runPlayer(container, lesson, onFinish, ctxLs) {
     done(ok, (ok ? t('Правильно! ') : t('Майже. ')) + (w ? w + ' ' : '') + (lf(tk, 'tip') || ''));
   }
   function next() { if (PLAY) { var lastT = cur === tasks.length - 1 && firstOpen() < 0; return MLPLAY.gate(papi({last:lastT}), next0); } next0(); }
-  function next0() { if (cur < tasks.length - 1) { cur++; render(); } else if (res.filter(function (x, i) { return !isInfo(tasks[i].type) && x == null; }).length && firstOpen() > -1) { cur = firstOpen(); render(); toast(t('Є завдання без відповіді'), 'info'); } else finish(); }
+  function next0() { if (cur < tasks.length - 1) { var goN = function () { cur++; render(); }; if (wayStep(goN)) { window.PLAYER_CUR = {tk:null, card:card}; return; } goN(); } else if (res.filter(function (x, i) { return !isInfo(tasks[i].type) && x == null; }).length && firstOpen() > -1) { cur = firstOpen(); render(); toast(t('Є завдання без відповіді'), 'info'); } else finish(); }
   function firstOpen() { for (var i = 0; i < tasks.length; i++) if (!isInfo(tasks[i].type) && res[i] == null) return i; return -1; }
   function finish() {
     lpClear(); if (PLAY) MLPLAY.clear();
-    var per = tasks.map(function (tk, i) { var o = {n:i, type:tk.type, sec:durs[i] || 0, ok:res[i] == null ? null : !!res[i]}; if (hints[i]) o.h = hints[i]; return o; }); LAST_TIMES = {total:per.reduce(function (a, x) { return a + x.sec; }, 0), per:per};
+    var per = tasks.map(function (tk, i) { var o = {n:WJ ? T0.indexOf(tk) : i, type:tk.type, sec:durs[i] || 0, ok:res[i] == null ? null : !!res[i]}; if (hints[i]) o.h = hints[i]; return o; }); LAST_TIMES = {total:per.reduce(function (a, x) { return a + x.sec; }, 0), per:per};
     if (typeof sessTrack === 'function') sessTrack(lesson.id, tasks.length, tasks.length, true);
     var sc = res.filter(function (x) { return x === true; }).length, pct = scored ? Math.round(sc / scored * 100) : 0; cur = tasks.length; renderSide();
     card.removeAttribute('data-play'); card.removeAttribute('data-dress'); card.innerHTML = '<div class="tres"><span class="ttag">' + t('РЕЗУЛЬТАТ') + '</span><div class="big">' + sc + ' / ' + scored + '</div><p class="lead" style="text-align:center" id="tresText">' + pct + '%</p><div id="tresExtra" style="width:100%"></div><div class="row" style="justify-content:center" id="tresBtns"></div></div>';
     setTimeout(function () { if (typeof fxFinish === 'function') fxFinish(card, sc, scored, pct, lesson); }, 0);
     if (PLAY && MLPLAY.result) try { MLPLAY.result(card, pct); } catch (e) {}
-    onFinish(pct, finalText, card.querySelector('#tresText'), card.querySelector('#tresBtns'), function () { cur = 0; res = []; snaps = []; hints = {}; finalText = ''; maxReached = FREE ? tasks.length - 1 : 0; tStart = {}; durs = {}; if (PLAY) MLPLAY.start(papi({fresh:true})); render(); }, card.querySelector('#tresExtra'));
+    onFinish(pct, finalText, card.querySelector('#tresText'), card.querySelector('#tresBtns'), function () { cur = 0; res = []; snaps = []; if (PLAY && window.MLWAY && MLWAY.on(PLAY)) { WJ = MLWAY.plan(T0, +lesson.num || 1, PLAY); wayOrder(); } hints = {}; finalText = ''; maxReached = FREE ? tasks.length - 1 : 0; tStart = {}; durs = {}; if (PLAY) MLPLAY.start(papi({fresh:true})); render(); }, card.querySelector('#tresExtra'));
   }
   var LPK = 'ml_lp_' + lesson.id + '_' + TARGET;
-  function lpSave() { if (FREE || !lesson.id) return; try { localStorage.setItem(LPK, JSON.stringify({n:tasks.length, cur:cur, maxReached:maxReached, res:res, snaps:snaps, durs:durs, hints:hints, finalText:finalText})); localStorage.setItem('ml_resume', JSON.stringify({lid:lesson.id, cid:lesson.course_id, tg:TARGET, num:lesson.num, idx:cur, n:tasks.length, at:Date.now()})); } catch (e) {} }
+  function lpSave() { if (FREE || !lesson.id) return; try { localStorage.setItem(LPK, JSON.stringify({n:tasks.length, cur:cur, maxReached:maxReached, res:res, snaps:snaps, durs:durs, hints:hints, finalText:finalText, way:WJ ? MLWAY.dump(WJ) : undefined})); localStorage.setItem('ml_resume', JSON.stringify({lid:lesson.id, cid:lesson.course_id, tg:TARGET, num:lesson.num, idx:cur, n:tasks.length, at:Date.now()})); } catch (e) {} }
   function lpClear() { if (FREE || !lesson.id) return; try { localStorage.removeItem(LPK); var ls2 = ctxLs || [], ix = ls2.map(function (x) { return x.id; }).indexOf(lesson.id), nx = ls2[ix + 1]; if (nx) localStorage.setItem('ml_resume', JSON.stringify({lid:nx.id, cid:nx.course_id, tg:TARGET, num:nx.num, idx:0, n:0, fresh:true, at:Date.now()})); else localStorage.removeItem('ml_resume'); } catch (e) {} }
-  if (!FREE) { try { var sv = JSON.parse(localStorage.getItem(LPK) || 'null'); if (sv && sv.n === tasks.length && sv.cur > 0) { cur = Math.min(sv.cur, tasks.length - 1); maxReached = sv.maxReached || cur; res = sv.res || []; snaps = sv.snaps || []; durs = sv.durs || {}; hints = sv.hints || {}; finalText = sv.finalText || ''; setTimeout(function () { toast(tx({uk:'Продовжуємо з того місця, де ти зупинився', pl:'Kontynuujemy od miejsca, w którym skończyłeś', en:'Picking up where you left off'}), 'info'); }, 300); } } catch (e) {} }
+  if (!FREE) { try { var sv = JSON.parse(localStorage.getItem(LPK) || 'null'); if (sv && sv.n === tasks.length && sv.cur > 0) { if (sv.way && WJ && sv.way.n === WJ.n) { WJ = sv.way; wayOrder(); } else WJ = null; cur = Math.min(sv.cur, tasks.length - 1); maxReached = sv.maxReached || cur; res = sv.res || []; snaps = sv.snaps || []; durs = sv.durs || {}; hints = sv.hints || {}; finalText = sv.finalText || ''; setTimeout(function () { toast(tx({uk:'Продовжуємо з того місця, де ти зупинився', pl:'Kontynuujemy od miejsca, w którym skończyłeś', en:'Picking up where you left off'}), 'info'); }, 300); } } catch (e) {} }
   loadGuide(TARGET).catch(function () {});
   if (!tasks.length) { card.innerHTML = t('<div class="empty">У цьому уроці ще немає завдань.</div>'); return; }
   if (PLAY) MLPLAY.start(papi({fresh:!cur}));
@@ -2011,11 +2015,11 @@ function viewLesson(id) {
 }
 
 /* ігри вантажаться лише там, де вони є; без мережі урок відкриється у звичайному вигляді */
-var PLAY_ON = ['harry-potter-1', 'cars', 'dune-1', 'friends-s1', 'game-of-thrones-1', 'himym-s1', 'home-alone', 'vampire-diaries-1', 'mentalist-1', 'zootopia'], PLAY_V = 5, PLAY_P = null;
+var PLAY_ON = ['harry-potter-1', 'cars', 'dune-1', 'friends-s1', 'game-of-thrones-1', 'himym-s1', 'home-alone', 'vampire-diaries-1', 'mentalist-1', 'zootopia'], PLAY_V = 6, PLAY_P = null;
 function playLoad(c) {
   window.PLAY_SLUG = null; if (!c || PLAY_ON.indexOf(c.slug) < 0 || lsGet('ml_play', 1) === 0) return Promise.resolve();
   if (!PLAY_P) PLAY_P = new Promise(function (ok, no) {
-    var js = ['play-fx', 'play-kit', 'play-sig', 'play-themes', 'play'], n = js.length + 1, one = function () { if (!--n) ok(); }, l = document.createElement('link');
+    var js = ['play-fx', 'play-kit', 'play-sig', 'play-acts', 'play-themes', 'play-worlds', 'play-way-tx', 'play-way', 'play'], n = js.length + 1, one = function () { if (!--n) ok(); }, l = document.createElement('link');
     l.rel = 'stylesheet'; l.href = 'play.min.css?v=' + PLAY_V; l.onload = one; l.onerror = no; document.head.appendChild(l);
     js.forEach(function (k) { var s = document.createElement('script'); s.async = false; s.src = k + '.min.js?v=' + PLAY_V; s.onload = one; s.onerror = no; document.head.appendChild(s); });
   });
@@ -4978,14 +4982,14 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') window.addEv
       (extra || '<span class="x-card-p' + (own ? ' own' : '') + '">' + esc(priceTxt(c)) + '</span>') + '</div></a>';
   }
   function bindFilter(root) {
-    var st = {lv:lsGet('ml_v2_lvl', 'all'), kind:'all', q:''};
+    var st = {lv:'all', kind:'all', q:''};
     function apply() {
       var n = 0;
       root.querySelectorAll('.x-card[data-lv]').forEach(function (c) { var ok = (st.lv === 'all' || (' ' + c.dataset.lv + ' ').indexOf(' ' + st.lv + ' ') > -1) && (st.kind === 'all' || c.dataset.kind === st.kind) && (!st.q || c.dataset.q.indexOf(st.q) > -1); c.hidden = !ok; if (ok) { n++; c.classList.add('in'); } });
       root.querySelectorAll('[data-f]').forEach(function (b) { var on = st[b.dataset.f] === b.dataset.v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
       var e = root.querySelector('.x-none'); if (e) e.hidden = n > 0;
     }
-    root.querySelectorAll('[data-f]').forEach(function (b) { b.onclick = function () { st[b.dataset.f] = b.dataset.v; if (b.dataset.f === 'lv') lsSet('ml_v2_lvl', b.dataset.v); apply(); }; });
+    root.querySelectorAll('[data-f]').forEach(function (b) { b.onclick = function () { st[b.dataset.f] = b.dataset.v; apply(); }; });
     var q = root.querySelector('.x-q'); if (q) q.oninput = function () { st.q = q.value.trim().toLowerCase(); apply(); };
     if (!root.querySelector('[data-f="lv"][data-v="' + st.lv + '"]')) st.lv = 'all';
     apply();

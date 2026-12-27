@@ -10,7 +10,7 @@ window.MLTH = {
 /* ------------------------------------------------ ГАРРІ ПОТТЕР */
 'harry-potter-1': {
   acc:'#ffd84a', wood:'#5b3418',
-  roles:{duel:['chess', 'duel'], lift:['lift'], torch:['torch'], door:['door'], stairs:['stairs', 'duel'], rings:['rings', 'lanes'], chase:['chase', 'rise']}, match:['keys', 'memory', 'potion', 'wires'],
+  roles:{duel:['A', 'chess'], lift:['B'], torch:['torch'], door:['A'], stairs:['stairs'], rings:['chess', 'B'], chase:['chase', 'rise']}, match:['keys', 'B', 'potion'],
   stack:'book', bk:'#6b2c44', ride:{k:'broom'}, prop:'scroll', side:['#2f6b57', '#173a44'], road:['#4a5690', '#232a57'], rise:{c:['#7fc4f2', '#2f5fa8'], k:'water', i:'letter'}, board:{i:['scroll', 'letter', 'photo', 'candle', 'feather'], c:['#5a4a86', '#33285c'], fr:'#c99440', t:Y},
   foes:[{to:5, k:'shadow', n:'Тінь під сходами|Cień spod schodów|The shadow under the stairs'}, {to:11, k:'chest', n:'Кусюча скриня|Gryząca skrzynia|The biting trunk'}, {to:17, k:'ghost', n:'Замковий привид|Zamkowy duch|The castle ghost'}, {to:23, k:'troll', n:'Підвальний троль|Troll z lochów|The dungeon troll'}, {to:29, k:'spider', n:'Лісовий павук|Leśny pająk|The forest spider'}, {to:99, k:'knight', n:'Кам’яний кінь|Kamienny skoczek|The stone knight'}],
   go:'Чарівну паличку напоготів!|Różdżka w pogotowiu!|Wand at the ready!',
@@ -47,7 +47,7 @@ window.MLTH = {
   void:['#7a3340', '#4a1f38', '#2a1430'], step:['#ffcf9a', '#b8603f'], voidc:'rgba(180,90,60,.35)', door:['#c9d2e6', '#7c859e'], dk:'garage', vessel:'tank', pot:['#ff7a5c', '#b8362f', '#5c1620'], nofire:1, ing:['fuel', 'bolt', 'wrench', 'tire', 'cone'], fly:'tire', slot:'helm', cards:'tire', ball:'tire', bird:'radio', spirit:'helm', spark:'bolt', stormc:['#f0b27a', '#b8603f'],
   rise:{c:['#f2b878', '#b8603f'], k:'sand', i:'cone'}, board:{i:['plate', 'tire', 'wrench', 'fuel', 'helm'], c:['#5b6a80', '#3a4558'], fr:'#e5413f', t:Y},
   foes:[{to:6, k:'storm', n:'Дорожній вихор|Drogowy wir|The highway twister'}, {to:12, k:'cone', n:'Конус-охоронець|Pachołek strażnik|The traffic cone guard'}, {to:18, k:'cactus', n:'Колючий кактус|Kolczasty kaktus|The prickly cactus'}, {to:24, k:'oilcan', n:'Підступна маслянка|Podstępna olejarka|The sneaky oil can'}, {to:30, k:'mic', n:'Нахабний мікрофон|Wścibski mikrofon|The nosy microphone'}, {to:99, k:'tirem', n:'Шиномонстр|Oponowy potwór|The tyre monster'}],
-  roles:{duel:['race', 'race', 'duel'], lift:['stack', 'lift'], torch:['torch'], door:['door'], stairs:['duel', 'race'], rings:['lanes', 'rings'], chase:['chase']}, match:['potion', 'wires', 'memory', 'keys'],
+  roles:{duel:['A', 'race'], lift:['B'], torch:['race'], door:['A'], stairs:['stack'], rings:['race', 'A'], chase:['chase']}, match:['wires', 'B', 'A'],
   tx:{
     page:['Гоночні новини|Wieści z toru|Racing news'],
     race:['Перегони|Wyścig|The race', '', 'Перший на фініші!|Pierwszy na mecie!|First across the line!', 'Суперник обійшов на прямій|Rywal wyprzedził cię na prostej|They passed you on the straight'],
@@ -72,7 +72,7 @@ window.MLTH = {
   rise:{bg:'rock', c:['#f2c480', '#b8783a'], k:'sand'}, board:{i:['scroll', 'glider', 'flask', 'knife', 'crate'], c:['#caa06a', '#94683a'], fr:'#4a2f1e', t:'#2f6f9a'},
   foes:[{to:6, k:'djinn', n:'Дух пісків|Duch piasków|The spirit of the sands'}, {to:12, k:'drone', n:'Дрон-мисливець|Dron łowca|The hunter drone'}, {to:18, k:'scorp', n:'Пустельний скорпіон|Pustynny skorpion|The desert scorpion'}, {to:24, k:'sentinel', n:'Вартовий-зрадник|Zdradziecki strażnik|The traitor guard'}, {to:30, k:'golem', n:'Кам’яний велет|Kamienny olbrzym|The stone giant'}, {to:99, k:'mound', n:'Щось під піском|Coś pod piaskiem|Something under the sand'}],
   chasef:'mound',
-  roles:{duel:['ride', 'ride', 'duel'], lift:['lift', 'stack'], torch:['torch'], door:['door'], stairs:['duel', 'ride'], rings:['rings'], chase:['rise']}, match:['potion', 'keys', 'wires', 'memory'],
+  roles:{duel:['A', 'ride'], lift:['B'], torch:['ride'], door:['A'], stairs:['lift'], rings:['B', 'ride'], chase:['rise']}, match:['B', 'A', 'memory'],
   tx:{
     page:['Глиняна табличка|Gliniana tabliczka|The clay tablet', 'Рядок обривається, коли бракує слова. Підкажи його.|Wers się urywa, gdy brakuje słowa. Podpowiedz je.|The line breaks off when a word is missing. Give it the word.'],
     ride:['Верхи на велетні|Na grzbiecie olbrzyma|Riding the giant', 'Правильна відповідь — стрибок крізь дюни. Помилка — і ти ледь тримаєшся.|Dobra odpowiedź to skok przez wydmy. Błąd i ledwo się trzymasz.|A right answer is a leap through the dunes. A mistake and you barely hold on.', 'Пустеля слухається тебе|Pustynia cię słucha|The desert obeys you', 'Велетень пірнув без тебе|Olbrzym zanurkował bez ciebie|The giant dived without you'],
@@ -96,7 +96,7 @@ window.MLTH = {
   void:['#7a3f4a', '#4a2a52', '#2a1a3a'], step:['#ffd9a8', '#b8653f'], voidc:'rgba(200,110,80,.35)', door:['#8a6ab8', '#5f4590'], dk:'room', vessel:'cup', pot:['#ff9a5c', '#d9602c', '#7a2e14'], nofire:1, ing:['cup', 'donut', 'lasagna', 'glass', 'pizza'], fly:'pigeon', slot:'mbox', cards:'cup', ball:'puck', tgt:'goal', ballr:0, bird:'pigeon', spirit:'music', spark:'donut',
   rise:{c:['#f4fbff', '#9fd0f0'], k:'foam', bg:'wash'}, board:{i:['photo', 'letter', 'cup', 'gift', 'music'], c:['#8a6ab8', '#5f4590'], fr:Y, t:Y},
   foes:[{to:6, k:'coffee', n:'Норовлива кавомашина|Kapryśny ekspres|The moody coffee machine'}, {to:12, k:'turkey', n:'Індичка-втікачка|Zbiegły indyk|The runaway turkey'}, {to:18, k:'monkey', n:'Мавпочка-бешкетниця|Małpka psotnica|The mischievous monkey'}, {to:24, k:'phone', n:'Телефон, що не мовчить|Telefon, który nie milknie|The phone that never stops'}, {to:30, k:'ccard', n:'Чужа кредитка|Cudza karta|Someone else’s credit card'}, {to:99, k:'suitcase', n:'Валіза, що не закривається|Walizka nie do zamknięcia|The suitcase that won’t close'}],
-  roles:{duel:['cafe', 'cafe', 'duel'], lift:['stack', 'lift'], torch:['torch'], door:['door'], stairs:['duel', 'cafe'], rings:['rings'], chase:['rise', 'chase']}, match:['memory', 'potion', 'keys', 'wires'],
+  roles:{duel:['A', 'cafe'], lift:['B'], torch:['cafe'], door:['A'], stairs:['stack'], rings:['cafe', 'A'], chase:['chase']}, match:['potion', 'A', 'B'],
   tx:{
     page:['Роль на пробах|Rola na castingu|The audition script', 'Актор забув слово. Підкажи йому.|Aktor zapomniał słowa. Podpowiedz mu.|The actor forgot a word. Give it to him.'],
     cafe:['Перша зміна в кав’ярні|Pierwsza zmiana w kawiarni|First shift at the café', 'Правильне слово — кава на столику. Помилка — кава на підлозі.|Dobre słowo i kawa ląduje na stoliku. Błąd i ląduje na podłodze.|The right word puts coffee on the table. A mistake puts it on the floor.', 'Чайові твої!|Napiwki są twoje!|The tips are yours!', 'Менеджер просить на розмову|Kierownik prosi na rozmowę|The manager wants a word'],
@@ -120,7 +120,7 @@ window.MLTH = {
   void:['#8aa0c4', '#4a5c84', '#232d4a'], step:['#f2f7ff', '#8fa5c8'], voidc:'rgba(200,220,255,.35)', door:['#6b4a30', '#3f2a1c'], vessel:'goblet', pot:['#ffe08a', '#c99440', '#6b4a18'], nofire:1, ing:['candle', 'scroll', 'sword', 'icebl', 'feather'], fly:'crow', slot:'scroll', cards:'sword', ball:'arrow', tgt:'target', ballr:-1.57, bird:'crow', spirit:'feather', spark:'snow', guard:['#e2b64a', '#7a5a1c', '#f4f2ea'],
   rise:{bg:'ice', c:['#ffffff', '#b8cbe8'], k:'sand'}, board:{st:'tree', i:['scroll', 'sword', 'crow', 'photo', 'letter'], c:['#c9b48a', '#8f7748'], fr:'#3f2a1c', t:'#8c1f2c'},
   foes:[{to:6, k:'ice', n:'Крижана тінь|Lodowy cień|The ice shade'}, {to:12, k:'wolf', n:'Вовк із тракту|Wilk z traktu|The wolf on the road'}, {to:18, k:'guard', n:'Золотий гвардієць|Złoty gwardzista|The golden guard'}, {to:24, k:'crowb', n:'Велетенський ворон|Olbrzymi kruk|The giant raven'}, {to:30, k:'boar', n:'Дикий вепр|Dziki odyniec|The wild boar'}, {to:99, k:'redwolf', n:'Вогняний звір|Ognista bestia|The fire beast'}],
-  roles:{duel:['joust', 'joust', 'duel'], lift:['stack'], torch:['torch'], door:['board'], stairs:['stairs', 'duel'], chase:['chase', 'rise'], rings:['rings']}, match:['keys', 'memory', 'wires', 'potion'],
+  roles:{duel:['A', 'joust'], lift:['B'], torch:['joust'], door:['A'], stairs:['stairs'], rings:['B', 'joust'], chase:['chase', 'rise']}, match:['A', 'keys', 'B'],
   tx:{
     page:['Літопис|Latopis|The chronicle page'],
     rings:['Стрільці з лука|Łucznicy|The archers', 'Влуч стрілою в ціль із правильною формою.|Traf strzałą w tarczę z poprawną formą.|Hit the target with the correct form.', 'Око сокола|Oko sokoła|Eye of a hawk', 'Стріли летіли повз|Strzały chybiały|Your arrows went wide'],
@@ -145,7 +145,7 @@ window.MLTH = {
   void:['#6b4a9a', '#3f2a6b', '#20163f'], step:['#ffe2b0', '#a86a4a'], voidc:'rgba(150,100,200,.35)', door:['#2f6b57', '#1c4438'], dk:'room', dkd:'round', vessel:'mug', pot:['#ffd890', '#c98a3c', '#6b4418'], nofire:1, ing:['glass', 'horn', 'napkin', 'umbrella', 'balloon'], fly:'balloon', slot:'horn', cards:'umbrella', ball:'dart', tgt:'board', ballr:1.57, bird:'umbrella', spirit:'horn', spark:'', stormc:['#a9b9ee', '#5a6aa8'],
   rise:{c:['#a9c4ff', '#4a62b0'], k:'water', i:'umbrella'}, board:{st:'white', i:['napkin', 'umbrella', 'horn', 'glass', 'balloon'], c:['#eef0f8', '#cfd3e6'], fr:'#5a3418', t:'#3f73d9'},
   foes:[{to:6, k:'pump', n:'Гарбуз із даху|Dynia z dachu|The pumpkin from the roof'}, {to:12, k:'pine', n:'Загадковий ананас|Tajemniczy ananas|The mystery pineapple'}, {to:18, k:'cake', n:'Весільний торт|Tort weselny|The wedding cake'}, {to:24, k:'clock', n:'Друга година ночі|Druga w nocy|2 a.m.'}, {to:30, k:'raincloud', n:'Уперта хмара|Uparta chmura|The stubborn cloud'}, {to:99, k:'oldph', n:'Телефон, що мовчить|Milczący telefon|The silent phone'}],
-  roles:{duel:['sneak', 'sneak', 'duel'], lift:['stack'], torch:['torch'], door:['board'], stairs:['duel', 'sneak'], rings:['rings', 'lanes'], chase:['chase']}, match:['keys', 'wires', 'memory', 'potion'],
+  roles:{duel:['A', 'sneak'], lift:['B'], torch:['board'], door:['A'], stairs:['sneak'], rings:['sneak', 'B'], chase:['chase']}, match:['memory', 'B', 'A'],
   tx:{
     page:['Нотатки на серветці|Notatki na serwetce|Notes on a napkin'],
     potion:['Фірмовий напій|Napój firmowy|The house special', 'Додавай у кухоль те, що просить рецепт.|Dodawaj do kufla to, o co prosi przepis.|Add what the recipe asks for to the mug.', 'Бармен просить рецепт|Barman prosi o przepis|The bartender wants the recipe', 'Рецепт ще допрацюють|Przepis do poprawki|The recipe needs work'],
@@ -169,7 +169,7 @@ window.MLTH = {
   void:['#4a6ab0', '#2a3f7a', '#162450'], step:['#ffffff', '#a9c0e8'], voidc:'rgba(180,210,255,.35)', door:['#2f6b4a', '#1c4430'], dk:'room', dkd:'wreath', vessel:'pan', pot:['#c9d2e6', '#6b7590', '#2f374c'], ing:['pizza', 'gift', 'candle', 'bucket', 'iron'], fly:'bauble', slot:'gift', cards:'gift', ball:'snow', tgt:'windowp', bird:'jet', spirit:'sleigh', spark:'topstar', stormc:['#ffffff', '#a9c4ee'],
   rise:{c:['#8fd0f7', '#2f6bb0'], k:'water', i:'gift'}, board:{st:'blue', i:['bucket', 'iron', 'flour', 'sleigh', 'pizza'], c:['#2f5fa8', '#1c3f7a'], fr:'#e8efff', t:'#ffffff'},
   foes:[{to:6, k:'pizzab', n:'Остання піца|Ostatnia pizza|The last pizza'}, {to:12, k:'furnace', n:'Піч із підвалу|Piec z piwnicy|The basement furnace'}, {to:18, k:'snowman', n:'Сердитий сніговик|Zły bałwan|The angry snowman'}, {to:24, k:'thief', n:'Крадій із мішком|Złodziej z workiem|The burglar with a sack'}, {to:30, k:'tuba', n:'Туба, що не вгаває|Tuba, która nie milknie|The tuba that won’t stop'}, {to:99, k:'thief2', n:'Довгий крадій|Długi złodziej|The tall burglar'}],
-  roles:{duel:['traps', 'traps', 'duel'], lift:['stack'], torch:['torch'], door:['board'], stairs:['duel', 'traps'], rings:['rings', 'lanes'], chase:['rise', 'chase']}, match:['memory', 'keys', 'potion', 'wires'],
+  roles:{duel:['A', 'traps'], lift:['B'], torch:['traps'], door:['A'], stairs:['stack'], rings:['traps', 'A'], chase:['rise']}, match:['B', 'potion', 'A'],
   tx:{
     page:['Лист Санті|List do Mikołaja|Letter to Santa'],
     traps:['Пастки в домі|Pułapki w domu|Booby traps', '', 'Дім захищено|Dom obroniony|The house is safe', 'Крадій майже всередині|Złodziej prawie w środku|The burglar almost got in'], duel:['Сніжкова битва|Bitwa na śnieżki|Snowball fight', 'Правильне слово — сніжка в ціль. Помилка — сніжка в тебе.|Dobre słowo to celna śnieżka. Błąd i obrywasz ty.|The right word is a direct hit. A mistake and you get hit.'], race:['Санчата проти фургона|Sanki kontra furgonetka|Sledge against the van'],
@@ -192,7 +192,7 @@ window.MLTH = {
   void:['#5a1f38', '#34122a', '#180a18'], step:['#e8ccd4', '#7a4454'], voidc:'rgba(180,60,90,.3)', door:['#5a5560', '#2c2832'], vessel:'mortar', pot:['#d9d2e0', '#8a7f98', '#3f3848'], nofire:1, ing:['sprig', 'candle', 'comet', 'diary', 'lantern'], fly:'comet', slot:'letter', cards:'sprig', ball:'football', tgt:'posts', bird:'lantern', spirit:'comet', spark:'candle',
   rise:{c:['#d8c4d4', '#6b4a62'], k:'fog'}, board:{i:['photo', 'letter', 'sprig', 'book', 'candle'], c:['#8a6a4a', '#57402a'], fr:'#2c161e', t:'#c0303f'},
   foes:[{to:6, k:'batb', n:'Кажан із туману|Nietoperz z mgły|The bat in the fog'}, {to:14, k:'vamp', n:'Нічний гість|Nocny gość|The night visitor'}, {to:21, k:'witch', n:'Дух чаклунки|Duch czarownicy|The witch’s spirit'}, {to:28, k:'mummy', n:'В’язень гробниці|Więzień grobowca|The prisoner of the tomb'}, {to:99, k:'flame', n:'Вогонь у підвалі|Ogień w piwnicy|The fire in the basement'}],
-  roles:{duel:['sun', 'sun', 'duel'], lift:['lift'], torch:['torch'], door:['door'], stairs:['stairs', 'duel'], rings:['rings'], chase:['chase']}, match:['potion', 'keys', 'memory', 'wires'],
+  roles:{duel:['A', 'sun'], lift:['B'], torch:['torch'], door:['A'], stairs:['sun'], rings:['B', 'sun'], chase:['chase']}, match:['A', 'B', 'keys'],
   tx:{
     potion:['Відьомський відвар|Wywar czarownicy|The witch’s brew', 'Додавай у ступку те, що просить рецепт.|Dodawaj do moździerza to, o co prosi przepis.|Add what the recipe asks for to the mortar.', 'Відвар подіяв|Wywar zadziałał|The brew worked', 'Краще нікому не пропонувати|Lepiej nikomu nie proponować|Better not offer it to anyone'],
     keys:['Ніч комети|Noc komety|Night of the comet', 'Злови комету з правильним словом.|Złap kometę z właściwym słowem.|Catch the comet with the right word.', 'Небо твоє|Niebo jest twoje|The sky is yours'],
@@ -216,7 +216,7 @@ window.MLTH = {
   void:['#8a5a4a', '#4f3038', '#2a1a26'], step:['#ffe6c0', '#a8785a'], voidc:'rgba(220,150,110,.3)', door:['#7f8ca0', '#4a5568'], dk:'room', dkd:'glass', vessel:'teapot', pot:['#cfeef4', '#6fb0bd', '#2f6470'], nofire:1, ing:['cup', 'bag', 'card', 'photo', 'letter'], fly:'plane', slot:'evbox', cards:'card', ball:'card', tgt:'hat', bird:'plane', spirit:'eye', spark:'eye',
   rise:{c:['#ffffff', '#c4ccd8'], k:'foam', i:'letter'}, board:{i:['photo', 'bag', 'plate', 'letter', 'card'], c:['#b98a56', '#8f6235'], fr:'#5a3418', t:'#d5402f'},
   foes:[{to:6, k:'folder', n:'Нерозкрита справа|Nierozwiązana sprawa|The unsolved case'}, {to:12, k:'safe', n:'Впертий сейф|Uparty sejf|The stubborn safe'}, {to:18, k:'spy', n:'Таємничий інформатор|Tajemniczy informator|The mysterious informant'}, {to:24, k:'cam', n:'Всевидюча камера|Wszystkowidząca kamera|The all-seeing camera'}, {to:30, k:'gavel', n:'Молоток судді|Młotek sędziego|The judge’s gavel'}, {to:99, k:'mask', n:'Незнайомець у масці|Nieznajomy w masce|The masked stranger'}],
-  roles:{duel:['lie', 'lie', 'duel'], lift:['lift', 'stack'], torch:['torch', 'safe'], door:['board'], stairs:['safe', 'duel'], chase:['chase'], rings:['rings']}, match:['wires', 'memory', 'keys', 'potion'],
+  roles:{duel:['A', 'lie'], lift:['B'], torch:['safe'], door:['A'], stairs:['board'], rings:['lie', 'A'], chase:['chase']}, match:['A', 'wires', 'B'],
   tx:{
     page:['Матеріали справи|Akta sprawy|The case file'],
     potion:['Чай за правилами|Herbata według zasad|Tea done properly', 'Додавай у чайник те, що просить рецепт.|Dodawaj do czajnika to, o co prosi przepis.|Add what the recipe asks for to the teapot.', 'Бездоганний чай|Nienaganna herbata|Impeccable tea', 'Підозрілий смак|Podejrzany smak|A suspicious taste'],
@@ -241,7 +241,7 @@ window.MLTH = {
   void:['#6b8fe0', '#3f58a8', '#202f6b'], step:['#eaf4ff', '#7a9ad8'], voidc:'rgba(150,190,255,.4)', door:['#3f8a7a', '#26584e'], dk:'room', dkd:'hazard', vessel:'bowl', pot:['#ff9ab0', '#d9546f', '#7a1f38'], nofire:1, ing:['carrot', 'pop', 'donut', 'flower', 'popbox'], fly:'flower', slot:'badge', cards:'badge', ball:'donut', bird:'bfly', spirit:'badge', spark:'leaf', ears:1,
   rise:{c:['#ff9ab8', '#c94a78'], k:'water', i:'pop'}, board:{i:['photo', 'plate', 'flower', 'carrot', 'badge'], c:['#7fa8c9', '#4f7a9c'], fr:'#1f2c5c', t:'#ffd84a'},
   foes:[{to:6, k:'meter', n:'Паркомат-буркотун|Gburowaty parkometr|The grumpy parking meter'}, {to:12, k:'bill', n:'Гора штрафів|Góra mandatów|The mountain of fines'}, {to:18, k:'stamp', n:'Печатка «зачекайте»|Pieczątka „proszę czekać”|The “please wait” stamp'}, {to:24, k:'wild', n:'Здичавілий хижак|Zdziczały drapieżnik|The savage predator'}, {to:30, k:'rat', n:'Щур-злодюжка|Szczur złodziejaszek|The thieving rat'}, {to:99, k:'plant', n:'Нічна квітка|Nocny kwiat|The night flower'}],
-  roles:{duel:['train', 'train', 'duel'], torch:['torch'], door:['door'], stairs:['duel', 'train'], rings:['rings', 'lanes'], chase:['chase'], lift:['lift']}, match:['keys', 'potion', 'wires', 'memory'],
+  roles:{duel:['A', 'train'], lift:['B'], torch:['door'], door:['A'], stairs:['train'], rings:['B', 'train'], chase:['chase']}, match:['B', 'wires', 'A'],
   tx:{
     page:['Рапорт офіцера|Raport oficera|The officer’s report'],
     keys:['Квіти на вітрі|Kwiaty na wietrze|Flowers in the wind', 'Злови квітку з правильним словом.|Złap kwiat z właściwym słowem.|Catch the flower with the right word.', 'Букет доказів зібрано|Bukiet dowodów zebrany|A bouquet of evidence'],
