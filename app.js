@@ -5195,23 +5195,25 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') window.addEv
       var l = x.l, i = x.i, avail = !!lessonTasks(l), free0 = i === 0 && c.free_first !== false, open = (enrolled || free0) && avail, d = !!done[l.id], now = i === nowI && open;
       var pos = (12 + (i * 37) % 76) + '% ' + (20 + (i * 23) % 60) + '%';
       var cls = 'sub-fr' + (d ? ' done' : '') + (now ? ' now' : '') + (!open ? ' lock' : '') + (isBoss(l) ? ' boss' : '');
-      var inner = '<span class="im" style="--pos:' + pos + '"></span><span class="n">' + l.num + '</span><b>' + esc(tr(l, 'title')) + '</b><small>' + esc(lGram(l) || '') + '</small>';
+      var KC = ['#FFD84A', '#FF7A6B', '#8FB4FF', '#C8F08F', '#C9B8FF', '#F7F1E1'], kc = KC[(a.ai || 0) % KC.length];
+      var inner = '<span class="im" style="--pos:' + pos + ';--kc:' + kc + '"><i>' + l.num + '</i><em>' + (isBoss(l) ? L('Бос', 'Boss', 'Boss') : d ? L('Пройдено', 'Zaliczone', 'Done') : now ? L('Зараз', 'Teraz', 'Now') : !open ? L('Закрито', 'Zamknięte', 'Locked') : L('Сцена', 'Scena', 'Scene')) + '</em></span><span class="n">' + l.num + '</span><b>' + esc(tr(l, 'title')) + '</b><small>' + esc(lGram(l) || '') + '</small>';
       return open ? '<a class="' + cls + '" href="#/lesson/' + esc(l.id) + '"' + (now ? ' aria-current="step"' : '') + '>' + inner + '</a>' : '<div class="' + cls + '" aria-disabled="true">' + inner + '</div>';
     }).join(''); };
     var box = document.createElement('div'); box.className = 'sub-reel'; if (im) box.style.setProperty('--im', 'url("' + im + '")');
     var curA = 0; arcs.forEach(function (a, ai) { if (a.ls.some(function (x) { return x.i === nowI; })) curA = ai; });
-    box.innerHTML = '<p class="sub-sum">' + L('Пройдено', 'Ukończone', 'Done') + ' ' + nDone + ' ' + L('з', 'z', 'of') + ' ' + ls.length + '</p>' +
+    box.innerHTML = '<div class="kr-view"><p class="sub-sum">' + L('Пройдено', 'Ukończone', 'Done') + ' ' + nDone + ' ' + L('з', 'z', 'of') + ' ' + ls.length + '</p><div class="kr-vsw" role="group" aria-label="' + esc(L('Вигляд', 'Widok', 'View')) + '"><button type="button" aria-pressed="true">' + L('Плівка', 'Taśma', 'Film strip') + '</button><button type="button" aria-pressed="false" data-map>' + L('Мапа', 'Mapa', 'Map') + '</button></div></div>' +
       (arcs.length > 1 ? '<div class="sub-parts" role="group">' + arcs.map(function (a, ai) { return '<button type="button" data-a="' + ai + '" aria-pressed="' + (ai === curA) + '">' + esc(a.t) + '</button>'; }).join('') + '</div>' : '') +
-      '<div class="sub-strip"><span class="sub-perf t" aria-hidden="true"></span>' + frames(arcs[curA] || {ls:[]}) + '<span class="sub-perf b" aria-hidden="true"></span></div>';
+      '<div class="sub-strip"><span class="sub-perf t" aria-hidden="true"></span>' + frames(Object.assign({ai:curA}, arcs[curA] || {ls:[]})) + '<span class="sub-perf b" aria-hidden="true"></span></div>';
     var head = sec.querySelector('.x-head'); if (head && head.nextSibling) sec.insertBefore(box, head.nextSibling); else sec.appendChild(box);
     var strip = box.querySelector('.sub-strip');
-    box.querySelectorAll('.sub-parts button').forEach(function (b) { b.onclick = function () { box.querySelectorAll('.sub-parts button').forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); strip.innerHTML = '<span class="sub-perf t" aria-hidden="true"></span>' + frames(arcs[+b.dataset.a]) + '<span class="sub-perf b" aria-hidden="true"></span>'; strip.scrollLeft = 0; }; });
+    var mb = box.querySelector('[data-map]'); if (mb) mb.onclick = function () { lsSet('ml_reel', 'map'); box.remove(); arcMap(c, ls, done, enrolled, arcs); };
+    box.querySelectorAll('.sub-parts button').forEach(function (b) { b.onclick = function () { box.querySelectorAll('.sub-parts button').forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); strip.innerHTML = '<span class="sub-perf t" aria-hidden="true"></span>' + frames(Object.assign({ai:+b.dataset.a}, arcs[+b.dataset.a])) + '<span class="sub-perf b" aria-hidden="true"></span>'; strip.scrollLeft = 0; }; });
     var now = strip.querySelector('.now'); if (now && innerWidth > 860) setTimeout(function () { strip.scrollLeft = Math.max(0, now.offsetLeft - 40); }, 300);
   }
   /* =================== «АРКАДА»: мапа рівнів замість списку уроків =================== */
   function arcMap(c, ls, done, enrolled, arcs) {
     var sec = $app.querySelector('.x-arcs'); if (!sec || !ls.length) return;
-    if (R.hasAttribute('data-sub')) return subReel(c, ls, done, enrolled, arcs, sec);
+    if (R.hasAttribute('data-sub') && lsGet('ml_reel', 'film') !== 'map') return subReel(c, ls, done, enrolled, arcs, sec);
     var E = ecoOf(c), W = 360, y = 90, pts = [], nodes = '', idx = 0, nowI = -1;
     var isBoss = function (l) { return /boss|egzamin|exam|іспит|бос/i.test(tr(l, 'title')); };
     ls.forEach(function (l, i) { if (nowI < 0 && !done[l.id] && lessonTasks(l)) nowI = i; });
@@ -5237,6 +5239,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') window.addEv
       '<div class="arc-map"><div class="arc-path" style="height:' + H + 'px"><svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '"><path d="' + path + '" class="arc-road"/>' + (doneLen ? '<path d="' + path + '" class="arc-road-done" style="stroke-dasharray:' + doneLen.toFixed(0) + ' 99999"/>' : '') + '</svg>' + nodes + '</div></div>';
     var head = sec.querySelector('.x-head'); (head ? head.nextSibling : sec.firstChild) ? sec.insertBefore(box, head ? head.nextSibling : sec.firstChild) : sec.appendChild(box);
     var map = box.querySelector('.arc-map');
+    if (R.hasAttribute('data-sub')) { var fb2 = document.createElement('button'); fb2.type = 'button'; fb2.textContent = L('Плівка', 'Taśma', 'Film strip'); var sw = box.querySelector('.arc-sw'); if (sw) { sw.insertBefore(fb2, sw.firstChild); fb2.onclick = function () { lsSet('ml_reel', 'film'); lsSet('ml_arc_list', 0); sec.classList.remove('arc-off'); box.remove(); subReel(c, ls, done, enrolled, arcs, sec); }; } }
     box.querySelectorAll('.arc-sw button').forEach(function (b) { b.onclick = function () { box.querySelectorAll('.arc-sw button').forEach(function (x) { x.classList.toggle('on', x === b); }); var list = b.dataset.v === 'list'; sec.classList.toggle('arc-off', list); map.style.display = list ? 'none' : ''; lsSet('ml_arc_list', list ? 1 : 0); }; });
     if (lsGet('ml_arc_list', 0)) box.querySelector('[data-v="list"]').click();
     var now = box.querySelector('.arc-node.now'); if (now && !R.hasAttribute('data-ek') && !lsGet('ml_arc_list', 0)) setTimeout(function () { var r = now.getBoundingClientRect(); if (r.top > innerHeight) window.scrollTo({top:scrollY + r.top - innerHeight / 2, behavior:'smooth'}); }, 900);
@@ -5579,8 +5582,10 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') window.addEv
       var gram = gsec ? [].map.call(gsec.querySelectorAll('.x-gram span'), function (x) { return x.textContent.trim(); }) : [];
       var cr = document.createElement('dl'); cr.className = 'sf-credits';
       var rows = [[SL('Рівень', 'Poziom', 'Level'), chips[0]], [SL('Формат', 'Format', 'Format'), chips[1]], [SL('Сцени', 'Sceny', 'Scenes'), chips[2]]];
-      if (gram.length) rows.push([SL('Граматика', 'Gramatyka', 'Grammar'), gram.join(', ')]);
-      cr.innerHTML = rows.filter(function (r) { return r[1]; }).map(function (r) { return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join('');
+      if (gram.length) rows.push([SL('Граматика', 'Gramatyka', 'Grammar'), '§gram']);
+      var shortG = function (g) { return g.split(/[:(]/)[0].replace(/\s+vs\s+.*/i, '').trim(); };
+      var gHtml = function () { var seen = {}, u = gram.map(shortG).filter(function (g) { if (!g || seen[g]) return false; seen[g] = 1; return true; }); return '<span class="kr-gn">' + gram.length + ' ' + SL('тем', 'tematów', 'topics') + '</span> ' + u.slice(0, 3).map(function (g) { return '<span class="kr-gc">' + esc(g) + '</span>'; }).join('') + (gram.length > 3 ? '<details class="kr-gall"><summary>' + SL('Усі теми', 'Wszystkie tematy', 'All topics') + '</summary><ol>' + gram.map(function (g) { return '<li>' + esc(g) + '</li>'; }).join('') + '</ol></details>' : ''); };
+      cr.innerHTML = rows.filter(function (r) { return r[1]; }).map(function (r) { return '<div' + (r[1] === '§gram' ? ' class="kr-gram"' : '') + '><dt>' + esc(r[0]) + '</dt><dd>' + (r[1] === '§gram' ? gHtml() : esc(r[1])) + '</dd></div>'; }).join('');
       var cta = t.querySelector('.x-cta'); if (cta) t.insertBefore(cr, cta); else t.appendChild(cr);
       var cs = hero.querySelector('.x-chips-s'); if (cs) cs.hidden = true;
       if (gsec) gsec.hidden = true;
@@ -5930,6 +5935,74 @@ document.addEventListener('click', function (e) {
     var io = new IntersectionObserver(function (es) { es.forEach(function (x) { if (x.isIntersecting) { x.target.classList.add('kr-in'); io.unobserve(x.target); } }); }, {threshold: .12});
     root.querySelectorAll('.kr-rv').forEach(function (e) { io.observe(e); });
   }
+  /* ---------- «НАЛІПКИ»: головна після входу (дашборд) ---------- */
+  var DAYS = function () { return [L('Пн', 'Pn', 'Mo'), L('Вт', 'Wt', 'Tu'), L('Ср', 'Śr', 'We'), L('Чт', 'Cz', 'Th'), L('Пт', 'Pt', 'Fr'), L('Сб', 'So', 'Sa'), L('Нд', 'Nd', 'Su')]; };
+  var BI = {
+    ticket: '<path d="M8 14h32v6a4 4 0 0 0 0 8v6H8v-6a4 4 0 0 0 0-8z" fill="#FFD84A" stroke="#050B1E" stroke-width="2.5" stroke-linejoin="round"/><path d="M28 14v20" stroke="#050B1E" stroke-width="2.5" stroke-dasharray="3 3"/>',
+    reel: '<circle cx="24" cy="24" r="15" fill="#FF7A6B" stroke="#050B1E" stroke-width="2.5"/><circle cx="24" cy="24" r="3.5" fill="#050B1E"/><circle cx="24" cy="15" r="3.5" fill="#F7F1E1" stroke="#050B1E" stroke-width="2"/><circle cx="24" cy="33" r="3.5" fill="#F7F1E1" stroke="#050B1E" stroke-width="2"/><circle cx="15" cy="24" r="3.5" fill="#F7F1E1" stroke="#050B1E" stroke-width="2"/><circle cx="33" cy="24" r="3.5" fill="#F7F1E1" stroke="#050B1E" stroke-width="2"/>',
+    cal: '<rect x="9" y="12" width="30" height="27" rx="5" fill="#F7F1E1" stroke="#050B1E" stroke-width="2.5"/><path d="M9 20h30" stroke="#050B1E" stroke-width="2.5"/><path d="M17 9v6M31 9v6" stroke="#050B1E" stroke-width="2.5" stroke-linecap="round"/><path d="M18 29l4 4 8-8" fill="none" stroke="#050B1E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
+    star: '<path d="M24 8l4.9 10 11 1.6-8 7.8 1.9 11L24 33.2l-9.8 5.2 1.9-11-8-7.8 11-1.6z" fill="#FFD84A" stroke="#050B1E" stroke-width="2.5" stroke-linejoin="round"/>',
+    book: '<path d="M8 13c6-2 11-1 16 3 5-4 10-5 16-3v22c-6-2-11-1-16 3-5-4-10-5-16-3z" fill="#8FB4FF" stroke="#050B1E" stroke-width="2.5" stroke-linejoin="round"/><path d="M24 16v22" stroke="#050B1E" stroke-width="2.5"/>',
+    cup: '<path d="M15 10h18v8a9 9 0 0 1-18 0z" fill="#FFD84A" stroke="#050B1E" stroke-width="2.5" stroke-linejoin="round"/><path d="M15 13H9a5 5 0 0 0 6 7M33 13h6a5 5 0 0 1-6 7" fill="none" stroke="#050B1E" stroke-width="2.5"/><path d="M24 27v6M17 38h14l-2-5H19z" fill="#C8F08F" stroke="#050B1E" stroke-width="2.5" stroke-linejoin="round"/>'
+  };
+  function badge(b) { return '<div class="kr-bd' + (b[3] ? ' on' : '') + '"><span><svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true">' + BI[b[0]] + '</svg></span><b>' + esc(b[1]) + '</b><small>' + esc(b[2]) + '</small></div>'; }
+  function dashKR() {
+    var name = (USER.name || String(USER.email || '').split('@')[0] || '').split(/\s+/)[0], hr = new Date().getHours();
+    var hi = hr < 5 ? L('Доброї ночі', 'Dobranoc', 'Good night') : hr < 12 ? L('Доброго ранку', 'Dzień dobry', 'Good morning') : hr < 18 ? L('Добрий день', 'Dzień dobry', 'Good afternoon') : L('Добрий вечір', 'Dobry wieczór', 'Good evening');
+    return Promise.all([API.listCourses(false), API.myEnrollments().catch(function () { return []; }), API.myProgress().catch(function () { return []; }), loadActivity().catch(function () { return {days:{}, streak:0, best:0, today:{l:0, r:0}}; }), srsRows().catch(function () { return {}; })]).then(function (r) {
+      var courses = (r[0] || []).filter(function (c) { return c.published !== false; }), enr = r[1] || [], done = {}, act = r[3], words = Object.keys(r[4] || {}).length;
+      (r[2] || []).forEach(function (p) { done[p.lesson_id] = p; });
+      var mine = courses.filter(function (c) { return enr.indexOf(c.id) > -1; }); if (!mine.length) mine = courses.filter(function (c) { return isFreeCourse(c); });
+      var other = courses.filter(function (c) { return mine.indexOf(c) < 0; });
+      var nDone = Object.keys(done).length, perf = (r[2] || []).some(function (p) { return +p.score >= 100; });
+      var avg = nDone ? Math.round((r[2] || []).reduce(function (s, p) { return s + (+p.score || 0); }, 0) / nDone) : 0;
+      /* тиждень: з понеділка */
+      var wd = (new Date().getDay() + 6) % 7, week = [];
+      for (var i = 0; i < 7; i++) { var k = todayStr(i - wd), a = act.days[k] || {l:0, r:0}; week.push({d:DAYS()[i], l:a.l || 0, r:a.r || 0, now:i === wd, fut:i > wd, on:!!act.days[k]}); }
+      var mx = Math.max(1, Math.max.apply(null, week.map(function (w) { return w.l; }))), wl = week.reduce(function (s, w) { return s + w.l; }, 0);
+      var B = [['ticket', L('Перший сеанс', 'Pierwszy seans', 'First screening'), L('1 урок', '1 lekcja', '1 lesson'), nDone >= 1], ['reel', L('Кіноман', 'Kinoman', 'Movie buff'), L('10 уроків', '10 lekcji', '10 lessons'), nDone >= 10], ['cal', L('Тиждень у залі', 'Tydzień na sali', 'A week in'), L('7 днів поспіль', '7 dni z rzędu', '7 days in a row'), act.best >= 7], ['star', L('Без жодної помилки', 'Bez błędu', 'Flawless'), L('урок на 100%', 'lekcja na 100%', 'a 100% lesson'), perf], ['book', L('Словник', 'Słownik', 'Word keeper'), L('50 слів', '50 słów', '50 words'), words >= 50], ['cup', L('Марафонець', 'Maratończyk', 'Marathoner'), L('36 уроків', '36 lekcji', '36 lessons'), nDone >= 36]];
+      var nb = B.filter(function (b) { return b[3]; }).length;
+      var d = document.createElement('div'); d.className = 'kr kr-dash';
+      d.innerHTML = '<div class="kr-w"><header class="kr-dh"><div><p>' + esc(hi) + '</p><h1>' + esc(name) + '</h1></div><div class="kr-dlv"><span>' + L('Пройдено уроків', 'Ukończone lekcje', 'Lessons done') + '</span><b id="krAll">' + nDone + '</b><i><em id="krAllBar" style="width:0"></em></i></div></header>' +
+        '<div class="kr-dg">' +
+        '<section class="kr-cont" id="krCont"><span class="kr-chip">' + L('Продовжити', 'Kontynuuj', 'Continue') + '</span><h2>' + L('Шукаю наступну сцену…', 'Szukam następnej sceny…', 'Finding your next scene…') + '</h2></section>' +
+        '<section class="kr-tiles">' +
+          '<div class="kr-tile y"><span>' + L('Серія', 'Seria', 'Streak') + '</span><b>' + act.streak + '</b><small>' + L('днів поспіль', 'dni z rzędu', 'days in a row') + ', ' + L('рекорд ', 'rekord ', 'best ') + act.best + '</small></div>' +
+          '<div class="kr-tile s"><span>' + L('Середній бал', 'Średni wynik', 'Average score') + '</span><b>' + avg + '<sup>%</sup></b><small>' + L('за всі уроки', 'ze wszystkich lekcji', 'across all lessons') + '</small></div>' +
+          '<div class="kr-tile c"><span>' + L('Слова в пам’яті', 'Słowa w pamięci', 'Words kept') + '</span><b>' + words + '</b><small><a href="#/review">' + L('Повторити', 'Powtórz', 'Review') + '</a></small></div>' +
+          '<div class="kr-tile w"><span>' + L('Нагороди', 'Nagrody', 'Badges') + '</span><b>' + nb + '<sup>/' + B.length + '</sup></b><small><a href="#/achievements">' + L('Усі нагороди', 'Wszystkie nagrody', 'All badges') + '</a></small></div>' +
+        '</section>' +
+        '<section class="kr-act"><div class="kr-act-h"><div><span>' + L('Твій тиждень', 'Twój tydzień', 'Your week') + '</span><b>' + wl + ' <small>' + L('уроків', 'lekcji', 'lessons') + '</small></b></div><a class="kr-mini" href="#/top">' + L('Рейтинг', 'Ranking', 'Leaderboard') + '</a></div>' +
+          '<div class="kr-bars">' + week.map(function (w) { var h = w.l ? Math.max(18, Math.round(w.l / mx * 100)) : 10; return '<div class="kr-bar' + (w.now ? ' now' : '') + (w.fut ? ' fut' : '') + '"><div class="kr-bt"><i style="--h:' + h + '%">' + (w.now || w.l ? '<em>' + w.l + '</em>' : '') + '</i></div><span>' + w.d + '</span></div>'; }).join('') + '</div></section>' +
+        '<section class="kr-streak"><h3>' + L('Серія тижня', 'Seria tygodnia', 'This week') + '</h3><div class="kr-pills">' + week.map(function (w) { return '<span class="' + (w.on ? 'on' : '') + (w.now ? ' now' : '') + (w.fut ? ' fut' : '') + '"><b>' + w.d + '</b><i aria-hidden="true"></i></span>'; }).join('') + '</div>' +
+          (!act.today.l && act.streak ? '<p class="kr-warn">' + L('Один урок сьогодні, і серія не згорить.', 'Jedna lekcja dziś i seria przetrwa.', 'One lesson today keeps your streak.') + '</p>' : '<p class="kr-ok">' + (act.today.l ? L('Сьогодні вже є урок. Так тримати!', 'Dziś już jest lekcja. Tak trzymaj!', 'A lesson done today. Keep going!') : L('Почни серію з одного уроку.', 'Zacznij serię od jednej lekcji.', 'Start a streak with one lesson.')) + '</p>') + '</section>' +
+        '<section class="kr-bds"><div class="kr-sh"><h3>' + L('Нагороди', 'Nagrody', 'Badges') + ' <span class="kr-cnt">' + nb + '</span></h3><a href="#/achievements">' + L('Усі', 'Wszystkie', 'View all') + '</a></div><div class="kr-bdr">' + B.map(badge).join('') + '</div></section>' +
+        '</div>' +
+        (mine.length ? '<section class="kr-my"><div class="kr-sh"><h3>' + L('Твої фільми', 'Twoje filmy', 'Your films') + '</h3><a href="#/catalog">' + L('Каталог', 'Katalog', 'Catalog') + '</a></div><div class="kr-myr">' + mine.map(function (c) { var s = img(c); return '<a class="kr-mc" href="#/course/' + esc(c.id) + '" data-c="' + esc(c.id) + '"><span class="kr-mi">' + (s ? '<img src="' + s + '" alt="" loading="lazy">' : '') + '</span><b>' + esc(ttl(c)) + '</b><i><em style="width:0"></em></i><small>…</small></a>'; }).join('') + '</div></section>' : '') +
+        (other.length ? '<section class="kr-my kr-oth"><div class="kr-sh"><h3>' + L('Ще в прокаті', 'Jeszcze na ekranach', 'Also showing') + '</h3></div><div class="kr-myr">' + other.map(function (c) { var s = img(c); return '<a class="kr-mc" href="#/course/' + esc(c.id) + '"><span class="kr-mi">' + (s ? '<img src="' + s + '" alt="" loading="lazy">' : '') + '</span><b>' + esc(ttl(c)) + '</b><small>' + esc(c.level || '') + '</small></a>'; }).join('') + '</div></section>' : '') +
+        '<nav class="kr-ql" aria-label="' + esc(L('Ще', 'Więcej', 'More')) + '">' + [['#/words', L('Словник', 'Słownik', 'Words')], ['#/chats', L('Чати з героями', 'Czaty z bohaterami', 'Character chats')], ['#/guide', L('Граматика', 'Gramatyka', 'Grammar')], ['#/review', L('Повторення', 'Powtórka', 'Review')], ['#/test', L('Тест рівня', 'Test poziomu', 'Level test')], ['#/cabinet', L('Кабінет', 'Konto', 'Account')]].map(function (x) { return '<a href="' + x[0] + '">' + x[1] + '</a>'; }).join('') + '</nav></div>';
+      $app.innerHTML = ''; $app.appendChild(d);
+      /* наступний урок і прогрес курсів */
+      var best = null, tot = 0, totD = 0;
+      return Promise.all(mine.map(function (c) { return API.listLessonsIdx(c.id).then(function (ls) {
+        var dn = ls.filter(function (l) { return done[l.id]; }).length, nx = ls.filter(function (l) { return !done[l.id] && lessonTasks(l); })[0];
+        tot += ls.length; totD += dn;
+        var a = d.querySelector('.kr-mc[data-c="' + c.id + '"]'); if (a) { a.querySelector('em').style.width = (ls.length ? Math.round(dn / ls.length * 100) : 0) + '%'; a.querySelector('small').textContent = dn + ' / ' + ls.length + ' ' + L('уроків', 'lekcji', 'lessons'); }
+        if (nx && (!best || (dn > 0 && !best.d))) best = {c:c, l:nx, d:dn, n:ls.length};
+      }).catch(function () {}); })).then(function () {
+        var bar = d.querySelector('#krAllBar'); if (bar) bar.style.width = (tot ? Math.round(totD / tot * 100) : 0) + '%';
+        var al = d.querySelector('#krAll'); if (al && tot) al.innerHTML = totD + '<sup>/' + tot + '</sup>';
+        var box = d.querySelector('#krCont'); if (!box) return;
+        if (!best) { box.innerHTML = '<span class="kr-chip">' + L('Що далі', 'Co dalej', 'What next') + '</span><h2>' + L('Обери фільм і почни першу сцену', 'Wybierz film i zacznij pierwszą scenę', 'Pick a film and start the first scene') + '</h2><a class="kr-go" href="#/catalog"><span>' + L('Каталог', 'Katalog', 'Catalog') + '</span></a>'; return; }
+        var s = img(best.c, 600), pct = best.n ? Math.round(best.d / best.n * 100) : 0;
+        box.style.setProperty('--bg', s ? 'url("' + s + '")' : 'none');
+        box.innerHTML = '<div class="kr-ct"><span class="kr-chip">' + (best.d ? L('Продовжити урок', 'Kontynuuj lekcję', 'Continue lesson') : L('Перший урок', 'Pierwsza lekcja', 'First lesson')) + '</span><span class="kr-cn">' + (best.d + 1) + '/' + best.n + '</span></div>' +
+          '<p class="kr-cf">' + esc(ttl(best.c)) + '</p><h2>' + esc(tr(best.l, 'title')) + '</h2><p class="kr-cg">' + esc(lGram(best.l) || '') + '</p>' +
+          '<div class="kr-cp"><i><em style="width:' + pct + '%"></em></i><small>' + pct + '%</small></div>' +
+          '<a class="kr-go" href="#/lesson/' + esc(best.l.id) + '" aria-label="' + esc(L('Грати сцену', 'Graj scenę', 'Play the scene')) + '"><span>' + L('Грати!', 'Graj!', 'Play!') + '</span></a>';
+      });
+    });
+  }
   function viewHomeKR() {
     $app.removeAttribute('data-live');
     return API.listCourses(false).then(function (cs) {
@@ -5939,6 +6012,6 @@ document.addEventListener('click', function (e) {
     });
   }
   var _vh = viewHome;
-  viewHome = function () { return USER ? _vh() : viewHomeKR().catch(function () { return _vh(); }); };
+  viewHome = function () { return (USER ? dashKR() : viewHomeKR()).catch(function (e) { try { console.warn(e); } catch (x) {} return _vh(); }); };
 })();
 })();
