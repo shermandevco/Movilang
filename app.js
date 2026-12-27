@@ -5504,6 +5504,94 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') window.addEv
   /* przełącznik w stopce */
   document.addEventListener('DOMContentLoaded', addSwitch); setTimeout(addSwitch, 1500);
   function addSwitch() { var f = document.querySelector('footer'); if (!f || document.getElementById('xSw')) return; var a = document.createElement('a'); a.id = 'xSw'; a.href = '#'; a.className = 'x-sw'; a.textContent = L('Повернути старий вигляд', 'Wróć do starego wyglądu', 'Back to the old look'); a.onclick = function (e) { e.preventDefault(); lsSet('ml_v5', '0'); location.reload(); }; if (R.hasAttribute('data-ek')) { a.textContent = L('Попередній вигляд', 'Poprzedni wygląd', 'Previous look'); a.onclick = function (e) { e.preventDefault(); lsSet('ml_ek', '0'); location.reload(); }; f.appendChild(a); return; } f.appendChild(a); var n = document.createElement('a'); n.href = '#'; n.className = 'x-sw'; n.style.marginRight = '14px'; n.textContent = L('Новий вигляд', 'Nowy wygląd', 'New look'); n.onclick = function (e) { e.preventDefault(); lsSet('ml_ek', '1'); location.reload(); }; f.appendChild(n); var b = document.createElement('a'); b.id = 'arcSw'; b.href = '#'; b.className = 'x-sw'; var on = R.hasAttribute('data-arc'); b.textContent = on ? L('Дизайн «Кіноніч»', 'Wygląd «Kinowa noc»', '«Movie night» look') : L('Дизайн «Аркада» 🎮', 'Wygląd «Arkada» 🎮', '«Arcade» look 🎮'); b.style.marginLeft = '14px'; b.onclick = function (e) { e.preventDefault(); lsSet('ml_arc', on ? '0' : '1'); location.reload(); }; f.appendChild(b); }
+
+  /* =================== «СУБТИТРИ»: сторінки у вигляді кіно (html[data-sub]) =================== */
+  if (R.hasAttribute('data-sub')) (function () {
+    var SL = function (u, p, e) { return L(u, p, e); };
+    var bg = function (c) { var s = c && c.slug ? 'assets/posters/s/' + c.slug + '-600.webp' : ''; return s ? 'url("' + s + '")' : 'none'; };
+    var pl = function (n, one, few, many) { n = Math.abs(n); var m10 = n % 10, m100 = n % 100; return LANG === 'en' ? (n === 1 ? one : many) : m10 === 1 && m100 !== 11 ? one : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? few : many; };
+    var lessonsW = function (n) { return n + ' ' + pl(n, SL('урок', 'lekcja', 'lesson'), SL('уроки', 'lekcje', 'lessons'), SL('уроків', 'lekcji', 'lessons')); };
+    var kind = function (c) { return /serial|series|серіал|s\d/i.test((c.kind || c.type || '') + ' ' + (c.slug || '')) ? SL('Серіал', 'Serial', 'Series') : SL('Фільм', 'Film', 'Film'); };
+    var lvl = function (c) { return esc(c.level || c.lvl || ''); };
+    function rail(cs, prog) {
+      return '<div class="sf-rail">' + cs.map(function (c) { var p = prog && prog[c.id];
+        return '<a class="sf-pc" href="#/course/' + esc(c.id) + '"><span class="sf-pc-i">' + pst(c) + (lvl(c) ? '<em class="sf-lv">' + lvl(c) + '</em>' : '') + '</span>' +
+          (p ? '<span class="sf-bar" style="--p:' + Math.round(p.d / Math.max(1, p.n) * 100) + '%"><i></i></span>' : '') +
+          '<b>' + esc(tr(c, 'title')) + '</b><small>' + (p ? SL('Урок', 'Lekcja', 'Lesson') + ' ' + Math.min(p.n, p.d + 1) + ' ' + SL('з', 'z', 'of') + ' ' + p.n : kind(c) + ', ' + lessonsW(+c.lessons_count || 0)) + '</small></a>'; }).join('') + '</div>';
+    }
+    /* ---------- головна після входу: «сеанс триває» ---------- */
+    function viewDashS() {
+      return Promise.all([API.listCourses(false), API.myEnrollments().catch(function () { return []; }), API.myProgress().catch(function () { return []; })]).then(function (r) {
+        var courses = r[0], enr = r[1], done = {}; r[2].forEach(function (p) { done[p.lesson_id] = p; });
+        var mine = courses.filter(function (c) { return enr.indexOf(c.id) > -1 || isFreeCourse(c); }), other = courses.filter(function (c) { return mine.indexOf(c) < 0; });
+        var name = first(USER.name || USER.email), hr = new Date().getHours();
+        var hi = hr < 12 ? SL('Доброго ранку', 'Dzień dobry', 'Good morning') : hr < 18 ? SL('Добрий день', 'Dzień dobry', 'Good afternoon') : SL('Добрий вечір', 'Dobry wieczór', 'Good evening');
+        var feat = mine[0] || courses[0];
+        $app.innerHTML = '<div class="x sf-dash">' +
+          '<section class="sf-show" id="sfShow" style="--bg:' + bg(feat) + '"><div class="sf-show-in"><p class="sf-hi">' + esc(hi) + ', ' + esc(name) + '</p><div id="sfNow"><h1 class="sf-t">' + esc(tr(feat, 'title')) + '</h1></div></div></section>' +
+          '<section class="sf-week" id="sfWeek" aria-label="' + esc(SL('Твій тиждень', 'Twój tydzień', 'Your week')) + '"></section>' +
+          (mine.length ? '<section class="sf-sec"><h2 class="sf-h">' + SL('Твої фільми', 'Twoje filmy', 'Your films') + '</h2><div id="sfMine">' + rail(mine, null) + '</div></section>' : '') +
+          (other.length ? '<section class="sf-sec"><h2 class="sf-h">' + SL('Ще в прокаті', 'Jeszcze na ekranach', 'Also showing') + '</h2>' + rail(other, null) + '</section>' : '') +
+          '<nav class="sf-more" aria-label="' + esc(SL('Ще', 'Więcej', 'More')) + '">' + [['#/words', SL('Словник', 'Słownik', 'Words')], ['#/chats', SL('Чати з героями', 'Czaty z bohaterami', 'Chats with characters')], ['#/guide', SL('Граматика', 'Gramatyka', 'Grammar')], ['#/test', SL('Тест рівня', 'Test poziomu', 'Level test')], ['#/top', SL('Рейтинг', 'Ranking', 'Leaderboard')], ['#/cabinet', SL('Кабінет', 'Konto', 'Account')]].map(function (x) { return '<a href="' + x[0] + '">' + esc(x[1]) + '</a>'; }).join('') + '</nav>' +
+        '</div>';
+        /* наступний урок */
+        var best = null, progMap = {};
+        Promise.all(mine.map(function (c) { return API.listLessonsIdx(c.id).then(function (ls) {
+          var d = ls.filter(function (l) { return done[l.id]; }).length, nx = ls.filter(function (l) { return !done[l.id] && lessonTasks(l); })[0];
+          progMap[c.id] = {d:d, n:ls.length};
+          if (nx && (!best || (d > 0 && !best.d))) best = {c:c, l:nx, d:d, n:ls.length};
+        }).catch(function () {}); })).then(function () {
+          var m = document.getElementById('sfMine'); if (m) m.innerHTML = rail(mine, progMap);
+          var box = document.getElementById('sfNow'), show = document.getElementById('sfShow'); if (!box) return;
+          if (best) {
+            show.style.setProperty('--bg', bg(best.c));
+            box.innerHTML = '<p class="sf-k">' + (best.d ? SL('Ти зупинився тут', 'Tu skończyłeś', 'You stopped here') : SL('Перший сеанс', 'Pierwszy seans', 'First screening')) + '</p>' +
+              '<h1 class="sf-t">' + esc(tr(best.c, 'title')) + '</h1>' +
+              '<p class="sf-sub">' + SL('Урок', 'Lekcja', 'Lesson') + ' ' + best.l.num + '. ' + esc(tr(best.l, 'title')) + (lGram(best.l) ? ' <span>' + esc(lGram(best.l)) + '</span>' : '') + '</p>' +
+              '<div class="sf-player"><a class="sf-play" href="#/lesson/' + esc(best.l.id) + '" aria-label="' + esc(SL('Дивитися урок', 'Oglądaj lekcję', 'Watch lesson')) + '"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a>' +
+              '<div class="sf-track"><span class="sf-bar" style="--p:' + Math.round(best.d / Math.max(1, best.n) * 100) + '%"><i></i></span><small>' + best.d + ' / ' + best.n + '</small></div>' +
+              '<a class="x-btn x-btn-a" href="#/lesson/' + esc(best.l.id) + '">' + (best.d ? SL('Продовжити', 'Kontynuuj', 'Continue') : SL('Дивитися урок', 'Oglądaj lekcję', 'Watch lesson')) + ' ' + best.l.num + '</a></div>';
+          } else {
+            box.innerHTML = '<p class="sf-k">' + SL('Обери фільм', 'Wybierz film', 'Pick a film') + '</p><h1 class="sf-t">' + esc(tr(feat, 'title')) + '</h1><p class="sf-sub">' + SL('Перший урок кожного курсу безкоштовний.', 'Pierwsza lekcja każdego kursu jest darmowa.', 'The first lesson of every course is free.') + '</p><div class="sf-player"><a class="x-btn x-btn-a" href="#/course/' + esc(feat.id) + '">' + SL('Відкрити курс', 'Otwórz kurs', 'Open course') + '</a><a class="x-btn x-btn-g" href="#/catalog">' + SL('Усі фільми', 'Wszystkie filmy', 'All films') + '</a></div>';
+          }
+        });
+        /* тиждень: 7 квитків */
+        Promise.all([loadActivity().catch(function () { return {days:{}, streak:0, best:0}; }), srsRows().catch(function () { return {}; })]).then(function (x) {
+          var a = x[0], rows = x[1], t = todayStr(), due = Object.keys(rows).filter(function (k) { return rows[k].due <= t; }).length, el = document.getElementById('sfWeek'); if (!el) return;
+          var now = new Date(), dow = (now.getDay() + 6) % 7, names = LANG === 'en' ? ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'] : LANG === 'pl' ? ['pn', 'wt', 'śr', 'cz', 'pt', 'sb', 'nd'] : ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'нд'];
+          var tk = names.map(function (n, i) { var d = new Date(now); d.setDate(now.getDate() - dow + i); var k = d.toISOString().slice(0, 10); return '<span class="sf-tk' + (a.days[k] ? ' on' : '') + (i === dow ? ' now' : '') + '">' + n + '</span>'; }).join('');
+          el.innerHTML = '<div class="sf-wk"><b>' + a.streak + '</b><span>' + pl(a.streak, SL('день поспіль', 'dzień z rzędu', 'day in a row'), SL('дні поспіль', 'dni z rzędu', 'days in a row'), SL('днів поспіль', 'dni z rzędu', 'days in a row')) + '<br><small>' + SL('рекорд', 'rekord', 'best') + ' ' + a.best + '</small></span></div>' +
+            '<div class="sf-tks" aria-label="' + esc(SL('Сеанси цього тижня', 'Seanse w tym tygodniu', 'Screenings this week')) + '">' + tk + '</div>' +
+            '<a class="sf-wk sf-due" href="#/words"><b>' + due + '</b><span>' + pl(due, SL('слово чекає', 'słówko czeka', 'word waiting'), SL('слова чекають', 'słówka czekają', 'words waiting'), SL('слів чекають', 'słówek czeka', 'words waiting')) + '<br><small>' + SL('на повтор', 'na powtórkę', 'for review') + '</small></span></a>';
+        });
+      });
+    }
+    var _vh = viewHome; viewHome = function () { return USER ? viewDashS() : _vh(); };
+
+    /* ---------- сторінка курсу: титри замість чипів, фон-кадр ---------- */
+    var _vcS = viewCourse;
+    viewCourse = function (id) { return Promise.resolve(_vcS(id)).then(function (x) { try { courseS(); } catch (e) {} return x; }); };
+    function courseS() {
+      var hero = $app.querySelector('.x-chero'); if (!hero || hero.dataset.sf) return; hero.dataset.sf = 1;
+      var img = hero.querySelector('.x-chero-p img'); if (img) hero.style.setProperty('--bg', 'url("' + (img.currentSrc || img.src) + '")');
+      var t = hero.querySelector('.x-chero-t'), chips = [].map.call(hero.querySelectorAll('.x-chips-s .x-chip'), function (x) { return x.textContent.trim(); });
+      var gsec = [].filter.call($app.querySelectorAll('.x-sec'), function (s) { return s.querySelector('.x-gram'); })[0];
+      var gram = gsec ? [].map.call(gsec.querySelectorAll('.x-gram span'), function (x) { return x.textContent.trim(); }) : [];
+      var cr = document.createElement('dl'); cr.className = 'sf-credits';
+      var rows = [[SL('Рівень', 'Poziom', 'Level'), chips[0]], [SL('Формат', 'Format', 'Format'), chips[1]], [SL('Сцени', 'Sceny', 'Scenes'), chips[2]]];
+      if (gram.length) rows.push([SL('Граматика', 'Gramatyka', 'Grammar'), gram.join(', ')]);
+      cr.innerHTML = rows.filter(function (r) { return r[1]; }).map(function (r) { return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join('');
+      var cta = t.querySelector('.x-cta'); if (cta) t.insertBefore(cr, cta); else t.appendChild(cr);
+      var cs = hero.querySelector('.x-chips-s'); if (cs) cs.hidden = true;
+      if (gsec) gsec.hidden = true;
+      var ah = $app.querySelector('.x-arcs .x-head h2'); if (ah) ah.textContent = SL('Сцени фільму', 'Sceny filmu', 'The scenes');
+      var ak = $app.querySelector('.x-arcs .x-head .x-k'); if (ak) ak.hidden = true;
+    }
+
+    /* ---------- кабінет: «акторська картка» ---------- */
+    var _cabS = viewCabinet;
+    viewCabinet = function () { return Promise.resolve(_cabS()).then(function (x) { try { var p = $app.querySelector('.cb-pass'); if (p && !p.querySelector('.sf-stub')) { p.insertAdjacentHTML('beforeend', '<div class="sf-stub" aria-hidden="true"><span>' + esc(SL('Сезон', 'Sezon', 'Season')) + ' ' + new Date().getFullYear() + '</span><b>№ ' + String((USER.id || '').replace(/\D/g, '').slice(0, 6) || '000001').padStart(6, '0') + '</b></div>'); } } catch (e) {} return x; }); };
+  })();
   try { ROUTE_LAST = null; } catch (e) {}
 })();
 
