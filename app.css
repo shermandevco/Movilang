@@ -1308,6 +1308,15 @@ details.cfold[open]>summary::after{transform:rotate(-90deg)}
 @media (max-width:1060px){.navlinks a[href="#/trial"]{display:none}}
 #navuser>.row{flex-wrap:nowrap}
 
+/* ---------- strzałki wstecz / dalej w nagłówku ---------- */
+.hnav{display:flex;gap:4px;align-items:center;margin-right:10px;flex:none}
+.hnav button{width:34px;height:34px;display:grid;place-items:center;padding:0;border-radius:11px;border:1px solid var(--line,rgba(255,255,255,.14));background:transparent;color:inherit;cursor:pointer;transition:background .2s,opacity .2s,transform .12s}
+.hnav button:hover:not(:disabled){background:color-mix(in srgb,currentColor 10%,transparent)}
+.hnav button:active:not(:disabled){transform:scale(.92)}
+.hnav button:disabled{opacity:.3;cursor:default}
+.hnav button:focus-visible{outline:2px solid var(--neon,#5ad1ff);outline-offset:2px}
+@media (max-width:860px){.hnav{margin-right:6px;gap:2px}.hnav button{width:30px;height:30px;border-radius:10px}}
+
 /* ===== styles-v2.css ===== */
 /* MoviLang · профіль 2 — мінімалістичний сучасний вигляд.
    Усе обмежено html[data-ui="2"], тож профіль 1 (старий) не змінюється.

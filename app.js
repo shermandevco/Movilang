@@ -431,9 +431,13 @@ function SupabaseBackend(url, key) {
       });
     });
   }
+  var syncedAll = false;
   return {
     mode:'supabase', sb:sb,
-    getUser: function () { return profile().then(function (u) { cachedUser = u; return u; }); },
+    getUser: function () { return profile().then(function (u) { cachedUser = u;
+      /* klucz «na wszystkie kursy» / pakiet = każdy kurs, także nowy: raz na sesję dopisz brakujące zapisy */
+      if (u && !syncedAll) { syncedAll = true; sb.rpc('sync_all_access').then(function (r) { if (r && r.data > 0) { try { API.clearCache && API.clearCache(); } catch (e) {} if (typeof route === 'function') route(); } }, function () {}); }
+      return u; }); },
     setGender: function (g) { return sb.auth.updateUser({data:{gender:g || ''}}).then(function (r) { if (r.error) throw new Error(r.error.message); if (cachedUser) cachedUser.gender = g || ''; return g; }); },
     signUp: function (email, pass, name, gender) {
       return sb.auth.signUp({email:email.trim(), password:pass, options:{data:{name:name, lang:LANG, theme:THEME, gender:gender || ''}, emailRedirectTo: location.origin + '/#/confirmed'}}).then(function (r) {
@@ -708,6 +712,25 @@ function renderMobileNav() {
     var mo = w.querySelector('#msOut'); if (mo) mo.onclick = function () { w.remove(); API.signOut().then(function () { USER = null; location.hash = '#/'; renderNav(); route(); }); };
   };
 }
+/* Strzałki «wstecz / dalej» jak w przeglądarce (ważne w aplikacji z ekranu głównego, gdzie przeglądarka ich nie pokazuje).
+   Każdy wpis historii dostaje numer w history.state; dzięki temu wiemy, czy jest dokąd wrócić i dokąd iść dalej. */
+(function () {
+  var idx = 0, max = 0;
+  try { var st = history.state; if (st && st.mlIdx != null) { idx = st.mlIdx; max = +(sessionStorage.getItem('ml_hmax') || idx); } else history.replaceState(Object.assign({}, st || {}, {mlIdx:0}), ''); } catch (e) {}
+  function paint() { var b = document.getElementById('hBack'), f = document.getElementById('hFwd'); if (b) b.disabled = idx <= 0; if (f) f.disabled = idx >= max; }
+  function save() { try { sessionStorage.setItem('ml_hmax', String(max)); } catch (e) {} }
+  window.addEventListener('hashchange', function () {
+    var st = null; try { st = history.state; } catch (e) {}
+    if (st && st.mlIdx != null) idx = st.mlIdx;                       /* wstecz / dalej */
+    else { idx = idx + 1; max = idx; try { history.replaceState(Object.assign({}, st || {}, {mlIdx:idx}), ''); } catch (e) {} } /* nowa strona: «dalej» znika */
+    save(); paint();
+  });
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('#hBack,#hFwd'); if (!t || t.disabled) return;
+    if (t.id === 'hBack') history.back(); else history.forward();
+  });
+  document.addEventListener('DOMContentLoaded', paint); paint();
+})();
 function renderNav() {
   lsSet('ml_boot_u', USER ? {id:USER.id, email:USER.email, name:USER.name, role:USER.role, gender:USER.gender || ''} : null);
   var links = '<a href="#/">' + tx({uk:'Головна', pl:'Start', en:'Home'}) + '</a><a href="#/catalog">' + tx({uk:'Каталог', pl:'Katalog', en:'Catalogue'}) + '</a><a href="#/trial">' + tx({uk:'Пробний урок', pl:'Lekcja próbna', en:'Trial lesson'}) + '</a>' + (USER ? '' : '<a href="#/test">' + tx({uk:'Тест рівня', pl:'Test poziomu', en:'Level test'}) + '</a>') + '<a href="#/guide">' + tx({uk:'Посібник', pl:'Poradnik', en:'Guide'}) + '</a>' + (USER ? '<a href="#/chats">' + tx({uk:'Чати', pl:'Czaty', en:'Chats'}) + '</a><a href="#/words">' + tx({uk:'Словник', pl:'Słownik', en:'Words'}) + '</a>' : '') + '<a href="#/pricing">' + tx({uk:'Тарифи', pl:'Cennik', en:'Pricing'}) + '</a>';
