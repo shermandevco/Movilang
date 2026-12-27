@@ -5,7 +5,7 @@
 'use strict';
 var RM = window.MLFX && MLFX.RM, A = null, J = null, OC = ['#ffd84a', '#7fd0ff', '#ff9ec0'];
 /* що має бути пройдено раніше, щоб місце відкрилось */
-var PRE = {S1:[], S2:['S1'], S3:['S2'], G:['S1'], V:['S1'], F:['G'], W:['S2'], Q:['S2'], R:['S3'], M:['S3'], I:['R']};
+var PRE = {S1:[], S2:['S1'], S3:['S2'], G:[], V:['S1'], F:['G'], W:['S2'], Q:['S2'], R:['S3'], M:['S3'], I:['R']};
 function L(a, b, c) { return A.L(a, b, c); }
 function esc(s) { return A.esc(s); }
 function lang3(v, l) { var a = String(v || '').split('|'); return a.length < 3 ? a[0] : l === 'uk' ? a[0] : l === 'pl' ? a[1] : a[2]; }
@@ -33,7 +33,7 @@ function decided(j) { return j.P.length + j.seq.reduce(function (s, k) { return 
 function fogged(j, i) { return i >= decided(j) && i < j.n - j.E.length; }
 function open(j) { return rest(j).filter(function (k) { return (PRE[k] || []).every(function (p) { return !j.B[p] || j.seq.indexOf(p) > -1; }); }); }
 /* пропонуємо головну сцену й один-два обхідні шляхи; набір залежить від номера уроку */
-function offer(j, mx) { var o = open(j), s = o.filter(function (k) { return k[0] === 'S'; }), x = o.filter(function (k) { return k[0] !== 'S'; }), r = x.length ? (j.num * 7 + j.seq.length * 3) % x.length : 0; x = x.slice(r).concat(x.slice(0, r)); o = s.slice(0, 1).concat(x).slice(0, mx); if ((j.num + j.seq.length) % 2) o.reverse(); return o; }
+function offer(j, mx) { var o = open(j), s = o.filter(function (k) { return k[0] === 'S'; }), x = o.filter(function (k) { return k[0] !== 'S'; }), r = x.length ? (j.num * 7 + j.seq.length * 3) % x.length : 0; x = x.slice(r).concat(x.slice(0, r)); o = s.slice(0, 1).concat(x).slice(0, mx); if (j.seq.length && (j.num + j.seq.length) % 2) o.reverse(); return o; }
 function name(k) {
   if (k[0] === 'S') { var tk = A.base[J.B[k][J.B[k].length - 1]], f = function (l) { var v = l === 'uk' ? tk.label_uk || tk.label : tk['label_' + l] || tk.label; v = String(v || '').split('·').pop().trim().toLowerCase(); return v.charAt(0).toUpperCase() + v.slice(1); }; return [f(A.TARGET), f(A.LANG)]; }
   var p = X().p[k] || X().p.Q; return [tg(p), ui(p)];
@@ -48,18 +48,18 @@ function step(api, cb) {
   var prev = J.seq[J.seq.length - 1], bonus = false;
   if (prev && J.star[prev] == null) { var a0 = decided(J) - J.B[prev].length, ok = true; for (var i = a0; i <= api.cur; i++) if (api.res[i] === false) ok = false; J.star[prev] = ok ? 1 : 0; bonus = ok; if (ok) J.r = Math.min(9, J.r + 1); }
   var x = X(), card = api.card, off = left.length ? offer(J, x.max || 3) : [];
-  card.innerHTML = '<div class="pl pl-way"><div class="pl-t"><h3>' + esc(ui(x.t)) + '</h3></div><div class="wy-st"></div><div class="wy-res" aria-live="polite"></div><div class="wy-b" aria-live="polite"></div></div>'; card.setAttribute('data-play', 'way');
+  card.innerHTML = '<div class="pl pl-way"><div class="pl-t"><h3>' + esc(ui(x.t)) + '</h3><p class="wy-how">' + esc(!prev ? L('Це план уроку. Кожне місце — одне чи кілька завдань, а порядок обираєш ти.', 'To plan lekcji. Każde miejsce to jedno lub kilka zadań, a kolejność wybierasz ty.', 'This is your lesson plan. Each place holds one or more tasks, and you choose the order.') : L('Пройдено місць: ', 'Ukończone miejsca: ', 'Places done: ') + J.seq.length + ' / ' + J.keys.length) + '</p></div><div class="wy-st"></div><div class="wy-res" aria-live="polite"></div><div class="wy-b" aria-live="polite"></div></div>'; card.setAttribute('data-play', 'way');
   var host = card.querySelector('.wy-st'), box = card.querySelector('.wy-b'), rs = card.querySelector('.wy-res'), W = J;
-  W.icon = icon; W.off = off; W.cols = OC; W.cur = prev || null; W.th = T(); W.first = !prev;
+  W.icon = icon; W.nm = function (k) { return name(k)[0]; }; W.off = off; W.cols = OC; W.cur = prev || null; W.th = T(); W.first = !prev;
   var fx = MLFX.scene(host, 'w_' + A.slug, W), gone = function () { return !document.body.contains(host); };
-  function res() { rs.innerHTML = '<span>' + esc(ui(x.r)) + '</span><b>' + [0, 1, 2, 3, 4, 5, 6, 7, 8].map(function (q) { return '<i class="' + (q < J.r ? 'on' : '') + '"></i>'; }).join('') + '</b>'; } res();
+  function res() { rs.innerHTML = '<span>' + esc(ui(x.r)) + '</span><b>' + [0, 1, 2, 3, 4, 5, 6, 7, 8].map(function (q) { return '<i class="' + (q < J.r ? 'on' : '') + '"></i>'; }).join('') + '</b>' + (J.seq.length > 1 ? '' : '<small>' + esc(L('Росте за місця без помилок і вдалі рішення. Від цього залежить фінал.', 'Rośnie za miejsca bez błędów i dobre decyzje. Od tego zależy finał.', 'Grows with mistake-free places and good decisions. It shapes the ending.')) + '</small>'); } res();
   function line(h, cls) { box.innerHTML = '<div class="wy-q ' + (cls || '') + '">' + h + '</div>'; }
   function btn(t, f) { var b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-red wy-go'; b.textContent = t; b.onclick = function () { b.disabled = true; f(); }; box.appendChild(b); try { b.focus({preventScroll:true}); } catch (e) {} }
   function opts(list, f) { var d = document.createElement('div'); d.className = 'wy-ops n' + list.length; list.forEach(function (o, n) { var b = document.createElement('button'); b.type = 'button'; b.className = 'wy-op'; b.style.setProperty('--oc', o.col || OC[n % 3]); b.innerHTML = o.h; b.setAttribute('data-k', o.k == null ? n : o.k); b.onclick = function () { if (d._x) return; d._x = 1; A.sound('tick'); [].forEach.call(d.children, function (z) { z.disabled = true; z.classList.toggle('sel', z === b); }); f(o, n, d, b); }; d.appendChild(b); }); box.appendChild(d); }
   function two(a, b) { return '<b>' + esc(a) + '</b>' + (b && b !== a ? '<small>' + esc(b) + '</small>' : ''); }
   if (bonus) { rs.classList.add('up'); setTimeout(function () { fx.ev && !gone() && fx.ev(1); }, 350); }
   if (!left.length) return finale(), true;
-  var head = !prev ? ui(x.i) : (bonus ? L('Без жодної помилки! Це зміцнило тебе. ', 'Bez ani jednego błędu! To dodało ci sił. ', 'Not a single mistake! That made you stronger. ') : '') + (off.length > 1 ? ui(x.q) : ui(x.one || 'Лишився один шлях.|Została jedna droga.|There is one way left.'));
+  var head = !prev ? ui(x.i) + ' ' + L('З чого почнеш?', 'Od czego zaczniesz?', 'Where do you start?') : (bonus ? L('Без жодної помилки! Це зміцнило тебе. ', 'Bez ani jednego błędu! To dodało ci sił. ', 'Not a single mistake! That made you stronger. ') : '') + (off.length > 1 ? ui(x.q) : ui(x.one || 'Лишився один шлях.|Została jedna droga.|There is one way left.'));
   line(esc(head));
   opts(off.map(function (k) { var nm = name(k); return {k:k, h:'<i class="wy-ic">' + '<img src="' + MLFX.iconUrl(icon(k)) + '" alt=""></i><span>' + two(nm[0], nm[1]) + '<em>' + esc(what(k)) + '</em></span>'}; }), function (o) {
     J.seq.push(o.k); A.reorder(); box.classList.add('go');
