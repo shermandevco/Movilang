@@ -21,6 +21,8 @@ window.MOVILANG_CONFIG = {
   R.setAttribute('data-v5', '1');
   if (String(g('ml_arc') || '1') !== '0') R.setAttribute('data-arc', '1');
   if (String(g('ml_ek') || '1') !== '0') R.setAttribute('data-ek', '1');
+  /* вигляд «Субтитри» (гілка sub, на перевірці): вимкнути — ml_sub = "0" */
+  if (R.hasAttribute('data-ek') && String(g('ml_sub') || '1') !== '0') R.setAttribute('data-sub', '1');
   var u = g('ml_boot_u'), h = location.hash.replace(/^#\/?/, '');
   if (!h && (!u || u === 'null')) R.setAttribute('data-shell', '1');
 })();

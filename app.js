@@ -5184,9 +5184,34 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') window.addEv
   }
 
 
+
+  /* =================== «СУБТИТРИ»: програма курсу як кіноплівка =================== */
+  function subReel(c, ls, done, enrolled, arcs, sec) {
+    if (sec.querySelector('.sub-reel')) return;
+    var im = src(c), nowI = -1, nDone = 0;
+    ls.forEach(function (l, i) { if (done[l.id]) nDone++; if (nowI < 0 && !done[l.id] && lessonTasks(l)) nowI = i; });
+    var isBoss = function (l) { return /boss|egzamin|exam|іспит|бос/i.test(tr(l, 'title')); };
+    var frames = function (a) { return a.ls.map(function (x, k) {
+      var l = x.l, i = x.i, avail = !!lessonTasks(l), free0 = i === 0 && c.free_first !== false, open = (enrolled || free0) && avail, d = !!done[l.id], now = i === nowI && open;
+      var pos = (12 + (i * 37) % 76) + '% ' + (20 + (i * 23) % 60) + '%';
+      var cls = 'sub-fr' + (d ? ' done' : '') + (now ? ' now' : '') + (!open ? ' lock' : '') + (isBoss(l) ? ' boss' : '');
+      var inner = '<span class="im" style="--pos:' + pos + '"></span><span class="n">' + l.num + '</span><b>' + esc(tr(l, 'title')) + '</b><small>' + esc(lGram(l) || '') + '</small>';
+      return open ? '<a class="' + cls + '" href="#/lesson/' + esc(l.id) + '"' + (now ? ' aria-current="step"' : '') + '>' + inner + '</a>' : '<div class="' + cls + '" aria-disabled="true">' + inner + '</div>';
+    }).join(''); };
+    var box = document.createElement('div'); box.className = 'sub-reel'; if (im) box.style.setProperty('--im', 'url("' + im + '")');
+    var curA = 0; arcs.forEach(function (a, ai) { if (a.ls.some(function (x) { return x.i === nowI; })) curA = ai; });
+    box.innerHTML = '<p class="sub-sum">' + L('Пройдено', 'Ukończone', 'Done') + ' ' + nDone + ' ' + L('з', 'z', 'of') + ' ' + ls.length + '</p>' +
+      (arcs.length > 1 ? '<div class="sub-parts" role="group">' + arcs.map(function (a, ai) { return '<button type="button" data-a="' + ai + '" aria-pressed="' + (ai === curA) + '">' + esc(a.t) + '</button>'; }).join('') + '</div>' : '') +
+      '<div class="sub-strip"><span class="sub-perf t" aria-hidden="true"></span>' + frames(arcs[curA] || {ls:[]}) + '<span class="sub-perf b" aria-hidden="true"></span></div>';
+    var head = sec.querySelector('.x-head'); if (head && head.nextSibling) sec.insertBefore(box, head.nextSibling); else sec.appendChild(box);
+    var strip = box.querySelector('.sub-strip');
+    box.querySelectorAll('.sub-parts button').forEach(function (b) { b.onclick = function () { box.querySelectorAll('.sub-parts button').forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); strip.innerHTML = '<span class="sub-perf t" aria-hidden="true"></span>' + frames(arcs[+b.dataset.a]) + '<span class="sub-perf b" aria-hidden="true"></span>'; strip.scrollLeft = 0; }; });
+    var now = strip.querySelector('.now'); if (now && innerWidth > 860) setTimeout(function () { strip.scrollLeft = Math.max(0, now.offsetLeft - 40); }, 300);
+  }
   /* =================== «АРКАДА»: мапа рівнів замість списку уроків =================== */
   function arcMap(c, ls, done, enrolled, arcs) {
     var sec = $app.querySelector('.x-arcs'); if (!sec || !ls.length) return;
+    if (R.hasAttribute('data-sub')) return subReel(c, ls, done, enrolled, arcs, sec);
     var E = ecoOf(c), W = 360, y = 90, pts = [], nodes = '', idx = 0, nowI = -1;
     var isBoss = function (l) { return /boss|egzamin|exam|іспит|бос/i.test(tr(l, 'title')); };
     ls.forEach(function (l, i) { if (nowI < 0 && !done[l.id] && lessonTasks(l)) nowI = i; });
@@ -5708,4 +5733,41 @@ document.addEventListener('click', function (e) {
   viewCourse = function (id) { return Promise.resolve(_vc(id)).then(function (x) { try { apply(); } catch (e) {} return x; }); };
 })();
 
+
+/* =================== «СУБТИТРИ» (html[data-sub]): чистка шаблонних прийомів, урок як кадр =================== */
+(function () {
+  var R = document.documentElement; if (!R.hasAttribute('data-sub')) return;
+  var EMO = null; try { EMO = new RegExp('[\\p{Extended_Pictographic}\\u2600-\\u27BF\\u2B50\\u2B06\\u2934\\u2935][\\uFE0F\\u200D]*', 'gu'); } catch (e) {}
+  var UI = 'h1,h2,h3,h4,button,a,label,summary,small,legend,th,.tab,.x-k,.eyebrow,.x-chip,.x-card-m,.arc-pg-h,.arc-q,.arc-lg,.arc-a,.arc-flame,.wx-tabs,.eco-tab,.ttag,.tstep,.tins,.hint,.cb-s,.x-sum,.ek-sum,.x-pay,.muted,.stat,.x-tile';
+  var SKIP = '.tq,.tscene,.topts,.tline,.chat,.ch-msgs,.gd-main,.guide-body,textarea,input,.lesson-text,.wr-text,.x-pst,.tfb';
+  var DOT = '.x-card-m,.eyebrow,.x-k,.hint,.x-sum,.ek-sum,.x-meta,.x-chero-m,small';
+  function clean(root) {
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n, todo = [];
+    while ((n = w.nextNode())) { var p = n.parentElement; if (!p || !n.nodeValue.trim()) continue; if (p.closest(SKIP) || !p.closest(UI)) continue; todo.push(n); }
+    todo.forEach(function (n) {
+      var v = n.nodeValue, o = v;
+      if (EMO) v = v.replace(EMO, '');
+      v = v.replace(/\s*[→➜➔]\s*$/, '').replace(/^\s*[→➜➔]\s*/, '');
+      if (n.parentElement.closest(DOT)) v = v.replace(/\s+·\s+/g, ', ');
+      /* слова КАПСОМ у службових підписах → звичайний регістр (абревіатури до 4 літер лишаються) */
+      v = v.replace(/[A-ZĄĆĘŁŃÓŚŹŻА-ЯІЇЄҐ][A-ZĄĆĘŁŃÓŚŹŻА-ЯІЇЄҐ\s'’-]{4,}/g, function (m) { return /[a-zа-яąćęłńóśźżіїєґ]/.test(m) ? m : m.charAt(0) + m.slice(1).toLowerCase(); });
+      if (v !== o) { if (!v.trim() && o.trim()) v = ''; n.nodeValue = v.replace(/^\s{2,}/, ' '); }
+    });
+  }
+  var t = 0; function soon() { clearTimeout(t); t = setTimeout(run, 60); }
+  function run() {
+    R.classList.toggle('sub-adm', typeof isAdm === 'function' && isAdm());
+    try { if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) R.classList.add('sub-app'); } catch (e) {}
+    var app = document.getElementById('app'), nav = document.querySelector('nav.top'), ft = document.querySelector('footer');
+    [app, nav, ft].forEach(function (x) { if (x) clean(x); });
+    /* урок: кадр з постера курсу, «дублі» замість сердечок */
+    var card = document.getElementById('tcard'), c = window.ECO_LASTC;
+    if (card && c && c.slug && !card.dataset.sf) { card.dataset.sf = 1; card.style.setProperty('--sub-frame', 'url("assets/posters/s/' + c.slug + '-600.webp")'); }
+    var h = document.querySelector('.pl-hearts'); if (h) { var k = h.querySelectorAll('i.on').length; h.setAttribute('data-t', k + ' ' + (k === 1 ? L3x('дубль', 'dubel', 'take') : k > 1 && k < 5 ? L3x('дублі', 'duble', 'takes') : L3x('дублів', 'dubli', 'takes'))); }
+  }
+  var mo = new MutationObserver(soon);
+  function start() { var app = document.getElementById('app'); if (app) mo.observe(app, {childList:true, subtree:true, characterData:false}); var nav = document.querySelector('nav.top'); if (nav) mo.observe(nav, {childList:true, subtree:true}); run(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+
+})();
 })();
