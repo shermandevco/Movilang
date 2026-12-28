@@ -421,3 +421,8 @@ html[data-kr] #adminBody .pill.admin,html[data-kr] #adminBody .pill.ok{backgroun
 html[data-kr] #adminBody .pill.warn{background:#FFD84A!important}
 html[data-kr] #adminBody .inp,html[data-kr] #adminBody input:not([type=checkbox]):not([type=radio]),html[data-kr] #adminBody select,html[data-kr] #adminBody textarea{border:2.5px solid #050B1E!important;border-radius:12px!important}
 @media (max-width:900px){html[data-kr] #adminBody .stats{grid-template-columns:1fr 1fr}html[data-kr] .page:has(.v2-adhead)>.tabs{display:flex!important;overflow-x:auto;flex-wrap:nowrap;border-radius:16px!important}html[data-kr] .page:has(.v2-adhead)>.tabs .tab{flex:none;white-space:nowrap}}
+/* мої фільми: смужки прогресу й підписи на одній лінії */
+.kr-myr{align-items:stretch}
+.kr-mc{display:flex;flex-direction:column}
+.kr-mc b{flex:1;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.kr-mc i{flex:none}
