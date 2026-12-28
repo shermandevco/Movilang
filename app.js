@@ -5218,19 +5218,18 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') window.addEv
     }).join(''); };
     var box = document.createElement('div'); box.className = 'sub-reel'; if (im) box.style.setProperty('--im', 'url("' + im + '")');
     var curA = 0; arcs.forEach(function (a, ai) { if (a.ls.some(function (x) { return x.i === nowI; })) curA = ai; });
-    box.innerHTML = '<div class="kr-view"><p class="sub-sum">' + L('Пройдено', 'Ukończone', 'Done') + ' ' + nDone + ' ' + L('з', 'z', 'of') + ' ' + ls.length + '</p><div class="kr-vsw" role="group" aria-label="' + esc(L('Вигляд', 'Widok', 'View')) + '"><button type="button" aria-pressed="true">' + L('Плівка', 'Taśma', 'Film strip') + '</button><button type="button" aria-pressed="false" data-map>' + L('Мапа', 'Mapa', 'Map') + '</button></div></div>' +
+    box.innerHTML = '<div class="kr-view"><p class="sub-sum">' + L('Пройдено', 'Ukończone', 'Done') + ' ' + nDone + ' ' + L('з', 'z', 'of') + ' ' + ls.length + '</p></div>' +
       (arcs.length > 1 ? '<div class="sub-parts" role="group">' + arcs.map(function (a, ai) { return '<button type="button" data-a="' + ai + '" aria-pressed="' + (ai === curA) + '">' + esc(a.t) + '</button>'; }).join('') + '</div>' : '') +
       '<div class="sub-strip"><span class="sub-perf t" aria-hidden="true"></span>' + frames(Object.assign({ai:curA}, arcs[curA] || {ls:[]})) + '<span class="sub-perf b" aria-hidden="true"></span></div>';
     var head = sec.querySelector('.x-head'); if (head && head.nextSibling) sec.insertBefore(box, head.nextSibling); else sec.appendChild(box);
     var strip = box.querySelector('.sub-strip');
-    var mb = box.querySelector('[data-map]'); if (mb) mb.onclick = function () { lsSet('ml_reel', 'map'); box.remove(); arcMap(c, ls, done, enrolled, arcs); };
     box.querySelectorAll('.sub-parts button').forEach(function (b) { b.onclick = function () { box.querySelectorAll('.sub-parts button').forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); strip.innerHTML = '<span class="sub-perf t" aria-hidden="true"></span>' + frames(Object.assign({ai:+b.dataset.a}, arcs[+b.dataset.a])) + '<span class="sub-perf b" aria-hidden="true"></span>'; strip.scrollLeft = 0; }; });
     var now = strip.querySelector('.now'); if (now && innerWidth > 860) setTimeout(function () { strip.scrollLeft = Math.max(0, now.offsetLeft - 40); }, 300);
   }
   /* =================== «АРКАДА»: мапа рівнів замість списку уроків =================== */
   function arcMap(c, ls, done, enrolled, arcs) {
     var sec = $app.querySelector('.x-arcs'); if (!sec || !ls.length) return;
-    if (R.hasAttribute('data-sub') && lsGet('ml_reel', 'film') !== 'map') return subReel(c, ls, done, enrolled, arcs, sec);
+    if (R.hasAttribute('data-sub')) return subReel(c, ls, done, enrolled, arcs, sec);
     var E = ecoOf(c), W = 360, y = 90, pts = [], nodes = '', idx = 0, nowI = -1;
     var isBoss = function (l) { return /boss|egzamin|exam|іспит|бос/i.test(tr(l, 'title')); };
     ls.forEach(function (l, i) { if (nowI < 0 && !done[l.id] && lessonTasks(l)) nowI = i; });
