@@ -4365,7 +4365,7 @@ html[data-kr] #ekHero{display:none}
 .kr .kr-fan:hover .kr-card:not(:hover){filter:brightness(.7)}
 
 /* біжучий рядок */
-.kr .kr-tick{background:var(--y);color:var(--ink);border-block:3px solid var(--ink);overflow:hidden;transform:rotate(-1.5deg);margin:40px -20px 0;position:relative;z-index:5}
+.kr .kr-tick{background:var(--y);color:var(--ink);border-block:3px solid var(--ink);overflow:hidden;transform:rotate(-1.5deg);margin:40px -40px 0;position:relative;z-index:5}
 .kr .kr-tick div{display:flex;gap:40px;width:max-content;padding:14px 0;animation:kr-tk 30s linear infinite;font:900 20px var(--fd);white-space:nowrap}
 .kr .kr-tick b{display:inline-flex;align-items:center;gap:40px}.kr .kr-tick b:after{content:"✦";font-size:16px}
 @keyframes kr-tk{to{transform:translateX(-50%)}}
@@ -4748,3 +4748,9 @@ html[data-kr] #adminBody .inp,html[data-kr] #adminBody input:not([type=checkbox]
 .kr-mc{display:flex;flex-direction:column}
 .kr-mc b{flex:1;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .kr-mc i{flex:none}
+/* на широкому екрані сторінка «Наліпок» на всю ширину вікна, а не в вузькій колонці сайту */
+#app>.kr{width:100vw;max-width:none;margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw)}
+#app:has(>.kr){overflow:visible}
+html:has(#app>.kr),html:has(#app>.kr) body{overflow-x:clip}
+.kr .kr-mascot.kr-m1{left:max(3%,calc(50% - 620px))}
+.kr .kr-mascot.kr-m2{right:max(3%,calc(50% - 620px))}
