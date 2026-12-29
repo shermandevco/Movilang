@@ -10,10 +10,11 @@ wypełnij sekcję 0 propozycjami i zacznij od G1.
 Powiązane: `tools/course-std/SPEC.md` (format danych), `tools/course-std/PROGRESS.md`
 (stan prac — aktualizuj), generator lekcji `tri.py` + `lib.py`, publikacja `publish.sh`.
 
-## Публікація (вказівка власника, 29.12.2026)
-Усі зміни, які просить власник, після перевірки одразу публікуй на основний сайт (`main`), окремого «публікуй» не чекай.
-Гілки попереднього перегляду й резервні гілки створюй лише тоді, коли він сам про це попросить.
-Перед push: `git fetch`, злити свіжий `origin/main` (без force push), збірка, перевірка. Базу даних, оплату й видалення даних це правило не охоплює.
+## Publikacja — zawsze na main (decyzja właściciela, 2026-12-29)
+Zmiany, o które prosi właściciel, po sprawdzeniu publikuj od razu na `main` (żywa strona), bez pytania o osobne „push”.
+Na gałąź rezerwową `sub` wysyłaj tylko wtedy, gdy właściciel wyraźnie o to poprosi.
+Nie dotyczy to usuwania danych, zmian w bazie i płatnościach — tam nadal pytaj. Bramki G1–G5 dla nowych kursów zostają.
+Перед push: `git fetch`, злити свіжий `origin/main` (без force push), збірка, перевірка.
 
 ## Limity Supabase — pilnuj ZAWSZE (plan Free)
 Właściciel prosi: pilnuj limitów i zatrzymaj się, zanim się zbliżymy.
