@@ -10,6 +10,11 @@ wypełnij sekcję 0 propozycjami i zacznij od G1.
 Powiązane: `tools/course-std/SPEC.md` (format danych), `tools/course-std/PROGRESS.md`
 (stan prac — aktualizuj), generator lekcji `tri.py` + `lib.py`, publikacja `publish.sh`.
 
+## Publikacja — zawsze na main (decyzja właściciela, 2026-12-29)
+Zmiany, o które prosi właściciel, po sprawdzeniu publikuj od razu na `main` (żywa strona), bez pytania o osobne „push”.
+Na gałąź rezerwową `sub` wysyłaj tylko wtedy, gdy właściciel wyraźnie o to poprosi.
+Nie dotyczy to usuwania danych, zmian w bazie i płatnościach — tam nadal pytaj. Bramki G1–G5 dla nowych kursów zostają.
+
 ## Limity Supabase — pilnuj ZAWSZE (plan Free)
 Właściciel prosi: pilnuj limitów i zatrzymaj się, zanim się zbliżymy.
 - Przed każdą większą operacją na bazie (masowe UPDATE/INSERT lekcji, kopie w `lesson_backups`, import kursu, nowe tabele)
