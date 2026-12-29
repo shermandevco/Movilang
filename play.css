@@ -220,3 +220,11 @@ html[data-theme=light] .pl-acts .pl-qa .pl-gap:not(.in){border-color:var(--sun)}
 .wy-op small,.wy-op em,.wy-q small{color:color-mix(in srgb,var(--x-fg) 78%,var(--x-card2))}
 .wy-res{flex-wrap:wrap;padding:11px 14px 12px}.wy-res small{flex:1 0 100%;margin-top:-4px;font:500 14px/1.35 var(--x-b);color:rgba(236,241,255,.8)}
 .pl .pl-off,.pl-off{color:color-mix(in srgb,var(--x-fg) 80%,transparent)}
+.wy-pr{display:flex;align-items:center;gap:12px;margin:2px 0 14px}.wy-pr b{display:flex;flex:1;gap:4px}.wy-pr i{flex:1;height:8px;border-radius:3px;background:rgba(140,150,190,.34)}.wy-pr i.on{background:var(--sun)}.wy-pr span{font:600 15px/1 var(--x-b);color:var(--x-fg)}
+.wy-res[hidden]{display:none}.wy-st:has(+.wy-res[hidden]){border-radius:16px}.wy-n{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--oc);color:#14213d;font:800 21px/1 var(--x-b);font-style:normal}
+.pl .wy-op{padding-left:14px}.wy-op b{font-size:18px}.wy-op em{font-weight:500}.tcard[data-play=way] .wy-st{height:clamp(min(230px,60svh),32svh,340px)}
+.pl-way .pl-t p.wy-how{margin-bottom:12px}.tcard{scroll-margin-top:96px}
+/* у грі та на виборі сцена — це і є кадр: порожня смуга з постером зверху не потрібна */
+html[data-sub] .tcard[data-play=way],html[data-sub] .tcard[data-play=act]{padding-top:18px!important}
+html[data-sub] .tcard[data-play=way]::before,html[data-sub] .tcard[data-play=act]::before{display:none!important}
+html[data-sub] .tcard[data-play=way],html[data-sub] .tcard[data-play=act]{background:#0B1428!important}

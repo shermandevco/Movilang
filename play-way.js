@@ -38,8 +38,11 @@ function name(k) {
   if (k[0] === 'S') { var tk = A.base[J.B[k][J.B[k].length - 1]], f = function (l) { var v = l === 'uk' ? tk.label_uk || tk.label : tk['label_' + l] || tk.label; v = String(v || '').split('·').pop().trim().toLowerCase(); return v.charAt(0).toUpperCase() + v.slice(1); }; return [f(A.TARGET), f(A.LANG)]; }
   var p = X().p[k] || X().p.Q; return [tg(p), ui(p)];
 }
-var WHAT = {S:'нова сцена|nowa scena|new scene', G:'граматика|gramatyka|grammar', R:'читання|czytanie|reading', Q:'діалог|dialog|dialogue', V:'голос|głos|speaking', W:'слова на швидкість|słowa na czas|words at speed', F:'знайди помилки|znajdź błędy|find the mistakes', M:'порядок подій|kolejność zdarzeń|order of events', I:'допит|przesłuchanie|interrogation'};
-function what(k) { return ui(WHAT[k[0]]); }
+/* перше, що бачить учень на кнопці, — що саме він робитиме; назва місця стоїть другим рядком */
+var WHAT = {S:'Нові слова, сцена |Nowe słowa, scena |New words, scene ', G:'Граматика|Gramatyka|Grammar', R:'Читання|Czytanie|Reading', Q:'Діалог і письмо|Dialog i pisanie|Dialogue and writing', V:'Говоріння|Mówienie|Speaking', W:'Слова на швидкість|Słowa na czas|Words at speed', F:'Знайди помилки|Znajdź błędy|Find the mistakes', M:'Розстав події|Ułóż wydarzenia|Put events in order', I:'Хто це сказав?|Kto to powiedział?|Who said that?'};
+function what(k) { return ui(WHAT[k[0]]) + (k[0] === 'S' ? k[1] : ''); }
+function pl(n, a, b, c) { var m = n % 10, h = n % 100; return n + ' ' + (A.LANG === 'en' ? (n === 1 ? a : c) : n === 1 || A.LANG === 'uk' && m === 1 && h !== 11 ? a : m > 1 && m < 5 && (h < 12 || h > 14) ? b : c); }
+function size(k) { var n = 0; J.B[k].forEach(function (i) { var t = A.base[i], z = t.items || t.pairs || t.options; n += t.type === 'speaking' ? 1 : t.type === 'quest' ? (t.steps || t.items || [0, 0, 0, 0]).length : Array.isArray(z) && z.length ? z.length : t.type === 'intro' ? 0 : 1; }); n = Math.max(1, n); var m = Math.max(1, Math.round(n / 6)); return L(pl(n, 'завдання', 'завдання', 'завдань'), pl(n, 'zadanie', 'zadania', 'zadań'), pl(n, 'task', 'tasks', 'tasks')) + L(', приблизно ', ', około ', ', about ') + m + L(' хв', ' min', ' min'); }
 function icon(k) { var z = T(), g = z.ing || ['letter', 'candle', 'book', 'feather', 'scroll']; return k[0] === 'S' ? g[(+k[1] - 1) % g.length] : {G:z.rule || 'scroll', R:z.intro || 'scroll', Q:z.mark || g[3], V:z.spirit || 'feather', W:z.shot || g[4], F:z.cards || g[0], M:'photo', I:'eye'}[k] || g[0]; }
 
 function step(api, cb) {
@@ -48,25 +51,25 @@ function step(api, cb) {
   var prev = J.seq[J.seq.length - 1], bonus = false;
   if (prev && J.star[prev] == null) { var a0 = decided(J) - J.B[prev].length, ok = true; for (var i = a0; i <= api.cur; i++) if (api.res[i] === false) ok = false; J.star[prev] = ok ? 1 : 0; bonus = ok; if (ok) J.r = Math.min(9, J.r + 1); }
   var x = X(), card = api.card, off = left.length ? offer(J, x.max || 3) : [];
-  card.innerHTML = '<div class="pl pl-way"><div class="pl-t"><h3>' + esc(ui(x.t)) + '</h3><p class="wy-how">' + esc(!prev ? L('Це план уроку. Кожне місце — одне чи кілька завдань, а порядок обираєш ти.', 'To plan lekcji. Każde miejsce to jedno lub kilka zadań, a kolejność wybierasz ty.', 'This is your lesson plan. Each place holds one or more tasks, and you choose the order.') : L('Пройдено місць: ', 'Ukończone miejsca: ', 'Places done: ') + J.seq.length + ' / ' + J.keys.length) + '</p></div><div class="wy-st"></div><div class="wy-res" aria-live="polite"></div><div class="wy-b" aria-live="polite"></div></div>'; card.setAttribute('data-play', 'way');
+  var many = off.length > 1, N = J.keys.length, D = J.seq.length;
+  card.innerHTML = '<div class="pl pl-way"><div class="pl-t"><h3>' + esc(!left.length ? L('Усе пройдено!', 'Wszystko zrobione!', 'All done!') : many ? (prev ? L('Що далі?', 'Co dalej?', 'What next?') : L('З чого почнеш?', 'Od czego zaczniesz?', 'Where do you start?')) : L('Далі', 'Dalej', 'Next')) + '</h3><p class="wy-how">' + esc(!left.length ? '' : (!prev ? L('В уроці ' + pl(N, 'частина', 'частини', 'частин') + '. Їхній порядок обираєш ти. ', 'Lekcja ma ' + pl(N, 'część', 'części', 'części') + '. Kolejność wybierasz ty. ', 'This lesson has ' + pl(N, 'part', '', 'parts') + '. You choose the order. ') : '') + (many ? L('Торкнись кнопки, і почнеться ця частина.', 'Dotknij przycisku, a zacznie się ta część.', 'Tap a button to start that part.') : '')) + '</p><div class="wy-pr" role="img" aria-label="' + D + ' / ' + N + '"><b>' + J.keys.map(function (_, i) { return '<i class="' + (i < D ? 'on' : '') + '"></i>'; }).join('') + '</b><span>' + esc(L('Пройдено ', 'Zrobione ', 'Done ')) + D + L(' з ', ' z ', ' of ') + N + '</span></div></div><div class="wy-st"></div><div class="wy-res" aria-live="polite" hidden></div><div class="wy-b" aria-live="polite"></div></div>'; card.setAttribute('data-play', 'way');
   var host = card.querySelector('.wy-st'), box = card.querySelector('.wy-b'), rs = card.querySelector('.wy-res'), W = J;
   W.icon = icon; W.nm = function (k) { return name(k)[0]; }; W.off = off; W.cols = OC; W.cur = prev || null; W.th = T(); W.first = !prev;
   var fx = MLFX.scene(host, 'w_' + A.slug, W), gone = function () { return !document.body.contains(host); };
-  function res() { rs.innerHTML = '<span>' + esc(ui(x.r)) + '</span><b>' + [0, 1, 2, 3, 4, 5, 6, 7, 8].map(function (q) { return '<i class="' + (q < J.r ? 'on' : '') + '"></i>'; }).join('') + '</b>' + (J.seq.length > 1 ? '' : '<small>' + esc(L('Росте за місця без помилок і вдалі рішення. Від цього залежить фінал.', 'Rośnie za miejsca bez błędów i dobre decyzje. Od tego zależy finał.', 'Grows with mistake-free places and good decisions. It shapes the ending.')) + '</small>'); } res();
+  /* запас сил показуємо лише тоді, коли він змінюється, і одразу кажемо чому */
+  function res(d) { rs.hidden = !d; if (d) rs.innerHTML = '<span>' + esc(ui(x.r)) + (d === 9 ? '' : d > 0 ? ' +1' : ' −1') + '</span><b>' + [0, 1, 2, 3, 4, 5, 6, 7, 8].map(function (q) { return '<i class="' + (q < J.r ? 'on' : '') + '"></i>'; }).join('') + '</b><small>' + esc(L('Що більше, то кращий фінал уроку.', 'Im więcej, tym lepszy finał lekcji.', 'The more you have, the better the ending.')) + '</small>'; }
   function line(h, cls) { box.innerHTML = '<div class="wy-q ' + (cls || '') + '">' + h + '</div>'; }
   function btn(t, f) { var b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-red wy-go'; b.textContent = t; b.onclick = function () { b.disabled = true; f(); }; box.appendChild(b); try { b.focus({preventScroll:true}); } catch (e) {} }
   function opts(list, f) { var d = document.createElement('div'); d.className = 'wy-ops n' + list.length; list.forEach(function (o, n) { var b = document.createElement('button'); b.type = 'button'; b.className = 'wy-op'; b.style.setProperty('--oc', o.col || OC[n % 3]); b.innerHTML = o.h; b.setAttribute('data-k', o.k == null ? n : o.k); b.onclick = function () { if (d._x) return; d._x = 1; A.sound('tick'); [].forEach.call(d.children, function (z) { z.disabled = true; z.classList.toggle('sel', z === b); }); f(o, n, d, b); }; d.appendChild(b); }); box.appendChild(d); }
   function two(a, b) { return '<b>' + esc(a) + '</b>' + (b && b !== a ? '<small>' + esc(b) + '</small>' : ''); }
-  if (bonus) { rs.classList.add('up'); setTimeout(function () { fx.ev && !gone() && fx.ev(1); }, 350); }
-  if (!left.length) return finale(), true;
-  var head = !prev ? ui(x.i) + ' ' + L('З чого почнеш?', 'Od czego zaczniesz?', 'Where do you start?') : (bonus ? L('Без жодної помилки! Це зміцнило тебе. ', 'Bez ani jednego błędu! To dodało ci sił. ', 'Not a single mistake! That made you stronger. ') : '') + (off.length > 1 ? ui(x.q) : ui(x.one || 'Лишився один шлях.|Została jedna droga.|There is one way left.'));
-  line(esc(head));
-  opts(off.map(function (k) { var nm = name(k); return {k:k, h:'<i class="wy-ic">' + '<img src="' + MLFX.iconUrl(icon(k)) + '" alt=""></i><span>' + two(nm[0], nm[1]) + '<em>' + esc(what(k)) + '</em></span>'}; }), function (o) {
+    if (!left.length) return finale(), true;
+  opts(off.map(function (k) { var nm = name(k); return {k:k, h:(many ? '<i class="wy-n">' + (off.indexOf(k) + 1) + '</i>' : '') + '<span><b>' + esc(what(k)) + '</b><small>' + esc(nm[1] || nm[0]) + '</small><em>' + esc(size(k)) + '</em></span>'}; }), function (o) {
     J.seq.push(o.k); A.reorder(); box.classList.add('go');
     Promise.resolve(fx.go(o.k)).then(function () { if (gone()) return; box.classList.remove('go'); J.cur = o.k; arrive(o.k); });
   });
   if (fx.pick) host.onclick = function (e) { var r = host.getBoundingClientRect(), k = fx.pick(e.clientX - r.left, e.clientY - r.top), b = k && box.querySelector('.wy-op[data-k="' + k + '"]'); if (b && !b.disabled) b.click(); };
   if (host.scrollIntoView && card.getBoundingClientRect().top < 60) card.scrollIntoView({block:'start'});
+  if (!many) setTimeout(function () { if (gone()) return; var b = box.querySelector('.wy-op'); if (b) b.focus({preventScroll:true}); }, 60);
   return true;
 
   function arrive(k) { host.onclick = null; var n = J.seq.length; if (x.sus && [1, 3, 5, 7, 9].indexOf(n) > -1) return clue(); if (x.traps) return trap(k); if ([2, 5, 8].indexOf(n) > -1 && x.ev && x.ev.length) return event(); cb(); }
@@ -75,7 +78,7 @@ function step(api, cb) {
     var N = J.evs.length, e = x.ev[(J.num * 3 + N) % x.ev.length], sw = (J.num + N) % 2; J.evs.push(1);
     line(two(tg(e[0]), ui(e[0])), 'ev'); var o = [e[1], e[2]]; if (sw) o.reverse();
     opts(o.map(function (z) { return {z:z, h:'<span>' + two(tg(z[0]), ui(z[0])) + '</span>'}; }), function (q) {
-      var good = q.z[2] > 0; J.r = Math.max(0, Math.min(9, J.r + q.z[2])); A.sound(good ? 'ok' : 'bad'); res(); rs.classList.remove('up'); void rs.offsetWidth; rs.classList.add(good ? 'up' : 'dn'); A.saveWay();
+      var good = q.z[2] > 0; J.r = Math.max(0, Math.min(9, J.r + q.z[2])); A.sound(good ? 'ok' : 'bad'); res(q.z[2]); rs.classList.remove('up'); void rs.offsetWidth; rs.classList.add(good ? 'up' : 'dn'); A.saveWay();
       Promise.resolve(fx.ev ? fx.ev(good ? 1 : -1) : 0).then(function () { if (gone()) return; line(two(tg(q.z[1]), ui(q.z[1])), good ? 'good' : 'bad'); btn(L('Йдемо далі', 'Idziemy dalej', 'Keep going'), cb); });
     });
   }
@@ -89,12 +92,12 @@ function step(api, cb) {
     var i = J.cl || 0, a = J.sus.attr[i], bad = J.sus.list.filter(function (s) { return !s.out && !s.a[a]; })[0]; if (!bad) return cb(); var c = x.sus[a][(J.num + i) % x.sus[a].length], tries = 0;
     line(two(tg(c)) + '<small class="wy-h" hidden>' + esc(ui(c)) + '</small><em>' + esc(ui(x.sq)) + '</em>', 'ev');
     (function ask() { var d0 = box.querySelector('.wy-ops'); if (d0) d0.remove(); opts(J.sus.list.filter(function (s) { return !s.out; }).map(function (s) { return {s:s, k:s.n, col:'#f0e2c4', h:'<b>' + s.n + '</b>'}; }), function (q) {
-      if (q.s === bad) { bad.out = 1; J.cl = i + 1; A.sound('ok'); if (!tries) { J.r = Math.min(9, J.r + 1); res(); } A.saveWay(); return Promise.resolve(fx.ev(1, q.s.n)).then(function () { if (gone()) return; var lf = J.sus.list.filter(function (s) { return !s.out; }).length; line(esc(lf > 1 ? L('Викреслено. Підозрюваних лишилось: ', 'Wykreślony. Podejrzanych zostało: ', 'Ruled out. Suspects left: ') + lf : L('Лишився один. Це він!', 'Został jeden. To on!', 'Only one left. That is him!')), 'good'); btn(L('Далі', 'Dalej', 'Next'), cb); }); }
-      tries++; A.sound('bad'); J.r = Math.max(0, J.r - 1); res(); box.querySelector('.wy-h').hidden = false; Promise.resolve(fx.ev(-1, q.s.n)).then(function () { if (!gone()) ask(); });
+      if (q.s === bad) { bad.out = 1; J.cl = i + 1; A.sound('ok'); if (!tries) { J.r = Math.min(9, J.r + 1); res(1); } A.saveWay(); return Promise.resolve(fx.ev(1, q.s.n)).then(function () { if (gone()) return; var lf = J.sus.list.filter(function (s) { return !s.out; }).length; line(esc(lf > 1 ? L('Викреслено. Підозрюваних лишилось: ', 'Wykreślony. Podejrzanych zostało: ', 'Ruled out. Suspects left: ') + lf : L('Лишився один. Це він!', 'Został jeden. To on!', 'Only one left. That is him!')), 'good'); btn(L('Далі', 'Dalej', 'Next'), cb); }); }
+      tries++; A.sound('bad'); J.r = Math.max(0, J.r - 1); res(-1); box.querySelector('.wy-h').hidden = false; Promise.resolve(fx.ev(-1, q.s.n)).then(function () { if (!gone()) ask(); });
     }); box.querySelector('.wy-ops').classList.add('sus'); host.onclick = function (e) { var r = host.getBoundingClientRect(), n = fx.who(e.clientX - r.left, e.clientY - r.top), b = n && box.querySelector('.wy-op[data-k="' + n + '"]'); if (b && !b.disabled) b.click(); }; })();
   }
   function finale() {
-    var st = J.keys.filter(function (k) { return J.star[k]; }).length, tier = J.r >= 7 ? 0 : J.r >= 4 ? 1 : 2; line(esc(ui(x.f0 || 'Усі місця пройдено. Тепер розв’язка.|Wszystkie miejsca za tobą. Czas na finał.|Every place is behind you. Time for the finale.')));
+    var st = J.keys.filter(function (k) { return J.star[k]; }).length, tier = J.r >= 7 ? 0 : J.r >= 4 ? 1 : 2; res(9); line(esc(ui(x.f0 || 'Усі місця пройдено. Тепер розв’язка.|Wszystkie miejsca za tobą. Czas na finał.|Every place is behind you. Time for the finale.')));
     btn(L('Дивитись розв’язку', 'Zobacz finał', 'See how it ends'), function () { box.innerHTML = ''; Promise.resolve(fx.fin(tier)).then(function () { if (gone()) return; J.fin = 1 + tier; A.saveWay(); A.sound('ok'); line(two(tg(x.f[tier]), ui(x.f[tier])) + '<em>' + L('Місць без помилок: ', 'Miejsca bez błędów: ', 'Places without a mistake: ') + st + ' / ' + J.keys.length + '</em>', 'good'); btn(L('До останнього вибору', 'Do ostatniej decyzji', 'To the last decision'), cb); }); });
   }
 }
