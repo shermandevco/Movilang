@@ -432,3 +432,16 @@ html[data-kr] #adminBody .inp,html[data-kr] #adminBody input:not([type=checkbox]
 html:has(#app>.kr),html:has(#app>.kr) body{overflow-x:clip}
 .kr .kr-mascot.kr-m1{left:max(3%,calc(50% - 620px))}
 .kr .kr-mascot.kr-m2{right:max(3%,calc(50% - 620px))}
+/* телефон: кнопка «Грати!» і кіт не закривають текст */
+@media (max-width:700px){
+  .kr .kr-mascot.kr-m2{display:none}
+  .kr .kr-mascot.kr-m1{width:56px;top:4px;left:3%}
+}
+@media (max-width:560px){
+  .kr-cont{padding-top:70px!important;padding-bottom:116px!important}
+  .kr-cont h2{max-width:none}
+  .kr-cg,.kr-cp{max-width:none}
+  .kr-cg{-webkit-line-clamp:2}
+  .kr-go{right:16px;bottom:16px}
+  .kr-cp{position:absolute;left:18px;right:116px;bottom:40px}
+}
