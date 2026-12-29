@@ -100,7 +100,7 @@ function mbox(html) { var old = document.getElementById('mBox'); if (old) old.re
 (function () {
   var locked = false, y = 0, B = document.body;
   function sync() {
-    var open = !!document.querySelector('.lmodal, .eco-modal');
+    var open = !!document.querySelector('.lmodal, .eco-modal, .kr-ob');
     if (open === locked) return; locked = open;
     if (open) { y = window.scrollY; B.style.position = 'fixed'; B.style.top = -y + 'px'; B.style.left = '0'; B.style.right = '0'; B.style.width = '100%'; document.documentElement.classList.add('ml-lock'); }
     else { B.style.position = ''; B.style.top = ''; B.style.left = ''; B.style.right = ''; B.style.width = ''; document.documentElement.classList.remove('ml-lock'); window.scrollTo(0, y); }
@@ -2010,13 +2010,19 @@ function uaLocalLesson(l) {
 function viewLesson(id) {
   return loadDefs().then(function () { return API.getLesson(id); }).then(uaLocalLesson).then(function (l) {
     if (!l) { $app.innerHTML = '<div class="page"><div class="empty">' + tx({uk:'Цей урок відкривається після покупки курсу або активації ключа.', pl:'Ta lekcja otwiera się po zakupie kursu lub aktywacji klucza.', en:'This lesson unlocks once you buy the course or activate a key.'}) + ' <a href="#/catalog">' + tx({uk:'До каталогу', pl:'Do katalogu', en:'To the catalogue'}) + '</a></div></div>'; return; }
-    return Promise.all([API.getCourse(l.course_id), API.listLessonsIdx(l.course_id), API.myEnrollments(), API.myProgress().catch(function () { return []; })]).then(function (r) {
+    return Promise.all([API.getCourse(l.course_id), API.listLessonsIdx(l.course_id), API.myEnrollments(), API.myProgress().catch(function () { return []; }), API.getCourse(l.course_id).then(function (cc) { return worldOf(cc) ? wFaction(cc) : null; }).catch(function () { return null; })]).then(function (r) {
       var prevDone = {}; (r[3] || []).forEach(function (p) { prevDone[p.lesson_id] = p; });
       var c = r[0], ls = r[1], enrolled = r[2].indexOf(l.course_id) > -1 || isAdm() || isFreeCourse(c);
       setAmbient(ambTheme(c)); if (typeof fxCourse === 'function') fxCourse(c);
       var isFirst = ls.length && ls[0].id === l.id && !(c && c.free_first === false), idx = ls.map(function (x) { return x.id; }).indexOf(l.id), nextL = ls[idx + 1];
       if (!lessonTasks(l)) { $app.innerHTML = '<div class="page"><div class="empty">' + t('Цей урок ще недоступний обраною мовою. Скоро!') + ' <a href="#/course/' + esc(l.course_id) + '">' + t('До марафону') + '</a></div></div>'; return; }
       if (!enrolled && !isFirst) { $app.innerHTML = t('<div class="page"><div class="empty">Цей урок відкривається після активації ключа. <a href="#/course/') + esc(l.course_id) + t('">До марафону</a></div></div>'); return; }
+      var need = startNeeds(c, prevDone, ls, r[4]);
+      if (need) {
+        $app.innerHTML = '<div class="page" style="min-height:70vh"></div>'; var hh = location.hash;
+        startGate(c, need, ls.length, function () { if (location.hash === hh) viewLesson(id); }, function () { location.hash = '#/course/' + l.course_id; });
+        return;
+      }
       $app.innerHTML = '<div class="page"><div class="sec-head"><a href="#/course/' + esc(l.course_id) + '" class="muted small">← ' + esc(c ? tr(c, 'title') : t('Марафон')) + t('</a><div class="eyebrow">Урок ') + l.num + ' · ' + esc(lGram(l)) + '</div><h2>' + esc(tr(l, 'title')) + '</h2><p class="lead">' + esc(tr(l, 'scene')) + '</p></div><div id="player"></div></div>';
       window.ECO_LASTC = c; setTimeout(function () { ecoLessonTools(c); }, 0);
       if (c) l._slug = c.slug; return Promise.all([playLoad(c), glossLoad(c)]).then(function () { var pbox = document.getElementById('player'); if (!pbox) return; if (c && PLAY_ON.indexOf(c.slug) > -1 && lsGet('ml_play', 1) === 0) { pbox.insertAdjacentHTML('beforebegin', '<button type="button" class="btn btn-ghost btn-sm" id="plOn">' + L3('Увімкнути ігри', 'Włącz gry', 'Turn games on') + '</button>'); document.getElementById('plOn').onclick = function () { lsSet('ml_play', 1); location.reload(); }; }
@@ -3367,15 +3373,88 @@ function wWords(l, n) {
 }
 function wCrest(f, big) { return '<span class="w-crest' + (big ? ' big' : '') + '" style="--fc:' + esc(f.color) + '">' + esc(f.icon) + '</span>'; }
 
+/* ================= ПОЧАТОК КУРСУ: міні-навчання й обов'язковий тест на команду =================
+   Урок не відкривається, доки в курсі, що має «світ», не обрано команду. Навчання (5 екранів) показуємо раз на курс,
+   поки в ньому немає жодного пройденого уроку; його можна пропустити, тест — ні. */
+var KI = {
+  film: '<path d="M4 5h16v14H4z"/><path d="M8 5v14M16 5v14M4 12h16"/>', hand: '<path d="M9 11V5a1.8 1.8 0 0 1 3.600 0v5l4.700 1.200a2 2 0 0 1 1.500 2.300l-1 4.500a3 3 0 0 1-3 2.300h-3a3 3 0 0 1-2.500-1.300L5.500 14a1.600 1.600 0 0 1 2.600-1.800z"/>',
+  cup: '<path d="M7 4h10v6a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 15v3M8 20h8"/>', cards: '<path d="M4 8l9-3 5 13-9 3z"/><path d="M16 6h4v13"/>',
+  mail: '<path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/>', shop: '<path d="M5 9h14l-1 11H6z"/><path d="M9 9V7a3 3 0 0 1 6 0v2"/>'
+};
+function kIco(k) { return '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + KI[k] + '</svg>'; }
+function kPet(E, stage, mood, col) { return E && window.MLPET && E.pet.sp ? MLPET.svg(E.pet.sp, stage, mood || 'happy', null, col || '') : ''; }
+function startNeeds(c, done, ls, f) {
+  if (!worldOf(c)) return null;
+  var any = (ls || []).some(function (x) { return done[x.id]; }), tut = !any && !lsGet('ml_tut_' + c.id, 0);
+  return tut || !f ? {tut:tut, test:!f} : null;
+}
+function startSlides(c, nLes) {
+  var W = worldOf(c), E = ecoOf(c), T = L3, tg = TARGET || 'en';
+  var fr = function (n, cl, t) { return '<span class="ob-fr ' + cl + '"><b>' + n + '</b><em>' + t + '</em></span>'; };
+  var S = [
+    {h:T('Один урок — одна сцена', 'Jedna lekcja to jedna scena', 'One lesson, one scene'),
+     v:'<div class="ob-film">' + fr(1, 'now', T('Зараз', 'Teraz', 'Now')) + fr(2, 'b', T('Сцена', 'Scena', 'Scene')) + fr(3, 'c', T('Сцена', 'Scena', 'Scene')) + '</div>',
+     p:T('У курсі ' + nLes + ' уроків, вони йдуть за сюжетом. Усі стоять у плівці на сторінці курсу, а наступний урок завжди чекає на головній.', 'Kurs ma ' + nLes + ' lekcji ułożonych według fabuły. Wszystkie są na taśmie na stronie kursu, a następna zawsze czeka na stronie głównej.', 'The course has ' + nLes + ' lessons that follow the story. They all sit on the film strip on the course page, and the next one always waits on your home screen.')},
+    {h:T('Незнайоме слово? Торкнись', 'Nieznane słowo? Dotknij', 'Unknown word? Tap it'),
+     v:'<div class="ob-sub">' + ({en:'<p>— Are you <button type="button" class="ob-w">ready<i>' + T('готовий', 'gotowy', 'prepared') + '</i></button>?</p>', pl:'<p>— Jesteś <button type="button" class="ob-w">gotowy<i>' + T('готовий', 'przygotowany', 'ready') + '</i></button>?</p>', uk:'<p>— Ти <button type="button" class="ob-w">готовий<i>' + T('готовий', 'gotowy', 'ready') + '</i></button>?</p>'})[tg] + '</div>',
+     p:T('Спробуй на жовтому слові. В уроці утримай палець на будь-якому слові або ввімкни кнопку «Перекладати слова».', 'Wypróbuj na żółtym słowie. W lekcji przytrzymaj dowolne słowo albo włącz przycisk „Tłumacz słowa”.', 'Try the yellow word. In a lesson, press and hold any word or turn on “Translate words”.')},
+    {h:T('Помилятися можна', 'Można się mylić', 'Mistakes are fine'),
+     v:'<div class="ob-takes">' + [1, 2, 3, 4, 5].map(function (i) { return '<span class="' + (i < 5 ? 'on' : '') + '">' + i + '</span>'; }).join('') + '</div>',
+     p:T('На урок є 5 дублів, кожна помилка забирає один. Коли вони закінчаться, ти відпрацюєш свої помилки й підеш далі. Урок не обривається.', 'Na lekcję masz 5 dubli, każdy błąd zabiera jeden. Gdy się skończą, przećwiczysz swoje błędy i pójdziesz dalej. Lekcja się nie urywa.', 'You get 5 takes per lesson and each mistake uses one. When they run out, you practise your mistakes and carry on. The lesson never just ends.')},
+    {h:T('Ти граєш за команду', 'Grasz dla drużyny', 'You play for a team'),
+     v:'<div class="ob-teams">' + Object.keys(W.factions).map(function (k) { return wCrest(W.factions[k]); }).join('') + '</div>',
+     p:T('Кожен урок приносить твоїй команді очки: ', 'Każda lekcja daje twojej drużynie punkty: ', 'Every lesson earns your team points: ') + esc(wl(W.points)) + '. ' + T('Рейтинг команд називається «', 'Ranking drużyn to „', 'The team table is called “') + esc(wl(W.standings)) + T('».', '”.', '”.')}
+  ];
+  if (E) S.push({h:T('Талісман і лавка', 'Maskotka i sklep', 'Mascot and shop'),
+    v:'<div class="ob-pet">' + kPet(E, 2) + '<span class="ob-coin">+' + ((E.rules && E.rules.correct) || 10) + ' ' + ecoIco(E) + '</span></div>',
+    p:T('За уроки ти отримуєш монети курсу: ', 'Za lekcje dostajesz walutę kursu: ', 'Lessons pay you in course coins: ') + esc(wl(E.cur.name)) + '. ' + T('У лавці на них можна взяти підказки, захист серії й одяг для талісмана. Усе це лежить на сторінці курсу, у блоці «Твоя команда».', 'W sklepie kupisz za nie podpowiedzi, ochronę serii i stroje dla maskotki. Wszystko jest na stronie kursu, w sekcji „Twoja drużyna”.', 'Spend them in the shop on hints, streak protection and outfits for your mascot. It is all on the course page, under “Your team”.') + (USER ? '' : ' ' + T('Щоб монети зберігалися, потрібен безкоштовний акаунт.', 'Aby monety się zapisywały, potrzebne jest darmowe konto.', 'You need a free account to keep your coins.'))});
+  return S;
+}
+/* need: {tut, test}; done(f) — коли все пройдено; onClose — вихід хрестиком */
+function startGate(c, need, nLes, done, onClose) {
+  var old = document.querySelector('.kr-ob'); if (old) old.remove();
+  var W = worldOf(c), E = ecoOf(c), S = need.tut ? startSlides(c, nLes) : [], i = 0;
+  var w = document.createElement('div'); w.className = 'kr kr-ob'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', L3('Початок курсу', 'Początek kursu', 'Course start'));
+  w.innerHTML = '<div class="ob-top"><span class="ob-n">' + esc(tr(c, 'title')) + '</span><button type="button" class="ob-x" aria-label="' + esc(L3('Закрити', 'Zamknij', 'Close')) + '"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="ob-b"></div>';
+  document.body.appendChild(w);
+  var b = w.querySelector('.ob-b'), url = location.hash;
+  function off() { w.remove(); window.removeEventListener('hashchange', hc); document.removeEventListener('keydown', kd); }
+  function hc() { if (location.hash !== url) off(); }
+  function kd(e) { if (e.key === 'Escape') x(); }
+  function x() { off(); if (onClose) onClose(); }
+  window.addEventListener('hashchange', hc); document.addEventListener('keydown', kd); w.querySelector('.ob-x').onclick = x;
+  function seen() { if (need.tut) lsSet('ml_tut_' + c.id, 1); }
+  function end(f) { seen(); off(); if (done) done(f); }
+  function test() {
+    seen(); if (!need.test) return end();
+    b.innerHTML = '<div class="ob-test"></div>'; w.scrollTop = 0;
+    wRitual(c, function (f) { end(f); }, b.firstChild);
+  }
+  function slide() {
+    if (i >= S.length) return test();
+    var s = S[i], last = i === S.length - 1;
+    b.innerHTML = '<div class="ob-s"><div class="ob-dots" aria-label="' + (i + 1) + ' / ' + S.length + '">' + S.map(function (_, k) { return '<i class="' + (k <= i ? 'on' : '') + '"></i>'; }).join('') + '</div><div class="ob-v">' + s.v + '</div><h2 tabindex="-1">' + s.h + '</h2><p>' + s.p + '</p>' +
+      '<div class="ob-nav">' + (i ? '<button type="button" class="kr-btn kr-g" data-b>' + L3('Назад', 'Wstecz', 'Back') + '</button>' : '') + '<button type="button" class="kr-btn" data-n>' + (last ? (need.test ? L3('Обрати команду', 'Wybierz drużynę', 'Find my team') : L3('До уроку', 'Do lekcji', 'Start the lesson')) : L3('Далі', 'Dalej', 'Next')) + '</button></div>' +
+      (last ? '' : '<button type="button" class="ob-skip">' + (need.test ? L3('Пропустити й перейти до тесту на команду', 'Pomiń i przejdź do testu drużyny', 'Skip to the team test') : L3('Пропустити', 'Pomiń', 'Skip')) + '</button>') + '</div>';
+    w.scrollTop = 0; b.querySelector('h2').focus({preventScroll:true});
+    b.querySelector('[data-n]').onclick = function () { i++; slide(); };
+    var bk = b.querySelector('[data-b]'); if (bk) bk.onclick = function () { i--; slide(); };
+    var sk = b.querySelector('.ob-skip'); if (sk) sk.onclick = test;
+    var wd = b.querySelector('.ob-w'); if (wd) wd.onclick = function () { wd.classList.toggle('on'); };
+  }
+  slide();
+}
+
 /* ---- ритуал входу ---- */
-function wRitual(c, onDone) {
+function wRitual(c, onDone, host) {
   var W = worldOf(c), R = W.ritual, qs = R.questions, i = 0, tally = {};
   /* питання й відповіді — мовою, яку учень вивчає (TARGET), а не завжди англійською */
   var TG = TARGET || 'en', IN = {pl:{uk:'польською', pl:'po polsku', en:'in Polish'}, uk:{uk:'українською', pl:'po ukraińsku', en:'in Ukrainian'}, en:{uk:'англійською', pl:'po angielsku', en:'in English'}};
   var intro = wl(R.intro); if (TG !== 'en') intro = intro.replace(/англійською|po angielsku|in English/g, tx(IN[TG]));
   var TRA = {}; function trA(txt, ctx) { if (TG === 'en') return Promise.resolve(txt); if (TRA[txt]) return TRA[txt]; return (TRA[txt] = wtApi(txt, ctx, 'en', TG).then(function (r) { return r || txt; })); }
   qs.forEach(function (qq) { qq.a.forEach(function (a) { trA(a[0], qq.q); }); }); /* передзавантаження */
-  var box = mbox('<div class="w-rit"><div class="w-rit-i">' + esc(R.icon) + '</div><div class="eyebrow">' + tx({uk:'Ритуал входу', pl:'Rytuał wejścia', en:'Entry ritual'}) + '</div><h3>' + esc(wl(R.title)) + '</h3><p class="muted">' + esc(intro) + '</p><div id="wrBody"></div></div>');
+  var html = '<div class="w-rit"><div class="w-rit-i">' + esc(R.icon) + '</div><div class="eyebrow">' + tx({uk:'Ритуал входу', pl:'Rytuał wejścia', en:'Entry ritual'}) + '</div><h3>' + esc(wl(R.title)) + '</h3><p class="muted">' + esc(intro) + '</p><div id="wrBody"></div></div>';
+  var box = host || mbox(html); if (host) host.innerHTML = html;
   var body = box.querySelector('#wrBody');
   function step() {
     if (i >= qs.length) return reveal();
@@ -3392,7 +3471,7 @@ function wRitual(c, onDone) {
   function reveal() {
     var best = null; Object.keys(W.factions).forEach(function (f) { if (best == null || (tally[f] || 0) > (tally[best] || 0)) best = f; });
     var F = W.factions[best];
-    body.innerHTML = '<div class="w-reveal" style="--fc:' + esc(F.color) + '"><p class="muted">' + esc(wl(R.reveal)) + '</p>' + wCrest(F, true) + '<h2>' + esc(wl(F)) + '!</h2><p class="w-motto">' + esc(wl(F.motto)) + '</p><p class="small muted">' + tx({uk:'За кожен урок ти приноситимеш своїй стороні ', pl:'Za każdą lekcję przyniesiesz swojej stronie ', en:'Every lesson earns your side '}) + esc(W.points.icon + ' ' + wl(W.points)) + '.</p><button type="button" class="btn btn-red" id="wrOk">' + tx({uk:'Приєднатися', pl:'Dołącz', en:'Join'}) + '</button></div>';
+    body.innerHTML = '<div class="w-reveal" style="--fc:' + esc(F.color) + '"><p class="muted">' + esc(wl(R.reveal)) + '</p>' + '<div class="w-rv-c">' + wCrest(F, true) + (ecoOf(c) ? kPet(ecoOf(c), 2, 'happy', F.color) : '') + '</div><h2>' + esc(wl(F)) + '!</h2><p class="w-motto">' + esc(wl(F.motto)) + '</p><p class="small muted">' + tx({uk:'За кожен урок ти приноситимеш своїй стороні ', pl:'Za każdą lekcję przyniesiesz swojej stronie ', en:'Every lesson earns your side '}) + esc(W.points.icon + ' ' + wl(W.points)) + '.</p><button type="button" class="btn btn-red" id="wrOk">' + tx({uk:'Приєднатися', pl:'Dołącz', en:'Join'}) + '</button></div>';
     body.querySelector('#wrOk').onclick = function () { wSetFaction(c, best).then(function (f) { box.remove(); toast(W.factions[f] ? W.factions[f].icon + ' ' + wl(W.factions[f]) : '✓'); if (onDone) onDone(f); }); };
   }
   step();
@@ -3406,16 +3485,26 @@ function worldPanel(c, ls, done, enrolled) {
   var mh = host.querySelector('.mhead'); if (mh) mh.insertAdjacentElement('afterend', el); else host.prepend(el);
   wFaction(c).then(function (f) {
     var F = f && W.factions[f], pts = wPoints(ls, done), base = '#/world/' + esc(c.id);
+    var E = ecoOf(c); window.ECO_TEAM = E && F ? {E:E, col:F.color, F:F} : null;
+    var how = '<button type="button" class="wp-how">' + L3('Як усе влаштовано', 'Jak to działa', 'How it all works') + '</button>';
+    function bindHow() { var h = el.querySelector('.wp-how'); if (h) h.onclick = function () { startGate(c, {tut:true, test:false, again:true}, ls.length); }; }
     if (!F) {
-      el.innerHTML = '<div class="w-cta"><span class="w-rit-i">' + esc(W.ritual.icon) + '</span><div><b>' + esc(wl(W.ritual.title)) + '</b><p class="small muted">' + tx({uk:'Пройди ритуал входу, обери сторону й збирай ', pl:'Przejdź rytuał wejścia, wybierz stronę i zbieraj ', en:'Take the entry ritual, pick your side and collect '}) + esc(W.points.icon + ' ' + wl(W.points)) + '.</p></div><button type="button" class="btn btn-red btn-sm" id="wGo">' + tx({uk:'Почати', pl:'Zacznij', en:'Start'}) + '</button></div>';
-      el.querySelector('#wGo').onclick = function () { wRitual(c, function () { route(); }); };
+      el.innerHTML = '<div class="kr wp"><div class="wp-none"><div class="ob-teams">' + Object.keys(W.factions).map(function (k) { return wCrest(W.factions[k]); }).join('') + '</div><b class="wp-t">' + esc(wl(W.ritual.title)) + '</b><p>' + L3('Короткий тест визначить твою команду. Він обов’язковий перед першим уроком.', 'Krótki test wskaże twoją drużynę. Jest obowiązkowy przed pierwszą lekcją.', 'A short test finds your team. It is required before your first lesson.') + '</p><button type="button" class="kr-btn" id="wGo">' + L3('Пройти тест', 'Zrób test', 'Take the test') + '</button>' + how + '</div></div>';
+      el.querySelector('#wGo').onclick = function () { startGate(c, {tut:false, test:true}, ls.length, function () { route(); }); }; bindHow();
       return;
     }
     var nCards = ls.filter(function (l) { return wIsBoss(l) && done[l.id]; }).length, nAll = ls.filter(wIsBoss).length, nJ = ls.filter(function (l) { return done[l.id]; }).length;
+    var tile = function (t, ic, nm, v) { return '<a class="wp-a" href="' + base + '/' + t + '"><i>' + kIco(ic) + '</i><b>' + esc(nm) + '</b><em' + (t === 'shop' ? ' id="wpCoins"' : '') + '>' + v + '</em></a>'; };
     el.style.setProperty('--fc', F.color);
-    el.innerHTML = '<div class="w-me">' + wCrest(F) + '<div class="w-me-t"><small>' + tx({uk:'Твоя сторона', pl:'Twoja strona', en:'Your side'}) + '</small><b>' + esc(wl(F)) + '</b></div><div class="w-pts"><b>' + pts + '</b><small>' + esc(W.points.icon + ' ' + wl(W.points)) + '</small></div></div>' +
-      '<div class="w-links"><a href="' + base + '/rank">🏆 ' + esc(wl(W.standings)) + '</a><a href="' + base + '/cards">' + esc(W.cardIcon) + ' ' + esc(wl(W.collection)) + ' <b>' + nCards + '/' + nAll + '</b></a><a href="' + base + '/journal">' + esc(W.journal.icon) + ' ' + esc(wl(W.journal.title)) + ' <b>' + nJ + '</b></a>' + (ecoOf(c) ? '<a href="' + base + '/shop">🛍️ ' + tx({uk:'Лавка', pl:'Sklep', en:'Shop'}) + '</a>' : '') + '</div>';
-    ecoChip(el, c);
+    el.innerHTML = '<div class="kr wp"><a class="wp-team" href="' + base + '/me">' + wCrest(F) + '<span class="wp-tt"><b>' + esc(wl(F)) + '</b><small>' + esc(wl(F.motto)) + '</small><span class="wp-pts"><b>' + pts + '</b> ' + esc(wl(W.points)) + '</span></span></a>' +
+      (E ? '<a class="wp-pet" href="' + base + '/pet" id="wpPet">' + kPet(E, 2, 'happy', F.color) + '<span><b>' + esc(wl(E.pet.name)) + '</b><small>' + L3('Талісман', 'Maskotka', 'Mascot') + '</small></span></a>' : '') +
+      '<div class="wp-g">' + (E ? tile('shop', 'shop', L3('Лавка', 'Sklep', 'Shop'), ecoIco(E)) : '') + tile('rank', 'cup', wl(W.standings), L3('Рейтинг команд', 'Ranking drużyn', 'Team table')) + tile('cards', 'cards', wl(W.collection), nCards + ' / ' + nAll) + tile('journal', 'mail', wl(W.journal.title), nJ + ' / ' + ls.length) + '</div>' + how + '</div>';
+    bindHow();
+    if (E) ecoState(c).then(function (s) {
+      var p = el.querySelector('#wpPet'), co = el.querySelector('#wpCoins'); if (!s) { if (p) p.remove(); if (co) co.textContent = ''; return; }
+      if (co) co.innerHTML = ecoIco(E) + ' ' + (s.admin ? '∞' : s.coins);
+      if (p) p.innerHTML = ecoPet(E, {xp:s.xp, equipped:s.equipped, mood:s.mood === 'sleepy' ? 'happy' : s.mood}) + '<span><b>' + esc(wl(E.pet.name)) + '</b><small>' + L3('Талісман, рівень ', 'Maskotka, poziom ', 'Mascot, level ') + ecoLevel(s.xp) + '</small></span>';
+    });
   });
 }
 
@@ -5181,7 +5270,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') window.addEv
           '<h1 class="x-h1">' + esc(tr(c, 'title')) + '</h1><p class="x-lead">' + esc(tr(c, 'description') || '') + '</p><div class="x-cta">' + cta + '</div></div>' +
           (enrolled ? '<div class="x-chero-r" data-r>' + ring(pct, 132, 12, Math.round(pct * 100) + '%') + '<b class="x-ring-t">' + Math.round(pct * 100) + '%</b><span>' + nDone + ' / ' + ls.length + ' ' + L('уроків', 'lekcji', 'lessons') + '</span></div>' : '') +
         '</div></section>' +
-        (USER && worldOf(c) ? '<section class="x-sec x-worldsec"><div class="x-head"><div><span class="x-k">' + L('Світ курсу', 'Świat kursu', 'Course world') + '</span><h2 class="x-h2">' + L('Фракція, спутник і лавка', 'Frakcja, towarzysz i sklep', 'Your side, companion & shop') + '</h2></div></div><div id="xWorld" class="x-world"></div></section>' : '') +
+        (USER && worldOf(c) ? '<section class="x-sec x-worldsec"><div class="x-head"><div><span class="x-k">' + L('Світ курсу', 'Świat kursu', 'Course world') + '</span><h2 class="x-h2">' + L('Твоя команда', 'Twoja drużyna', 'Your team') + '</h2></div></div><div id="xWorld" class="x-world"></div></section>' : '') +
         (Object.keys(gram).length ? '<section class="x-sec"><div class="x-head" data-r><div><span class="x-k">' + L('Що ти вивчиш', 'Czego się nauczysz', 'What you’ll learn') + '</span><h2 class="x-h2">' + L('Граматика курсу', 'Gramatyka kursu', 'Course grammar') + '</h2></div></div><div class="x-gram" data-r>' + Object.keys(gram).slice(0, 18).map(function (gt, i) { return '<span style="--d:' + i * 30 + 'ms">' + esc(gt) + '</span>'; }).join('') + '</div></section>' : '') +
         (!ls.length ? '' : '<section class="x-sec x-arcs"><div class="x-head" data-r><div><span class="x-k">' + L('Програма', 'Program', 'Programme') + '</span><h2 class="x-h2">' + arcs.length + ' ' + (arcs.length > 1 ? L('арок історії', 'łuków fabuły', 'story arcs') : L('частина', 'część', 'part')) + '</h2></div></div>' +
           arcs.map(function (a, ai) {

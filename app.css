@@ -4858,3 +4858,87 @@ html[data-kr] .wx .w-h:has(+.bdgs:empty){display:none}
 @media (max-width:640px){html[data-kr] .wx:has(#wBody:not([data-tab="me"])) .wx-stats{display:none}}
 /* кнопка теми: значок малюємо стилем, бо емодзі прибирає чистка «Субтитрів» */
 #v2Theme:empty::before,#themeBtn:empty::before{content:"";display:block;width:20px;height:20px;margin:auto;border-radius:50%;border:2.5px solid currentColor;background:linear-gradient(90deg,currentColor 50%,transparent 50%);box-sizing:border-box}
+
+/* ---------- блок «Твоя команда» на сторінці курсу ---------- */
+html[data-kr] .x-world .w-panel{padding:0;border:0;background:none;border-radius:0}
+.kr.wp{display:grid;grid-template-columns:1.6fr 1fr;gap:14px;background:none;overflow:visible}
+.wp-team,.wp-pet,.wp-a,.wp-none{border:3px solid #050B1E;border-radius:20px;box-shadow:5px 5px 0 #050B1E;text-decoration:none;transition:transform .2s cubic-bezier(.2,1.6,.4,1)}
+.wp-team:hover,.wp-pet:hover,.wp-a:hover{transform:translate(-2px,-2px)}
+.kr a.wp-team{display:flex;align-items:center;gap:20px;padding:22px;background:var(--fc);color:#fff}
+.wp .w-crest,.ob-teams .w-crest,.w-rv-c .w-crest{flex:none;display:grid;place-items:center;border:3px solid #050B1E!important;box-shadow:0 0 0 4px #F7F1E1,0 0 0 7px #050B1E!important;background:var(--fc)!important}
+.wp-team .w-crest{width:72px;height:72px;font-size:36px;background:#0A1430!important}
+.wp-tt{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.wp-tt>b{font:900 clamp(20px,2.4vw,28px)/1.1 "Unbounded",sans-serif;text-shadow:0 2px 0 rgba(5,11,30,.45)}
+.wp-tt small{font-size:15px;font-weight:600}
+.wp-pts{padding:5px 12px;border:2.5px solid #050B1E;border-radius:10px;background:#F7F1E1;color:#050B1E;font-size:14px;font-weight:700}
+.wp-pts b{font:900 16px "Unbounded",sans-serif}
+.kr a.wp-pet{display:flex;align-items:center;gap:12px;padding:14px 18px;background:#8FB4FF;color:#050B1E}
+.wp-pet .eco-pet,.wp-pet>.ml-pet{flex:none;width:96px;height:96px}
+.wp-pet span{display:flex;flex-direction:column;gap:2px}.wp-pet span b{font:900 18px/1.15 "Unbounded",sans-serif}.wp-pet small{font-size:14px;font-weight:600}
+.wp-g{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.kr a.wp-a{display:flex;flex-direction:column;gap:8px;padding:16px;background:#F7F1E1;color:#050B1E}
+.kr .wp-a i{display:grid;place-items:center;width:44px;height:44px;border:2.5px solid #050B1E;border-radius:12px;background:#FFD84A}
+.wp-a:nth-child(2) i{background:#FF7A6B}.wp-a:nth-child(3) i{background:#C8F08F}.wp-a:nth-child(4) i{background:#8FB4FF}
+.wp-a b{font:800 16px/1.25 "Onest",sans-serif;overflow-wrap:anywhere}
+.wp-a em{margin-top:auto;font-style:normal;font-weight:700;font-size:14px;color:#3A4466}
+.kr .wp-how{grid-column:1/-1;justify-self:start;min-height:44px;padding:0;border:0;background:none;color:#FFD84A;font:700 15px "Onest",sans-serif;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.wp-none{grid-column:1/-1;display:flex;flex-direction:column;align-items:flex-start;gap:14px;padding:24px;background:#13234A}
+.wp-none p{margin:0;max-width:52ch}.wp-t{font:900 24px/1.15 "Unbounded",sans-serif}
+@media (max-width:760px){
+  .kr.wp{grid-template-columns:1fr;gap:12px}.wp-g{grid-template-columns:1fr 1fr;gap:12px}
+  .kr a.wp-team{padding:18px;gap:18px}.wp-team .w-crest{width:62px;height:62px;font-size:30px}
+  .kr a.wp-a{padding:12px}.kr .wp-a i{width:38px;height:38px}.wp-a b{font-size:15px}
+}
+
+/* ---------- початок курсу: навчання й тест на команду ---------- */
+.kr.kr-ob{position:fixed;inset:0;z-index:9000;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;padding:calc(14px + env(safe-area-inset-top,0px)) 18px calc(20px + env(safe-area-inset-bottom,0px));background:#0A1430 radial-gradient(rgba(247,241,225,.07) 1.5px,transparent 1.6px) 0 0/22px 22px}
+.ob-top{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;max-width:620px;margin:0 auto}
+.ob-n{font-weight:700;color:#B9C2DA;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kr .ob-x{flex:none;display:grid;place-items:center;width:44px;height:44px;border:2.5px solid #050B1E;border-radius:12px;background:#F7F1E1;color:#050B1E;box-shadow:3px 3px 0 #050B1E;cursor:pointer}
+.ob-b{width:100%;max-width:620px;margin:auto}
+.ob-s{display:flex;flex-direction:column;gap:16px;padding:20px 0}
+.ob-dots{display:flex;gap:6px}.kr .ob-dots i{flex:1;height:8px;border-radius:99px;background:#24335E}.kr .ob-dots i.on{background:#FFD84A}
+.ob-v{display:grid;place-items:center;min-height:min(250px,34vh);padding:24px 16px;border:3px solid #050B1E;border-radius:24px;background:#8FB4FF radial-gradient(rgba(5,11,30,.14) 1.5px,transparent 1.6px) 0 0/16px 16px;box-shadow:6px 6px 0 #050B1E;animation:kr-sw .45s cubic-bezier(.2,1.4,.4,1)}
+.kr .ob-s h2{font-size:clamp(25px,6.4vw,38px);line-height:1.1;outline:0;margin-top:6px;text-wrap:balance}
+.ob-s>p{margin:0;font-size:17px;line-height:1.5;color:#E3E7F2}
+.ob-nav{display:flex;gap:12px;margin-top:4px}.ob-nav .kr-btn{justify-content:center;min-height:54px;font-size:15px;white-space:normal}.ob-nav [data-n]{flex:1}
+.kr .ob-skip{min-height:44px;border:0;background:none;color:#B9C2DA;font:600 15px "Onest",sans-serif;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.ob-film{display:flex;gap:12px;width:100%;max-width:420px}
+.ob-fr{flex:1;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:26px;padding:12px;border:3px solid #050B1E;border-radius:14px;color:#050B1E;background:#F7F1E1;box-shadow:4px 4px 0 #050B1E;transform:rotate(2deg)}
+.ob-fr.now{background:#FFD84A;transform:rotate(-3deg) scale(1.06)}.ob-fr.b{background:#FF7A6B}
+.ob-fr b{font:900 34px/1 "Unbounded",sans-serif}.ob-fr em{font-style:normal;font-weight:700;font-size:13px}
+.ob-sub p{margin:0;padding:12px 18px;border-radius:12px;background:#050B1E;color:#fff;font:600 clamp(19px,5vw,26px)/1.4 "Onest",sans-serif}
+.kr .ob-w{position:relative;padding:4px 0;border:0;border-bottom:3px dashed #FFD84A;background:none;color:#FFD84A;font:inherit;cursor:pointer}
+.kr .ob-w i{position:absolute;left:50%;bottom:calc(100% + 12px);padding:6px 14px;border:2.5px solid #050B1E;border-radius:10px;background:#F7F1E1;color:#050B1E;font-size:17px;font-style:normal;white-space:nowrap;box-shadow:3px 3px 0 #050B1E;opacity:0;transform:translateX(-50%) scale(.4);transition:transform .35s cubic-bezier(.2,1.8,.4,1),opacity .2s;pointer-events:none}
+.kr .ob-w.on i{opacity:1;transform:translateX(-50%) rotate(-3deg)}
+.ob-takes{display:flex;gap:8px}.ob-takes span{display:grid;place-items:center;width:clamp(42px,12vw,60px);height:clamp(42px,12vw,60px);border:3px solid #050B1E;border-radius:50%;background:#C9D3EA;color:#5B688C;font:900 20px "Unbounded",sans-serif}
+.ob-takes .on{background:#FFD84A;color:#050B1E;box-shadow:3px 3px 0 #050B1E}
+.ob-teams{display:flex;flex-wrap:wrap;gap:22px;justify-content:center;padding:6px}
+.ob-teams .w-crest{width:58px;height:58px;font-size:29px}
+.ob-pet{position:relative;width:190px;height:190px}.ob-pet .ml-pet{width:100%;height:100%;overflow:visible}
+.ob-coin{position:absolute;right:-34px;top:16px;padding:6px 12px;border:3px solid #050B1E;border-radius:12px;background:#F7F1E1;color:#050B1E;font:900 17px "Unbounded",sans-serif;box-shadow:3px 3px 0 #050B1E;transform:rotate(6deg);white-space:nowrap}
+.kr-ob .w-rit{max-width:none;padding:20px 0}
+.kr-ob .w-rit .eyebrow{display:none!important}
+.kr-ob .w-rit h3{font-size:clamp(24px,6vw,34px)!important;text-align:center;margin:8px 0!important}
+.kr-ob .w-rit>p.muted{font-size:16px!important;color:#D8DDEB!important}
+.kr-ob .w-rit-prog i{flex:1;height:8px;border-radius:99px;background:#24335E;width:auto}.kr-ob .w-rit-prog i.on,.kr-ob .w-rit-prog i.cur{background:#FFD84A}
+.kr-ob .w-rit-q{font:800 clamp(19px,5vw,24px)/1.3 "Onest",sans-serif!important;color:#fff;text-align:center}
+.kr-ob .w-rit-h{display:block;text-align:center;color:#D8DDEB}.kr-ob .w-rit-h summary{min-height:40px;border:2px solid #3A4C80!important;color:#F7F1E1}.kr-ob .w-rit-h summary::before,.kr-ob .w-rit-h summary::after{display:none}
+.kr-ob .w-rit-a{gap:12px!important}
+.kr-ob .w-rit-a .topt{min-height:56px!important;padding:12px 16px!important;border:2.5px solid #050B1E!important;border-radius:14px!important;background:#F7F1E1!important;color:#050B1E!important;font:600 16px/1.35 "Onest",sans-serif!important;box-shadow:3px 3px 0 #050B1E!important}
+.kr-ob .w-rit-a .topt:hover{transform:translate(-2px,-2px)}.kr-ob .w-rit-a .topt.right{background:#FFD84A!important}
+.kr-ob .w-reveal{text-align:center;color:#F7F1E1;background:none;border:0;box-shadow:none}.kr-ob .w-reveal .muted{color:#D8DDEB!important}
+.kr-ob .w-reveal h2{font-size:clamp(28px,8vw,46px)!important;color:#F7F1E1!important}
+.kr-ob .w-reveal .btn{min-height:54px;width:100%;margin-top:10px;border:2.5px solid #050B1E!important;border-radius:12px!important;background:#FFD84A!important;color:#050B1E!important;font:900 16px "Unbounded",sans-serif!important;box-shadow:4px 4px 0 #050B1E!important}
+.kr-ob .w-rit:has(.w-reveal)>:not(#wrBody){display:none!important}
+.w-rv-c{display:flex;align-items:center;justify-content:center;gap:22px;margin:16px 0}.w-rv-c .ml-pet{width:150px;height:150px;overflow:visible}
+.w-rv-c .w-crest.big{width:92px;height:92px;font-size:46px;margin:0}
+@media (prefers-reduced-motion:reduce){.kr-ob *{animation:none!important;transition:none!important}}
+.kr.kr-ob h2:focus,.kr.kr-ob h2:focus-visible{outline:0!important}
+.kr-ob .w-reveal .btn{display:flex;justify-content:center;align-items:center}
+.kr-ob .w-rit-a .topt::before{color:#3A4466!important;border-color:#8A97B8!important;background:#fff!important;opacity:1!important}
+.kr-ob .w-rit-a .topt .fx-key,.kr-ob .w-rit-a .topt kbd{color:#3A4466!important;border-color:#8A97B8!important;opacity:1!important}
+.kr a.wp-team{padding-left:26px;gap:26px}
+@media (max-width:760px){.wp-none .ob-teams{gap:16px;padding:4px;flex-wrap:nowrap}.wp-none .ob-teams .w-crest{width:46px;height:46px;font-size:23px}.kr a.wp-team{padding-left:24px;gap:24px}}
+html .kr.kr-ob .w-rit .w-rit-a .topt,html .kr.kr-ob .w-rit .w-rit-a .topt:hover,html .kr.kr-ob .w-rit .w-rit-a .topt:focus,html .kr.kr-ob .w-rit .w-rit-a .topt:active{background:#F7F1E1!important;color:#050B1E!important;border-color:#050B1E!important}
+html .kr.kr-ob .w-rit .w-rit-a .topt.right{background:#FFD84A!important}
