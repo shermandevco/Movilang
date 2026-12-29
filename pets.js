@@ -46,13 +46,20 @@
 
   /* ---------- види (доросла геометрія) ---------- */
   var DRAW = {
-    owl: function (d, m, big) { return {
-      back: '',
-      body: wings('#6e5238', 132) + blob(d, 50) +
-        '<path class="pe-ear" d="M64 76 L56 46 L84 68 Z" fill="' + d.c + '"/><path class="pe-ear r" d="M136 76 L144 46 L116 68 Z" fill="' + d.c + '"/>' +
-        [0, 1, 2].map(function (i) { return '<path d="M' + (88 + i * 12) + ' ' + (146 + (i % 2) * 6) + ' l4 4 l4 -4" stroke="#b89a70" stroke-width="2" fill="none"/>'; }).join('') +
-        el(100 - d.eyeDx, d.eyeY, 19, 19, '#f4e6c8') + el(100 + d.eyeDx, d.eyeY, 19, 19, '#f4e6c8') +
-        eyes(d, m, '#e8913a', big) + '<path d="M100 114 l-7 4 l7 12 l7 -12z" fill="#e8913a"/>' + feetOwl()
+    owl: function (d, m, big) {
+      var pl = function (x, y) { return '<path d="M' + (x - 6) + ' ' + y + ' q6 8 12 0" stroke="#c9a56f" stroke-width="3" fill="none" stroke-linecap="round"/>'; };
+      return {
+      back: '<path d="M84 172 L78 190 L100 182 L122 190 L116 172 Z" fill="#6e4a2c"/>',
+      body: '<path class="pe-ear" d="M58 92 Q50 62 54 44 Q74 52 88 66 Z" fill="#8a5c36"/><path class="pe-ear r" d="M142 92 Q150 62 146 44 Q126 52 112 66 Z" fill="#8a5c36"/>' +
+        '<path d="M100 58 C138 58 152 86 152 120 C152 158 132 182 100 182 C68 182 48 158 48 120 C48 86 62 58 100 58Z" fill="#a8744a"/>' +
+        '<path d="M100 122 C122 122 132 138 130 154 C128 170 116 178 100 178 C84 178 72 170 70 154 C68 138 78 122 100 122Z" fill="#f6e3bd"/>' +
+        pl(88, 146) + pl(112, 146) + pl(100, 156) + pl(88, 166) + pl(112, 166) +
+        '<g class="pe-wl"><path d="M52 104 C36 122 36 152 54 168 C66 156 68 128 62 108Z" fill="#7d5231"/><path d="M46 136 q8 6 16 2 M48 150 q7 5 13 1" stroke="#a8744a" stroke-width="3" fill="none" stroke-linecap="round"/></g>' +
+        '<g class="pe-wr"><path d="M148 104 C164 122 164 152 146 168 C134 156 132 128 138 108Z" fill="#7d5231"/><path d="M154 136 q-8 6 -16 2 M152 150 q-7 5 -13 1" stroke="#a8744a" stroke-width="3" fill="none" stroke-linecap="round"/></g>' +
+        el(80, d.eyeY, 25, 25, '#fbeed0') + el(120, d.eyeY, 25, 25, '#fbeed0') +
+        eyes({c:'#fbeed0', eyeY:d.eyeY, eyeDx:20}, m, '#ff9d2e', true) +
+        '<path d="M100 106 q-9 2 -9 8 q3 10 9 14 q6 -4 9 -14 q0 -6 -9 -8z" fill="#ff9d2e"/><path d="M93 114 q7 4 14 0" stroke="#c96f12" stroke-width="2" fill="none"/>' +
+        feet('#ff9d2e', 182)
     }; },
     wolf: function (d, m, big) { return {
       back: '<path class="pe-tail" d="M138 158 q40 -6 40 -48 q-2 -10 -10 -8 q6 26 -34 40z" fill="' + d.c + '"/><path class="pe-tail" d="M170 104 q-2 -10 -10 -8 q4 10 4 18z" fill="#eef1f6"/>',
@@ -181,18 +188,23 @@
       '<path d="M70 74 q8 -14 20 -18" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".45"/></g>';
   }
 
-  function svg(sp, stage, mood, o) {
+  /* голова зайнята капелюхом → вуха сови не стирчать; команда → шарф її кольору, якщо на шиї вільно */
+  var HAT = ['wizard', 'tophat', 'cowboy', 'cap', 'policecap', 'beanie', 'helmet', 'crown'], NECK = ['scarf', 'cloak', 'sweater', 'tie', 'bow', 'bowtie'];
+  function svg(sp, stage, mood, o, team) {
     var d = S[sp] || S.owl, inner = '', big = stage === 1, gold = stage === 3;
     if (stage === 0) inner = egg(d, mood);
     else {
       var p = DRAW[sp] || DRAW.owl, r = p(d, mood === 'new' ? 'happy' : mood, big);
-      var core = outfit(o, d, 'back') + r.back + '<g class="pe-breathe">' + r.body + (mood === 'happy' || mood === 'new' ? cheeks(d) : '') + outfit(o, d, 'front') + '</g>';
-      inner = stage === 1 ? '<g transform="translate(100 186) scale(.78) translate(-100 -186)">' + core + '</g>' : stage === 3 ? '<g transform="translate(100 186) scale(1.04) translate(-100 -186)">' + core + '</g>' : core;
+      var sc = team && !(o && NECK.indexOf(o.svg) > -1) ? outfit({svg:'scarf', col:team, col2:'#F7F1E1'}, d, 'front') : '';
+      var core = outfit(o, d, 'back') + r.back + '<g class="pe-breathe">' + r.body + (mood === 'happy' || mood === 'new' ? cheeks(d) : '') + sc + outfit(o, d, 'front') + '</g>';
+      inner = stage === 1 ? '<g transform="translate(100 186) scale(.78) translate(-100 -186)">' + core + '</g>' : core;
     }
-    var aura = gold ? '<g class="pe-halo"><circle cx="100" cy="112" r="88" fill="url(#pg' + sp + ')"/>' + [0, 1, 2, 3, 4, 5].map(function (i) { var a = i * Math.PI / 3; return '<path d="M' + (100 + Math.cos(a) * 84).toFixed(1) + ' ' + (112 + Math.sin(a) * 84).toFixed(1) + ' l2.5 5 l5.5 .8 l-4 3.8 l1 5.5 l-5 -2.6 l-5 2.6 l1 -5.5 l-4 -3.8 l5.5 -.8z" fill="#ffe28a"/>'; }).join('') + '</g>' : '';
-    return '<svg class="ml-pet" viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="pg' + sp + '"><stop offset="0" stop-color="#ffe28a" stop-opacity=".55"/><stop offset="1" stop-color="#ffe28a" stop-opacity="0"/></radialGradient></defs>' +
-      aura + el(100, 190, 46, 7, '#000', ' class="pe-shadow" opacity=".28"') + '<g class="pe-all m-' + mood + (gold ? ' gold' : '') + '">' + inner + '</g>' +
-      (mood === 'sleepy' && stage > 0 ? '<g class="pe-z"><text x="140" y="70" font-size="18" font-weight="700" fill="#cfd8ff">z</text><text x="152" y="54" font-size="13" font-weight="700" fill="#cfd8ff">z</text></g>' : '') + '</svg>';
+    var hat = sp === 'owl' && o && HAT.indexOf(o.svg) > -1 ? ' has-hat' : '';
+    /* легендарна форма: зубчаста жовта печатка позаду, а не зірки по колу */
+    var seal = ''; if (gold) { for (var i = 0; i < 48; i++) { var a = i * Math.PI / 24, R = i % 2 ? 84 : 95; seal += (i ? 'L' : 'M') + (100 + Math.cos(a) * R).toFixed(1) + ' ' + (112 + Math.sin(a) * R).toFixed(1); } seal = '<path class="pe-seal" d="' + seal + 'Z"/>'; }
+    return '<svg class="ml-pet' + hat + '" viewBox="0 0 200 200" aria-hidden="true">' + seal +
+      '<g class="pe-all m-' + mood + (gold ? ' gold' : '') + '"><g class="pe-o1">' + inner + '</g><g class="pe-o2">' + inner + '</g><g class="pe-o3">' + inner + '</g>' + inner + '</g>' +
+      (mood === 'sleepy' && stage > 0 ? '<g class="pe-z"><path d="M150 52 h16 l-16 18 h16 M172 32 h11 l-11 12 h11" stroke="#050B1E" stroke-width="10"/><path d="M150 52 h16 l-16 18 h16 M172 32 h11 l-11 12 h11" stroke="#F7F1E1" stroke-width="4.5"/></g>' : '') + '</svg>';
   }
   window.MLPET = {svg:svg, species:Object.keys(S)};
 })();

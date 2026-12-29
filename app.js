@@ -3501,7 +3501,7 @@ function viewWorld(cid, tab) {
     (r[2] || []).forEach(function (p) { done[p.lesson_id] = p; });
     return wFaction(c).then(function (f) {
       var F = f && W.factions[f], pts = wPoints(ls, done);
-      var EC = ecoOf(c); window.ECO_LASTC = c; var tabs = [['me', tx({uk:'Мій світ', pl:'Mój świat', en:'My world'})]].concat(EC ? [['pet', '🐾 ' + tx({uk:'Спутник', pl:'Towarzysz', en:'Companion'})], ['shop', '🛍️ ' + tx({uk:'Лавка', pl:'Sklep', en:'Shop'})]] : []).concat([['rank', '🏆 ' + wl(W.standings)], ['cards', W.cardIcon + ' ' + wl(W.collection)], ['journal', W.journal.icon + ' ' + wl(W.journal.title)]]);
+      var EC = ecoOf(c); window.ECO_LASTC = c; window.ECO_TEAM = EC && F ? {E:EC, col:F.color, F:F} : null; var tabs = [['me', tx({uk:'Мій світ', pl:'Mój świat', en:'My world'})]].concat(EC ? [['pet', '🐾 ' + tx({uk:'Спутник', pl:'Towarzysz', en:'Companion'})], ['shop', '🛍️ ' + tx({uk:'Лавка', pl:'Sklep', en:'Shop'})]] : []).concat([['rank', '🏆 ' + wl(W.standings)], ['cards', W.cardIcon + ' ' + wl(W.collection)], ['journal', W.journal.icon + ' ' + wl(W.journal.title)]]);
       var nDoneW = ls.filter(function (l) { return done[l.id]; }).length, bossW = ls.filter(wIsBoss), nCardsW = bossW.filter(function (l) { return done[l.id]; }).length;
       var artW = POSTER_ART.indexOf(c.slug) > -1 ? 'assets/posters/' + c.slug + '.webp?v=3' : '', quiet = window.WX_LAST === c.id;
       var TI = {me:'🗺️', pet:'🐾', shop:'🛍️', rank:'🏆', cards:W.cardIcon, journal:W.journal.icon};
@@ -3512,13 +3512,13 @@ function viewWorld(cid, tab) {
           '<div class="wx-hin"><div class="wx-crest">' + (F ? wCrest(F, true) : '<span class="w-crest big wx-q">' + esc(W.ritual.icon) + '</span>') + '<span class="wx-orbit"></span></div>' +
             '<div class="wx-ht"><span class="wx-k">' + tx({uk:'Ігровий світ', pl:'Świat gry', en:'Game world'}) + '</span><h1>' + esc(tr(c, 'title')) + '</h1>' +
             (F ? '<p class="wx-f"><b>' + esc(wl(F)) + '</b><span>' + esc(wl(F.motto)) + '</span></p>' : '<p class="wx-f"><span>' + esc(wl(W.ritual.title)) + '</span></p>') + '</div>' +
-            (EC && USER ? '<a class="wx-pet" id="wxPet" href="#/world/' + esc(c.id) + '/pet" aria-label="' + esc(wl(EC.pet.name)) + '"></a>' : '') + '</div>' +
+            '</div>' + (EC && USER && tab !== 'pet' ? '<a class="wx-pet" id="wxPet" href="#/world/' + esc(c.id) + '/pet"></a>' : '') +
           (F ? '<div class="wx-stats">' +
             '<div><b data-n="' + pts + '">' + (quiet ? pts : 0) + '</b><span>' + esc(W.points.icon + ' ' + wl(W.points)) + '</span></div>' +
             '<div><b data-n="' + nDoneW + '" data-s="/' + ls.length + '">' + (quiet ? nDoneW + '/' + ls.length : '0/' + ls.length) + '</b><span>📚 ' + tx({uk:'уроків', pl:'lekcji', en:'lessons'}) + '</span></div>' +
             '<div><b data-n="' + nCardsW + '" data-s="/' + bossW.length + '">' + (quiet ? nCardsW + '/' + bossW.length : '0/' + bossW.length) + '</b><span>' + esc(W.cardIcon + ' ' + wl(W.collection)) + '</span></div>' +
             '<div id="wRank"><b>…</b><span>🏅 ' + tx({uk:'місце', pl:'miejsce', en:'rank'}) + '</span></div>' +
-            (EC && USER ? '<div id="wxCoins" style="--cc:' + esc(EC.cur.color) + '"><b>…</b><span>' + esc(EC.cur.icon + ' ' + wl(EC.cur.name)) + '</span></div>' : '') + '</div>' : '') +
+            (EC && USER ? '<div id="wxCoins" style="--cc:' + esc(EC.cur.color) + '"><b>…</b><span>' + ecoIco(EC) + ' ' + esc(wl(EC.cur.name)) + '</span></div>' : '') + '</div>' : '') +
         '</section>' +
         '<nav class="wx-tabs"><div class="wx-tabs-in">' + tabs.map(function (x) { var lbl = String(x[1]).replace(/^\S+\s/, function (m) { return /[A-Za-zА-Яа-яІіЇїЄєҐґĄąĆćĘęŁłŃńÓóŚśŹźŻż]/.test(m) ? m : ''; }); return '<a href="#/world/' + esc(c.id) + '/' + x[0] + '" data-t="' + x[0] + '" class="' + (x[0] === tab ? 'on' : '') + '"><span class="wx-ti">' + esc(TI[x[0]] || '') + '</span><span>' + esc(lbl) + '</span></a>'; }).join('') + '<i class="wx-ind"></i></div></nav>' +
         '<div id="wBody" class="wx-body" data-tab="' + esc(tab) + '"></div></div>';
@@ -3591,7 +3591,8 @@ function wxInit(c, EC, quiet) {
   if (EC && USER) ecoState(c).then(function (s) {
     var pe = document.getElementById('wxPet'), co = document.querySelector('#wxCoins b');
     if (!s) { if (pe) pe.remove(); if (co) co.parentNode.remove(); return; }
-    if (pe) pe.innerHTML = ecoPet(EC, s) + '<small>' + tx({uk:'рів. ', pl:'poz. ', en:'lvl '}) + ecoLevel(s.xp) + '</small>';
+    if (pe) { var TM = window.ECO_TEAM && ECO_TEAM.E === EC ? ECO_TEAM.F : null;
+      pe.innerHTML = ecoPet(EC, {xp:s.xp, equipped:s.equipped, mood:s.mood === 'sleepy' ? 'happy' : s.mood}) + '<span class="wx-say"><small>' + (TM ? tx({uk:'Талісман команди', pl:'Maskotka drużyny', en:'Team mascot'}) + ' ' + esc(wl(TM)) : tx({uk:'Твій спутник', pl:'Twój towarzysz', en:'Your companion'})) + '</small><b>' + esc(wl(EC.pet.name)) + '</b><em>' + tx({uk:'рівень ', pl:'poziom ', en:'level '}) + ecoLevel(s.xp) + '</em></span>'; }
     if (co) { if (s.admin) co.textContent = '∞'; else if (quiet) co.textContent = s.coins; else ecoCount(co, 0, s.coins, 1000); }
   });
   /* легкий паралакс фону героя */
@@ -3616,8 +3617,9 @@ function ecoState(c, force) {
   return rpc('eco_state', {p_course:c.id}).then(function (s) { ECO_ST[c.id] = {t:Date.now(), s:s}; return s; }).catch(function () { return null; });
 }
 function ecoPut(c, s) { if (s) ECO_ST[c.id] = {t:Date.now(), s:s}; }
+function ecoIco(E) { return E.cur.icon === '🪙' ? '<svg class="eco-coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#FFD84A" stroke="#050B1E" stroke-width="2"/><circle cx="12" cy="12" r="6.4" fill="none" stroke="#C8901A" stroke-width="1.6"/><path d="M12 8l1.2 2.6 2.8.3-2.1 1.9.6 2.8-2.5-1.4-2.5 1.4.6-2.8L8 10.9l2.8-.3z" fill="#C8901A"/></svg>' : esc(E.cur.icon); }
 function ecoItem(E, id) { return E.items.filter(function (i) { return i.id === id; })[0]; }
-function ecoCur(E, n, cls) { return '<span class="eco-c' + (cls ? ' ' + cls : '') + '" style="--cc:' + esc(E.cur.color) + '"><i>' + esc(E.cur.icon) + '</i><b>' + (n == null ? '…' : n) + '</b></span>'; }
+function ecoCur(E, n, cls) { return '<span class="eco-c' + (cls ? ' ' + cls : '') + '" style="--cc:' + esc(E.cur.color) + '"><i>' + ecoIco(E) + '</i><b>' + (n == null ? '…' : n) + '</b></span>'; }
 var ECO_KIND = {
   hint: {g:'use', t:{uk:'Прибирає половину неправильних варіантів у завданні з вибором.', pl:'Usuwa połowę błędnych odpowiedzi w zadaniu z wyborem.', en:'Removes half of the wrong options in a choice task.'}},
   freeze: {g:'use', t:{uk:'Рятує серію: якщо пропустиш один день, вона не згорить.', pl:'Ratuje serię: jeden opuszczony dzień jej nie zgasi.', en:'Saves your streak if you miss one day.'}},
@@ -3629,16 +3631,15 @@ var ECO_KIND = {
   sticker: {g:'look', t:{uk:'Набір стікерів для чатів із героями.', pl:'Zestaw naklejek do czatów z bohaterami.', en:'A sticker pack for character chats.'}}
 };
 function ecoMoodTxt(E, m) {
-  var n = wl(E.pet.name);
-  return m === 'happy' ? tx({uk:n + ' щасливий і чекає на новий урок.', pl:n + ' jest szczęśliwy i czeka na lekcję.', en:n + ' is happy and waiting for a lesson.'})
-    : m === 'sad' ? tx({uk:n + ' сумує: ти давно не заходив. Один урок — і настрій повернеться.', pl:n + ' tęskni: dawno cię nie było. Jedna lekcja i humor wróci.', en:n + ' misses you. One lesson and the mood comes back.'})
-    : m === 'sleepy' ? tx({uk:n + ' заснув, чекаючи на тебе. Розбуди його уроком!', pl:n + ' zasnął, czekając na ciebie. Obudź go lekcją!', en:n + ' fell asleep waiting for you. Wake it up with a lesson!'})
-    : tx({uk:'Пройди урок — і ' + n + ' вилупиться.', pl:'Ukończ lekcję, a ' + n + ' się wykluje.', en:'Finish a lesson and your ' + n + ' will hatch.'});
+  return m === 'happy' ? tx({uk:'Настрій чудовий. Час на нову сцену!', pl:'Humor świetny. Czas na nową scenę!', en:'In a great mood. Time for a new scene!'})
+    : m === 'sad' ? tx({uk:'Сумує без тебе. Один урок, і настрій повернеться.', pl:'Tęskni za tobą. Jedna lekcja i humor wróci.', en:'Misses you. One lesson and the mood comes back.'})
+    : m === 'sleepy' ? tx({uk:'Дрімає, поки тебе немає. Торкнись, щоб розбудити.', pl:'Drzemka podczas twojej nieobecności. Dotknij, aby obudzić.', en:'Dozed off while you were away. Tap to wake up.'})
+    : tx({uk:'Пройди урок, і з яйця хтось вилупиться.', pl:'Ukończ lekcję, a coś się wykluje.', en:'Finish a lesson and the egg will hatch.'});
 }
 function ecoPet(E, s, big, forceStage) {
   var xp = s ? s.xp : 0, lv = ecoLevel(xp), st = forceStage != null ? forceStage : ecoStage(lv), mood = s ? s.mood : 'new', eq = (s && s.equipped) || {}, out = eq.outfit && ecoItem(E, eq.outfit);
   if (mood === 'new' && xp > 0) mood = 'happy';
-  if (window.MLPET && E.pet.sp) return '<div class="eco-pet st' + st + ' m-' + mood + (big ? ' big' : '') + '" style="--aura:' + esc(E.pet.aura) + '"><div class="ep-aura"></div>' + MLPET.svg(E.pet.sp, st, mood, st > 0 ? out : null) + '</div>';
+  if (window.MLPET && E.pet.sp) return '<div class="eco-pet st' + st + ' m-' + mood + (big ? ' big' : '') + '" style="--aura:' + esc(E.pet.aura) + '"><div class="ep-aura"></div>' + MLPET.svg(E.pet.sp, st, mood, st > 0 ? out : null, window.ECO_TEAM && ECO_TEAM.E === E ? ECO_TEAM.col : '') + '</div>';
   return '<div class="eco-pet st' + st + ' m-' + mood + (big ? ' big' : '') + '" style="--aura:' + esc(E.pet.aura) + '"><div class="ep-aura"></div><div class="ep-body"><span class="ep-e">' + esc(E.pet.stages[st]) + '</span></div><div class="ep-shadow"></div></div>';
 }
 function ecoXpBar(s) { var n = ecoNext(s ? s.xp : 0); return '<div class="eco-xp"><div class="eco-xp-t"><b>' + tx({uk:'Рівень ', pl:'Poziom ', en:'Level '}) + n.lv + '</b><small>' + (n.need ? tx({uk:'ще ', pl:'jeszcze ', en:''}) + n.need + ' XP' + tx({uk:' до наступного', pl:' do następnego', en:' to next'}) : tx({uk:'максимум!', pl:'maksimum!', en:'max!'})) + '</small></div><div class="eco-xp-b"><i style="width:' + n.pct + '%"></i></div></div>'; }
@@ -3651,7 +3652,7 @@ function ecoBurst(from, to, icon, n) {
   if (!from || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var a = from.getBoundingClientRect(), b = to ? to.getBoundingClientRect() : {left:innerWidth - 60, top:20, width:0, height:0};
   for (var i = 0; i < Math.min(14, Math.max(4, n)); i++) (function (i) {
-    var s = document.createElement('span'); s.className = 'eco-fly'; s.textContent = icon; document.body.appendChild(s);
+    var s = document.createElement('span'); s.className = 'eco-fly'; if (icon === '🪙') s.innerHTML = ecoIco({cur:{icon:icon}}); else s.textContent = icon; document.body.appendChild(s);
     var x0 = a.left + a.width / 2, y0 = a.top + a.height / 2, dx = (Math.random() - .5) * 160, dy = -60 - Math.random() * 90;
     s.style.left = x0 + 'px'; s.style.top = y0 + 'px';
     var anim = s.animate([{transform:'translate(-50%,-50%) scale(.4)', opacity:0}, {transform:'translate(calc(-50% + ' + dx + 'px),calc(-50% + ' + dy + 'px)) scale(1.15)', opacity:1, offset:.35},
@@ -3678,12 +3679,12 @@ function ecoLevelUp(E, s, lv0) {
 function ecoReward(extra, c, l) {
   var E = ecoOf(c); if (!E || !extra || !USER || !SB()) return;
   var el = document.createElement('div'); el.className = 'eco-gain'; el.style.setProperty('--cc', E.cur.color); extra.prepend(el);
-  el.innerHTML = '<div class="eco-gain-in"><span class="eco-spin">' + esc(E.cur.icon) + '</span><span class="muted small">' + tx({uk:'Рахуємо нагороду…', pl:'Liczymy nagrodę…', en:'Counting your reward…'}) + '</span></div>';
+  el.innerHTML = '<div class="eco-gain-in"><span class="eco-spin">' + ecoIco(E) + '</span><span class="muted small">' + tx({uk:'Рахуємо нагороду…', pl:'Liczymy nagrodę…', en:'Counting your reward…'}) + '</span></div>';
   rpc('eco_claim_lesson', {p_lesson:l.id}).then(function (r) {
     var LBL = {lesson:tx({uk:'урок', pl:'lekcja', en:'lesson'}), boost:'×2 ' + tx({uk:'бонус', pl:'bonus', en:'boost'}), day:tx({uk:'день серії', pl:'dzień serii', en:'streak day'}), streak:'🔥 ' + tx({uk:'серія', pl:'seria', en:'streak'}), freeze:tx({uk:'заморозка врятувала серію', pl:'zamrożenie uratowało serię', en:'freeze saved your streak'})};
     var parts = (r.parts || []).map(function (p) { return '<span class="eco-chip k-' + esc(p.k) + '">' + (p.a ? '+' + p.a + ' ' : '❄️ ') + esc(LBL[p.k] || p.k) + (p.k === 'lesson' && p.boss ? ' · ' + tx({uk:'бос', pl:'boss', en:'boss'}) : '') + (p.k === 'streak' && p.n ? ' · ' + p.n : '') + '</span>'; }).join('');
     ECO_ST[c.id] = null;
-    el.innerHTML = '<div class="eco-gain-in">' + (r.gain ? '<div class="eco-big"><span class="eco-spin">' + esc(E.cur.icon) + '</span><b>+<span id="ecoN">0</span></b><small>' + esc(wl(E.cur.name)) + '</small></div>' :
+    el.innerHTML = '<div class="eco-gain-in">' + (r.gain ? '<div class="eco-big"><span class="eco-spin">' + ecoIco(E) + '</span><b>+<span id="ecoN">0</span></b><small>' + esc(wl(E.cur.name)) + '</small></div>' :
       '<div class="eco-big done"><small>' + tx({uk:'Нагороду за цей урок уже отримано. Покращ результат — і отримаєш доплату.', pl:'Nagroda za tę lekcję już odebrana. Popraw wynik, by dostać dopłatę.', en:'You already got this lesson\'s reward. Beat your score to earn more.'}) + '</small></div>') +
       (parts ? '<div class="eco-chips">' + parts + '</div>' : '') +
       '<a class="eco-mini" href="#/world/' + esc(c.id) + '/pet">' + ecoPet(E, {xp:r.xp, mood:'happy', level:r.level}) + '<div>' + ecoXpBar({xp:r.xp}) + '<div class="row eco-mini-r"><span>' + ecoCur(E, r.coins, '') + '</span><span class="muted small">' + tx({uk:'Лавка й спутник →', pl:'Sklep i towarzysz →', en:'Shop & companion →'}) + '</span></div></div></a></div>';
@@ -3703,7 +3704,7 @@ function ecoBuy(c, E, id, btn) {
   return rpc('eco_buy', {p_course:c.id, p_item:id}).then(function (s) {
     ecoPut(c, s);
     var card = btn && btn.closest('.eco-item'); if (card) { card.classList.remove('eco-pop'); void card.offsetWidth; card.classList.add('eco-pop'); }
-    toast(esc(it.icon + ' ' + wl(it.name)) + ' — ' + tx({uk:'твоє!', pl:'twoje!', en:'yours!'}) + (s.cashback ? ' ' + tx({uk:'Повернення ', pl:'Zwrot ', en:'Cashback '}) + '+' + s.cashback + ' ' + esc(E.cur.icon) : ''));
+    toast(esc(it.icon + ' ' + wl(it.name)) + ' — ' + tx({uk:'твоє!', pl:'twoje!', en:'yours!'}) + (s.cashback ? ' ' + tx({uk:'Повернення ', pl:'Zwrot ', en:'Cashback '}) + '+' + s.cashback + ' ' + ecoIco(E) : ''));
     return s;
   }).catch(function (e) {
     if (btn) btn.disabled = false;
@@ -3729,7 +3730,7 @@ function ecoTab(body, tab, c, W, F, ls, done) {
   if (!E) { body.innerHTML = '<div class="empty">' + tx({uk:'Для цього курсу лавки ще немає.', pl:'Ten kurs nie ma jeszcze sklepu.', en:'No shop for this course yet.'}) + '</div>'; return; }
   if (!USER) { body.innerHTML = '<div class="empty">' + tx({uk:'Увійди, щоб збирати ', pl:'Zaloguj się, aby zbierać ', en:'Log in to collect '}) + esc(wl(E.cur.name)) + '. <a href="#/login">' + t('Увійди') + '</a></div>'; return; }
   body.style.setProperty('--cc', E.cur.color);
-  body.innerHTML = '<div class="eco-load"><span class="eco-spin">' + esc(E.cur.icon) + '</span></div>';
+  body.innerHTML = '<div class="eco-load"><span class="eco-spin">' + ecoIco(E) + '</span></div>';
   ecoState(c, true).then(function (s) {
     if (!s) { body.innerHTML = '<div class="empty">' + tx({uk:'Лавка тимчасово недоступна.', pl:'Sklep chwilowo niedostępny.', en:'The shop is unavailable right now.'}) + '</div>'; return; }
     (tab === 'shop' ? ecoShop : ecoPetTab)(body, c, E, W, F, s, ls, done);
@@ -3737,7 +3738,7 @@ function ecoTab(body, tab, c, W, F, ls, done) {
   });
 }
 function ecoHead(c, E, s) {
-  return '<div class="eco-wallet' + (s.admin ? ' adm' : '') + '" style="--cc:' + esc(E.cur.color) + '"><div class="eco-w-l"><span class="eco-w-i">' + esc(E.cur.icon) + '</span><div><b id="ecoBal">' + (s.admin ? '∞' : s.coins) + '</b><small>' + esc(wl(E.cur.name)) + '</small></div></div>' +
+  return '<div class="eco-wallet' + (s.admin ? ' adm' : '') + '" style="--cc:' + esc(E.cur.color) + '"><div class="eco-w-l"><span class="eco-w-i">' + ecoIco(E) + '</span><div><b id="ecoBal">' + (s.admin ? '∞' : s.coins) + '</b><small>' + esc(wl(E.cur.name)) + '</small></div></div>' +
     '<div class="eco-w-r"><span title="' + esc(tx({uk:'Зароблено всього', pl:'Zarobione łącznie', en:'Earned in total'})) + '">↑ ' + s.earned + '</span><span title="' + esc(tx({uk:'Витрачено', pl:'Wydane', en:'Spent'})) + '">↓ ' + s.spent + '</span>' +
     ((s.inv && s.inv.hint) ? '<span>💡 ' + s.inv.hint + '</span>' : '') + ((s.inv && s.inv.freeze) ? '<span>❄️ ' + s.inv.freeze + '</span>' : '') + (s.boost ? '<span>×2 · ' + s.boost + '</span>' : '') + '</div></div>';
 }
@@ -3761,16 +3762,16 @@ function ecoShop(body, c, E, W, F, s) {
     var prev = it.kind === 'theme' ? '<span class="eco-prev th" style="background:' + esc(it.bg) + '">' + esc(it.icon) + '</span>' : it.kind === 'frame' ? '<span class="eco-prev fr" style="--ring:' + esc(it.ring) + '">' + esc(F ? F.icon : it.icon) + '</span>' :
       it.kind === 'sticker' ? '<span class="eco-prev st">' + it.pack.slice(0, 4).map(esc).join('') + '</span>' : it.kind === 'outfit' && window.MLPET && E.pet.sp ? '<span class="eco-prev pet">' + ecoPet(E, {xp:Math.max(s.xp, 400), mood:'happy', equipped:{outfit:it.id}}) + '</span>' : '<span class="eco-prev">' + esc(it.icon) + '</span>';
     var btn = has ? (it.kind === 'sticker' ? '<span class="eco-own">✓ ' + tx({uk:'У чатах', pl:'W czatach', en:'In chats'}) + '</span>' : '<button type="button" class="btn btn-sm ' + (on ? 'btn-ghost' : 'btn-red') + '" data-eq="' + esc(it.id) + '" data-slot="' + esc(it.kind) + '">' + (on ? tx({uk:'Зняти', pl:'Zdejmij', en:'Unequip'}) : tx({uk:'Надіти', pl:'Załóż', en:'Equip'})) + '</button>')
-      : '<button type="button" class="btn btn-sm eco-buy' + (poor ? ' poor' : '') + '" data-buy="' + esc(it.id) + '"' + (poor ? ' title="' + esc(tx({uk:'Не вистачає ', pl:'Brakuje ', en:'Short by '}) + (it.price - s.coins)) + '"' : '') + '>' + esc(E.cur.icon) + ' ' + it.price + '</button>';
+      : '<button type="button" class="btn btn-sm eco-buy' + (poor ? ' poor' : '') + '" data-buy="' + esc(it.id) + '"' + (poor ? ' title="' + esc(tx({uk:'Не вистачає ', pl:'Brakuje ', en:'Short by '}) + (it.price - s.coins)) + '"' : '') + '>' + ecoIco(E) + ' ' + it.price + '</button>';
     return '<div class="eco-item k-' + esc(it.kind) + (on ? ' on' : '') + (has ? ' has' : '') + '">' + prev + '<div class="eco-it"><b>' + esc(wl(it.name)) + '</b><small>' + esc(tx(k.t)) + '</small></div><div class="eco-ib">' + (cnt ? '<span class="eco-cnt">×' + cnt + '</span>' : '') + btn + '</div></div>';
   }
   var grp = function (g) { return E.items.filter(function (i) { return ECO_KIND[i.kind].g === g; }).map(card).join(''); };
-  body.innerHTML = ecoHead(c, E, s) + ecoAdminBar(s) +
+  body.innerHTML = ecoHead(c, E, s) +
     '<div class="eco-twist"><span>' + esc(E.twist.icon) + '</span><div><small>' + tx({uk:'Особливість економіки курсу', pl:'Cecha ekonomii kursu', en:'This course\'s economy'}) + '</small><b>' + esc(wl(E.twist.name)) + '</b><p>' + esc(wl(E.twist.text)) + '</p></div></div>' +
     '<h3 class="w-h">' + tx({uk:'Корисне', pl:'Przydatne', en:'Useful'}) + '</h3><div class="eco-grid">' + grp('use') + '</div>' +
     '<h3 class="w-h">' + tx({uk:'Оформлення', pl:'Wygląd', en:'Looks'}) + '</h3><div class="eco-grid">' + grp('look') + '</div>' +
     '<h3 class="w-h">' + tx({uk:'Для спутника', pl:'Dla towarzysza', en:'For your companion'}) + '</h3><div class="eco-grid">' + grp('pet') + '</div>' +
-    '<details class="eco-how"><summary>' + tx({uk:'Як заробити ', pl:'Jak zarobić ', en:'How to earn '}) + esc(wl(E.cur.name)) + '</summary>' + ecoEarnList(E) + '<p class="small muted">' + tx({uk:'Монети рахує сервер і не продаються за гроші — лише за навчання.', pl:'Monety liczy serwer i nie można ich kupić za pieniądze — tylko za naukę.', en:'Coins are counted on the server and can\'t be bought — only earned by learning.'}) + '</p></details>';
+    '<details class="eco-how"><summary>' + tx({uk:'Як заробити ', pl:'Jak zarobić ', en:'How to earn '}) + esc(wl(E.cur.name)) + '</summary>' + ecoEarnList(E) + '<p class="small muted">' + tx({uk:'Монети рахує сервер і не продаються за гроші — лише за навчання.', pl:'Monety liczy serwer i nie można ich kupić za pieniądze — tylko za naukę.', en:'Coins are counted on the server and can\'t be bought — only earned by learning.'}) + '</p></details>' + ecoAdminBar(s);
   ecoAdminBind(body, c, function (ns) { ecoShop(body, c, E, W, F, ns); applyEcoTheme(c); });
   body.querySelectorAll('[data-buy]').forEach(function (b) { b.onclick = function () {
     var it = ecoItem(E, b.dataset.buy); if (!s.admin && s.coins < it.price) { b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); toast(tx({uk:'Не вистачає ', pl:'Brakuje ', en:'You need '}) + (it.price - s.coins) + ' ' + E.cur.icon, 'err'); return; }
@@ -3786,25 +3787,24 @@ function ecoPetTab(body, c, E, W, F, s, ls, done) {
   var lv = ecoLevel(s.xp), st = ecoStage(lv), food = E.items.filter(function (i) { return i.kind === 'food'; })[0], w = st >= 1 ? ecoWord(ls, done) : null;
   var outs = E.items.filter(function (i) { return i.kind === 'outfit' && (s.owned || []).indexOf(i.id) > -1; }), eq = (s.equipped || {}).outfit;
   var fedAgo = s.fed_at ? (Date.now() - new Date(s.fed_at).getTime()) / 3600000 : 99;
-  body.innerHTML = ecoHead(c, E, s) + ecoAdminBar(s) +
-    '<div class="eco-home" style="--aura:' + esc(E.pet.aura) + '"><div class="eco-stage">' + ecoPet(E, s, true) +
+  body.innerHTML = '<div class="eco-home" style="--aura:' + esc(E.pet.aura) + '"><div class="eco-stage">' + ecoPet(E, s, true) +
       (w ? '<div class="eco-talk"><small>' + esc(wl(E.pet.talk)) + '</small><b>' + esc(w.w) + '</b><span class="muted small">' + esc(wordMeaning(w)) + '</span></div>' : '') + '</div>' +
-    '<div class="eco-pinfo"><small class="muted">' + tx({uk:'Твій спутник', pl:'Twój towarzysz', en:'Your companion'}) + '</small><h3>' + esc(wl(E.pet.name)) + '</h3>' + ecoXpBar(s) +
+    '<div class="eco-pinfo"><small class="muted">' + (window.ECO_TEAM ? tx({uk:'Талісман команди', pl:'Maskotka drużyny', en:'Team mascot'}) + ' ' + esc(wl(ECO_TEAM.F)) : tx({uk:'Твій спутник', pl:'Twój towarzysz', en:'Your companion'})) + '</small><h3>' + esc(wl(E.pet.name)) + '</h3>' + ecoXpBar(s) +
       '<p class="eco-mood">' + esc(ecoMoodTxt(E, s.xp > 0 && s.mood === 'new' ? 'happy' : s.mood)) + '</p>' +
-      (food ? '<button type="button" class="btn btn-red eco-feed" id="ecoFeed"' + (!s.admin && s.coins < food.price ? ' disabled' : '') + '>' + esc(food.icon) + ' ' + tx({uk:'Нагодувати', pl:'Nakarm', en:'Feed'}) + ' · ' + esc(E.cur.icon) + ' ' + food.price + ' <small>+' + (E.rules.food_xp || 20) + ' XP</small></button>' : '') +
-      (fedAgo < 12 ? '<p class="small muted">' + tx({uk:'Нещодавно поїв — дякує!', pl:'Niedawno jadł — dziękuje!', en:'Recently fed — thank you!'}) + '</p>' : '') + '</div></div>' +
+      (food ? '<button type="button" class="btn btn-red eco-feed" id="ecoFeed"' + (!s.admin && s.coins < food.price ? ' disabled' : '') + '>' + esc(food.icon) + ' ' + tx({uk:'Нагодувати', pl:'Nakarm', en:'Feed'}) + ' · ' + ecoIco(E) + ' ' + food.price + ' <small>+' + (E.rules.food_xp || 20) + ' XP</small></button>' : '') +
+      (fedAgo < 12 ? '<p class="small muted">' + tx({uk:'Нещодавно поїв — дякує!', pl:'Niedawno jadł — dziękuje!', en:'Recently fed — thank you!'}) + '</p>' : '') + '</div></div>' + ecoHead(c, E, s) +
     '<h3 class="w-h">' + tx({uk:'Шлях еволюції', pl:'Ścieżka ewolucji', en:'Evolution path'}) + '</h3><div class="eco-path">' + [1, 3, 6, 10].map(function (L, i) {
       return '<div class="eco-step' + (st >= i ? ' got' : '') + (st === i ? ' now' : '') + '"><span class="eco-step-p">' + (i <= st ? ecoPet(E, {xp:s.xp, mood:'happy', equipped:{}}, false, i) : '<i class="eco-lock">?</i>') + '</span><b>' + tx({uk:'Рівень ', pl:'Poziom ', en:'Level '}) + L + '</b><small>' + [tx({uk:'Народження', pl:'Narodziny', en:'Birth'}), tx({uk:'Говорить слова дня', pl:'Mówi słowa dnia', en:'Says words of the day'}), tx({uk:'Доросла форма', pl:'Dorosła forma', en:'Adult form'}), tx({uk:'Легендарна форма', pl:'Legendarna forma', en:'Legendary form'})][i] + '</small></div>';
     }).join('') + '</div>' +
     '<h3 class="w-h">' + tx({uk:'Гардероб', pl:'Garderoba', en:'Wardrobe'}) + '</h3>' + (outs.length ? '<div class="eco-wardrobe">' + outs.map(function (o) { return '<button type="button" class="eco-wear' + (eq === o.id ? ' on' : '') + '" data-wear="' + esc(o.id) + '"><span class="eco-wear-p">' + ecoPet(E, {xp:Math.max(s.xp, 100), mood:'happy', equipped:{outfit:o.id}}) + '</span><small>' + esc(wl(o.name)) + '</small></button>'; }).join('') + '</div>'
-      : '<p class="muted">' + tx({uk:'Поки порожньо. Одяг для спутника — у ', pl:'Na razie pusto. Stroje są w ', en:'Empty for now. Outfits are in the '}) + '<a href="#/world/' + esc(c.id) + '/shop">' + tx({uk:'лавці', pl:'sklepie', en:'shop'}) + '</a>.' + (st < 1 ? ' ' + tx({uk:'Одяг видно з 3-го рівня.', pl:'Strój widać od 3. poziomu.', en:'Outfits show from level 3.'}) : '') + '</p>');
+      : '<p class="muted">' + tx({uk:'Поки порожньо. Одяг для спутника — у ', pl:'Na razie pusto. Stroje są w ', en:'Empty for now. Outfits are in the '}) + '<a href="#/world/' + esc(c.id) + '/shop">' + tx({uk:'лавці', pl:'sklepie', en:'shop'}) + '</a>.' + (st < 1 ? ' ' + tx({uk:'Одяг видно з 3-го рівня.', pl:'Strój widać od 3. poziomu.', en:'Outfits show from level 3.'}) : '') + '</p>') + ecoAdminBar(s);
   ecoAdminBind(body, c, function (ns) { ecoPetTab(body, c, E, W, F, ns, ls, done); });
   var fb = body.querySelector('#ecoFeed'); if (fb) fb.onclick = function () {
     var pet = body.querySelector('.eco-stage .eco-pet'), lv0 = ecoLevel(s.xp), fly = document.createElement('span'); fly.className = 'eco-food'; fly.textContent = food.icon; body.querySelector('.eco-stage').appendChild(fly);
     ecoBuy(c, E, food.id, fb).then(function (ns) { pet.classList.add('eat'); setTimeout(function () { fly.remove(); ecoPetTab(body, c, E, W, F, ns, ls, done); if (ns.level > lv0) ecoLevelUp(E, ns, lv0); }, 1100); }).catch(function () { fly.remove(); });
   };
   body.querySelectorAll('[data-wear]').forEach(function (b) { b.onclick = function () { var off = eq === b.dataset.wear; rpc('eco_equip', {p_course:c.id, p_slot:'outfit', p_item:off ? '' : b.dataset.wear}).then(function (ns) { ecoPut(c, ns); ecoPetTab(body, c, E, W, F, ns, ls, done); }).catch(function () {}); }; });
-  body.querySelector('.eco-stage .eco-pet').onclick = function () { var p = this; p.classList.remove('pat'); void p.offsetWidth; p.classList.add('pat'); };
+  body.querySelector('.eco-stage .eco-pet').onclick = function () { var p = this; if (p.classList.contains('m-sleepy')) { var h = document.createElement('div'); h.innerHTML = ecoPet(E, {xp:s.xp, equipped:s.equipped, mood:'happy'}, true); p.innerHTML = h.firstChild.innerHTML; p.classList.remove('m-sleepy'); p.classList.add('m-happy'); var mt = body.querySelector('.eco-mood'); if (mt) mt.textContent = ecoMoodTxt(E, 'happy'); } p.classList.remove('pat'); void p.offsetWidth; p.classList.add('pat'); };
 }
 /* кубок місяця (вкладка рейтингу) */
 function ecoCupHtml(c, W, f) {
@@ -3815,8 +3815,8 @@ function ecoCupHtml(c, W, f) {
     var d = new Date(), end = new Date(d.getFullYear(), d.getMonth() + 1, 1), left = Math.ceil((end - d) / 86400000);
     var mName = d.toLocaleDateString(LANG === 'uk' ? 'uk-UA' : LANG === 'pl' ? 'pl-PL' : 'en-GB', {month:'long'});
     return '<div class="eco-cup"><div class="eco-cup-h"><span class="eco-cup-i">🏆</span><div><small>' + tx({uk:'Кубок місяця', pl:'Puchar miesiąca', en:'Monthly cup'}) + ' · ' + esc(mName) + '</small><b>' + tx({uk:'Ще ' + left + ' дн.', pl:'Jeszcze ' + left + ' dni', en:left + ' days left'}) + '</b></div>' +
-      '<p class="small muted">' + tx({uk:'Кожна монета учня йде і в копилку його фракції. Переможці отримують ', pl:'Każda moneta ucznia trafia też do skarbca jego frakcji. Zwycięzcy dostają ', en:'Every coin you earn also goes to your side. Winners get '}) + '+' + E.rules.cup + ' ' + esc(E.cur.icon) + tx({uk:' кожному і корону в рейтингу.', pl:' na osobę i koronę w rankingu.', en:' each and a crown in the standings.'}) + '</p></div><div class="w-cup">' +
-      list.map(function (x, i) { return '<div class="w-row' + (x.k === f ? ' mine' : '') + (i === 0 && x.p ? ' lead' : '') + '" style="--fc:' + esc(x.F.color) + '"><span class="w-pos">' + (i === 0 && x.p ? '👑' : i + 1) + '</span>' + wCrest(x.F) + '<div class="w-row-t"><b>' + esc(wl(x.F)) + '</b><div class="w-bar"><i style="width:' + Math.round(x.p / max * 100) + '%"></i></div></div><div class="w-row-p"><b>' + x.p + '</b><small>' + esc(E.cur.icon) + ' · ' + x.n + '</small></div></div>'; }).join('') + '</div>' +
+      '<p class="small muted">' + tx({uk:'Кожна монета учня йде і в копилку його фракції. Переможці отримують ', pl:'Każda moneta ucznia trafia też do skarbca jego frakcji. Zwycięzcy dostają ', en:'Every coin you earn also goes to your side. Winners get '}) + '+' + E.rules.cup + ' ' + ecoIco(E) + tx({uk:' кожному і корону в рейтингу.', pl:' na osobę i koronę w rankingu.', en:' each and a crown in the standings.'}) + '</p></div><div class="w-cup">' +
+      list.map(function (x, i) { return '<div class="w-row' + (x.k === f ? ' mine' : '') + (i === 0 && x.p ? ' lead' : '') + '" style="--fc:' + esc(x.F.color) + '"><span class="w-pos">' + (i === 0 && x.p ? '👑' : i + 1) + '</span>' + wCrest(x.F) + '<div class="w-row-t"><b>' + esc(wl(x.F)) + '</b><div class="w-bar"><i style="width:' + Math.round(x.p / max * 100) + '%"></i></div></div><div class="w-row-p"><b>' + x.p + '</b><small>' + ecoIco(E) + ' · ' + x.n + '</small></div></div>'; }).join('') + '</div>' +
       ((r.winners || []).length ? '<div class="eco-winners"><small class="muted">' + tx({uk:'Минулі переможці', pl:'Poprzedni zwycięzcy', en:'Past winners'}) + '</small>' + r.winners.map(function (x) { var FF = W.factions[x.faction] || {}; return '<span style="--fc:' + esc(FF.color || '#888') + '">' + esc(FF.icon || '') + ' ' + esc(x.month) + '</span>'; }).join('') + '</div>' : '') + '</div>';
   }).catch(function () { return ''; });
 }

@@ -4767,3 +4767,94 @@ html:has(#app>.kr),html:has(#app>.kr) body{overflow-x:clip}
   .kr-go{right:16px;bottom:16px}
   .kr-cp{position:absolute;left:18px;right:116px;bottom:40px}
 }
+
+/* ---------- спутник-наліпка: чорнило → кремовий край → чорнило → малюнок ---------- */
+.ml-pet .pe-o1 *,.ml-pet .pe-o2 *,.ml-pet .pe-o3 *{stroke-linejoin:round!important;stroke-linecap:round!important;opacity:1!important}
+.ml-pet .pe-o1 *{stroke:#050B1E!important;stroke-width:21px!important}
+.ml-pet .pe-o2 *{stroke:#F7F1E1!important;stroke-width:15px!important}
+.ml-pet .pe-o3 *{stroke:#050B1E!important;stroke-width:6px!important}
+.ml-pet .pe-seal{fill:#FFD84A;stroke:#050B1E;stroke-width:4;stroke-linejoin:round}
+.ml-pet .pe-z text{fill:#FFD84A;stroke:#050B1E;stroke-width:5px;paint-order:stroke;font-family:"Unbounded",sans-serif}
+.ml-pet.has-hat .pe-ear{display:none}
+.pe-all.m-sleepy{filter:none}
+.ep-aura{display:none}
+.eco-coin{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.22em}
+.eco-w-i .eco-coin{width:46px;height:46px;display:block}
+
+/* ---------- світ курсу ---------- */
+html[data-kr] .wx{--f-display:"Unbounded",system-ui,sans-serif}
+html[data-kr] .wx-glow,html[data-kr] .wx-orbit{display:none}
+html[data-kr] .wx-shade{background:linear-gradient(180deg,rgba(10,20,48,.45),rgba(10,20,48,.72) 45%,#0A1430)}
+html[data-kr] .wx-back{border:2.5px solid #050B1E;background:#F7F1E1;color:#050B1E;font-weight:700;backdrop-filter:none;box-shadow:3px 3px 0 #050B1E}
+html[data-kr] .wx-crest .w-crest{border:4px solid #050B1E!important;background:var(--fc)!important;box-shadow:0 0 0 5px #F7F1E1,0 0 0 8px #050B1E!important;filter:none!important;animation:none;transform:scale(1.1) rotate(-5deg)}
+html[data-kr] .wx-k{display:none}
+html[data-kr] .wx-ht h1{font:900 clamp(22px,4vw,44px)/1.08 "Unbounded",system-ui,sans-serif!important;letter-spacing:-.01em;text-shadow:none;overflow-wrap:break-word}
+html[data-kr] .wx-f b{border:2.5px solid #050B1E;border-radius:10px;background:var(--fc);color:#fff;font-weight:800;box-shadow:3px 3px 0 #050B1E;transform:rotate(-2deg)}
+html[data-kr] .wx-f span{font-style:normal;color:#F7F1E1;font-weight:600}
+html[data-kr] .wx-pet{position:relative!important;top:auto!important;right:auto!important;flex-direction:row;align-items:center;gap:20px;align-self:flex-start;max-width:100%;margin-top:22px;padding:0;border:0;background:none;backdrop-filter:none;color:#050B1E}
+html[data-kr] .wx-pet .eco-pet{width:104px;height:104px}
+html[data-kr] .wx-say{position:relative;display:flex;flex-direction:column;gap:2px;padding:12px 16px;border:3px solid #050B1E;border-radius:16px;background:#F7F1E1;box-shadow:4px 4px 0 #050B1E}
+html[data-kr] .wx-say::before{content:"";position:absolute;left:-10px;top:50%;width:14px;height:14px;background:#F7F1E1;border:solid #050B1E;border-width:0 0 3px 3px;transform:translateY(-50%) rotate(45deg)}
+html[data-kr] .wx-say small{font-size:13px;font-weight:600;opacity:1;color:#3A4466}
+html[data-kr] .wx-say b{font:900 18px/1.15 "Unbounded",sans-serif}
+html[data-kr] .wx-say em{font-style:normal;font-weight:700;font-size:14px}
+html[data-kr] .wx-stats>div{border:3px solid #050B1E!important;border-radius:18px!important;background:#F7F1E1;color:#050B1E;backdrop-filter:none;box-shadow:4px 4px 0 #050B1E}
+html[data-kr] .wx-stats>div:first-child{background:#FFD84A}
+html[data-kr] .wx-stats>div:nth-child(2){background:#8FB4FF}
+html[data-kr] .wx-stats>div::after{display:none}
+html[data-kr] .wx-stats b{font:900 26px/1.1 "Unbounded",sans-serif;color:#050B1E}
+html[data-kr] .wx-stats span{opacity:1;font-size:13px;font-weight:600;line-height:1.3;color:#1A2342}
+html[data-kr] .wx-tabs{position:static;overflow:visible;margin:22px 0;padding:0}
+html[data-kr] .wx-tabs-in{display:flex;flex-wrap:wrap;gap:10px;min-width:0;padding:0;border:0;background:none!important;box-shadow:none;backdrop-filter:none}
+html[data-kr] .wx-ind{display:none}
+html[data-kr] .wx-tabs a{min-height:46px;padding:0 16px;border:2.5px solid #050B1E;border-radius:12px!important;background:#1C3470;color:#F7F1E1;box-shadow:3px 3px 0 #050B1E}
+html[data-kr] .wx-tabs a.on{background:#FFD84A;color:#050B1E}
+html[data-kr] .wx .w-h{font:900 22px/1.15 "Unbounded",sans-serif!important;color:#F7F1E1}
+
+/* спутник і лавка */
+html[data-kr] .eco-home{border:3px solid #050B1E;border-radius:24px;background:#8FB4FF radial-gradient(rgba(5,11,30,.14) 1.5px,transparent 1.6px) 0 0/16px 16px;box-shadow:6px 6px 0 #050B1E;color:#050B1E}
+html[data-kr] .eco-stage .eco-pet.big{width:210px;height:210px}
+html[data-kr] .eco-pinfo{padding:18px;border:3px solid #050B1E;border-radius:18px;background:#F7F1E1;color:#050B1E}
+html[data-kr] .eco-pinfo h3{font:900 24px/1.1 "Unbounded",sans-serif!important;color:#050B1E}
+html[data-kr] .eco-pinfo .muted{color:#3A4466!important;opacity:1}
+html[data-kr] .eco-mood{opacity:1;font-weight:600}
+html[data-kr] .eco-xp-t small{opacity:1}
+html[data-kr] .eco-xp-b{height:14px;border:2.5px solid #050B1E;background:#fff}
+html[data-kr] .eco-xp-b i{background:#FFD84A;box-shadow:none}
+html[data-kr] .eco-feed{width:100%;min-height:50px;border:2.5px solid #050B1E!important;border-radius:12px!important;background:#FFD84A!important;color:#050B1E!important;font-weight:800!important;box-shadow:3px 3px 0 #050B1E!important}
+html[data-kr] .eco-talk{border:3px solid #050B1E;border-radius:14px;box-shadow:3px 3px 0 #050B1E}
+html[data-kr] .eco-talk small,html[data-kr] .eco-talk .muted{opacity:1;color:#3A4466!important}
+html[data-kr] .eco-wallet{margin:18px 0;border:3px solid #050B1E;border-radius:18px;background:#F7F1E1;color:#050B1E;box-shadow:4px 4px 0 #050B1E}
+html[data-kr] .eco-wallet::after{display:none}
+html[data-kr] .eco-w-i{animation:none}
+html[data-kr] .eco-w-l b{font:900 28px/1 "Unbounded",sans-serif;color:#050B1E}
+html[data-kr] .eco-w-l small{opacity:1;font-weight:600}
+html[data-kr] .eco-w-r span{border:2px solid #050B1E;background:#fff;color:#050B1E;font-weight:700}
+html[data-kr] .eco-step{border:3px solid #050B1E;border-radius:18px;background:#13234A;opacity:1;box-shadow:3px 3px 0 #050B1E}
+html[data-kr] .eco-step.now{background:#FFD84A;color:#050B1E;border-color:#050B1E;box-shadow:4px 4px 0 #050B1E}
+html[data-kr] .eco-step small{opacity:1}
+html[data-kr] .eco-adm{margin:28px 0 0;border:2px dashed #3A4C80;background:none;color:#B9C2DA}
+html[data-kr] .eco-item{border:3px solid #050B1E;border-radius:18px;background:#13234A;box-shadow:4px 4px 0 #050B1E}
+@media (max-width:640px){
+  html[data-kr] .wx-hin{flex-wrap:nowrap;margin-top:64px}
+  html[data-kr] .wx-crest{width:74px}
+  html[data-kr] .wx-tabs-in{display:grid;grid-template-columns:1fr 1fr}
+  html[data-kr] .wx-tabs a{justify-content:flex-start;white-space:normal;line-height:1.15;padding:6px 12px}
+  html[data-kr] .eco-path{grid-template-columns:1fr 1fr}
+}
+html[data-kr] .wx{margin-inline:auto}
+html[data-kr] .wx-ti:empty{display:none}
+html[data-kr] .wx-stats #wxCoins b{color:#050B1E!important}
+.ml-pet .pe-z text{font-family:"Onest",sans-serif;stroke-width:4px;opacity:1}
+@media (max-width:640px){
+  html[data-kr] .wx-hin{gap:26px}
+  html[data-kr] .wx-crest{width:78px;flex:none;margin-left:8px}
+  html[data-kr] .wx-crest .w-crest{transform:scale(.88) rotate(-5deg)}
+  html[data-kr] .wx-ht h1{font-size:20px!important}
+}
+.ml-pet .pe-z path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+html[data-kr] .wx-stats>div:first-child{background:#FF7A6B}
+html[data-kr] .wx .w-h:has(+.bdgs:empty){display:none}
+@media (max-width:640px){html[data-kr] .wx:has(#wBody:not([data-tab="me"])) .wx-stats{display:none}}
+/* кнопка теми: значок малюємо стилем, бо емодзі прибирає чистка «Субтитрів» */
+#v2Theme:empty::before,#themeBtn:empty::before{content:"";display:block;width:20px;height:20px;margin:auto;border-radius:50%;border:2.5px solid currentColor;background:linear-gradient(90deg,currentColor 50%,transparent 50%);box-sizing:border-box}
