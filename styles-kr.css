@@ -620,3 +620,10 @@ html[data-kr] .x-world .w-panel{padding:0;border:0;background:none;border-radius
 @media (max-width:760px){.wp-none .ob-teams{gap:16px;padding:4px;flex-wrap:nowrap}.wp-none .ob-teams .w-crest{width:46px;height:46px;font-size:23px}.kr a.wp-team{padding-left:24px;gap:24px}}
 html .kr.kr-ob .w-rit .w-rit-a .topt,html .kr.kr-ob .w-rit .w-rit-a .topt:hover,html .kr.kr-ob .w-rit .w-rit-a .topt:focus,html .kr.kr-ob .w-rit .w-rit-a .topt:active{background:#F7F1E1!important;color:#050B1E!important;border-color:#050B1E!important}
 html .kr.kr-ob .w-rit .w-rit-a .topt.right{background:#FFD84A!important}
+
+/* ---------- кожен курс зі своїм тоном; текст на кольорі команди читабельний ---------- */
+.ob-v,html[data-kr] .eco-home{background-color:var(--cp,#8FB4FF)}
+.kr a.wp-pet{background:var(--cp,#8FB4FF)}
+.kr a.wp-team{color:var(--fi,#fff)}
+.wp-tt>b{text-shadow:none}
+html[data-kr] .wx-f b{color:var(--fi,#fff)}

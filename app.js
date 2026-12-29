@@ -3371,7 +3371,14 @@ function wWords(l, n) {
   (l.tasks || []).forEach(function (tk) { if (tk.type === 'glossary') (tk.items || []).forEach(function (w) { if (w.w && out.length < (n || 99)) out.push(w); }); });
   return out;
 }
-function wCrest(f, big) { return '<span class="w-crest' + (big ? ' big' : '') + '" style="--fc:' + esc(f.color) + '">' + esc(f.icon) + '</span>'; }
+/* одиночний символ без U+FE0F телефон може показати чорно-білим */
+function wEmo(x) { x = String(x || ''); return Array.from(x).length === 1 && x.codePointAt(0) > 0x2000 ? x + '\uFE0F' : x; }
+function wCrest(f, big) { return '<span class="w-crest' + (big ? ' big' : '') + '" style="--fc:' + esc(f.color) + '">' + esc(wEmo(f.icon)) + '</span>'; }
+/* текст на кольорі команди: темний на світлих кольорах */
+function wInk(col) { var m = /^#(..)(..)(..)$/.exec(col || ''); if (!m) return '#fff'; var l = [1, 2, 3].map(function (i) { var v = parseInt(m[i], 16) / 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * l[0] + .7152 * l[1] + .0722 * l[2] > .23 ? '#050B1E' : '#fff'; }
+/* власний світлий тон курсу для навчання, талісмана й лавки */
+var CPAL = {'harry-potter-1':'#8FB4FF', cars:'#FF9F80', 'dune-1':'#F2C078', 'friends-s1':'#C9B8FF', 'game-of-thrones-1':'#B7CBD9', 'himym-s1':'#9EDBB8', 'home-alone':'#FFA8A0', 'vampire-diaries-1':'#E5A3B8', 'mentalist-1':'#8FDCD3', zootopia:'#A8DB7E'};
+function wTone(c) { return (c && CPAL[c.slug]) || '#8FB4FF'; }
 
 /* ================= ПОЧАТОК КУРСУ: міні-навчання й обов'язковий тест на команду =================
    Урок не відкривається, доки в курсі, що має «світ», не обрано команду. Навчання (5 екранів) показуємо раз на курс,
@@ -3414,7 +3421,7 @@ function startSlides(c, nLes) {
 function startGate(c, need, nLes, done, onClose) {
   var old = document.querySelector('.kr-ob'); if (old) old.remove();
   var W = worldOf(c), E = ecoOf(c), S = need.tut ? startSlides(c, nLes) : [], i = 0;
-  var w = document.createElement('div'); w.className = 'kr kr-ob'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', L3('Початок курсу', 'Początek kursu', 'Course start'));
+  var w = document.createElement('div'); w.className = 'kr kr-ob'; w.style.setProperty('--cp', wTone(c)); w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', L3('Початок курсу', 'Początek kursu', 'Course start'));
   w.innerHTML = '<div class="ob-top"><span class="ob-n">' + esc(tr(c, 'title')) + '</span><button type="button" class="ob-x" aria-label="' + esc(L3('Закрити', 'Zamknij', 'Close')) + '"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="ob-b"></div>';
   document.body.appendChild(w);
   var b = w.querySelector('.ob-b'), url = location.hash;
@@ -3453,7 +3460,7 @@ function wRitual(c, onDone, host) {
   var intro = wl(R.intro); if (TG !== 'en') intro = intro.replace(/англійською|po angielsku|in English/g, tx(IN[TG]));
   var TRA = {}; function trA(txt, ctx) { if (TG === 'en') return Promise.resolve(txt); if (TRA[txt]) return TRA[txt]; return (TRA[txt] = wtApi(txt, ctx, 'en', TG).then(function (r) { return r || txt; })); }
   qs.forEach(function (qq) { qq.a.forEach(function (a) { trA(a[0], qq.q); }); }); /* передзавантаження */
-  var html = '<div class="w-rit"><div class="w-rit-i">' + esc(R.icon) + '</div><div class="eyebrow">' + tx({uk:'Ритуал входу', pl:'Rytuał wejścia', en:'Entry ritual'}) + '</div><h3>' + esc(wl(R.title)) + '</h3><p class="muted">' + esc(intro) + '</p><div id="wrBody"></div></div>';
+  var html = '<div class="w-rit"><div class="w-rit-i">' + esc(wEmo(R.icon)) + '</div><div class="eyebrow">' + tx({uk:'Ритуал входу', pl:'Rytuał wejścia', en:'Entry ritual'}) + '</div><h3>' + esc(wl(R.title)) + '</h3><p class="muted">' + esc(intro) + '</p><div id="wrBody"></div></div>';
   var box = host || mbox(html); if (host) host.innerHTML = html;
   var body = box.querySelector('#wrBody');
   function step() {
@@ -3495,7 +3502,7 @@ function worldPanel(c, ls, done, enrolled) {
     }
     var nCards = ls.filter(function (l) { return wIsBoss(l) && done[l.id]; }).length, nAll = ls.filter(wIsBoss).length, nJ = ls.filter(function (l) { return done[l.id]; }).length;
     var tile = function (t, ic, nm, v) { return '<a class="wp-a" href="' + base + '/' + t + '"><i>' + kIco(ic) + '</i><b>' + esc(nm) + '</b><em' + (t === 'shop' ? ' id="wpCoins"' : '') + '>' + v + '</em></a>'; };
-    el.style.setProperty('--fc', F.color);
+    el.style.setProperty('--fc', F.color); el.style.setProperty('--fi', wInk(F.color)); el.style.setProperty('--cp', wTone(c));
     el.innerHTML = '<div class="kr wp"><a class="wp-team" href="' + base + '/me">' + wCrest(F) + '<span class="wp-tt"><b>' + esc(wl(F)) + '</b><small>' + esc(wl(F.motto)) + '</small><span class="wp-pts"><b>' + pts + '</b> ' + esc(wl(W.points)) + '</span></span></a>' +
       (E ? '<a class="wp-pet" href="' + base + '/pet" id="wpPet">' + kPet(E, 2, 'happy', F.color) + '<span><b>' + esc(wl(E.pet.name)) + '</b><small>' + L3('Талісман', 'Maskotka', 'Mascot') + '</small></span></a>' : '') +
       '<div class="wp-g">' + (E ? tile('shop', 'shop', L3('Лавка', 'Sklep', 'Shop'), ecoIco(E)) : '') + tile('rank', 'cup', wl(W.standings), L3('Рейтинг команд', 'Ranking drużyn', 'Team table')) + tile('cards', 'cards', wl(W.collection), nCards + ' / ' + nAll) + tile('journal', 'mail', wl(W.journal.title), nJ + ' / ' + ls.length) + '</div>' + how + '</div>';
@@ -3594,7 +3601,7 @@ function viewWorld(cid, tab) {
       var nDoneW = ls.filter(function (l) { return done[l.id]; }).length, bossW = ls.filter(wIsBoss), nCardsW = bossW.filter(function (l) { return done[l.id]; }).length;
       var artW = POSTER_ART.indexOf(c.slug) > -1 ? 'assets/posters/' + c.slug + '.webp?v=3' : '', quiet = window.WX_LAST === c.id;
       var TI = {me:'🗺️', pet:'🐾', shop:'🛍️', rank:'🏆', cards:W.cardIcon, journal:W.journal.icon};
-      $app.innerHTML = '<div class="page w-world wx' + (quiet ? ' wx-quiet' : '') + '" style="--fc:' + esc(F ? F.color : '#e8b93a') + '">' +
+      $app.innerHTML = '<div class="page w-world wx' + (quiet ? ' wx-quiet' : '') + '" style="--fi:' + wInk(F ? F.color : '') + ';--cp:' + wTone(c) + ';--fc:' + esc(F ? F.color : '#e8b93a') + '">' +
         '<section class="wx-hero"><div class="wx-bg"' + (artW ? ' style="background-image:url(\'' + esc(artW) + '\')"' : '') + '></div><div class="wx-shade"></div><div class="wx-glow"></div>' +
           '<div class="wx-parts" aria-hidden="true">' + Array.apply(null, Array(14)).map(function (_, i) { return '<i style="--i:' + i + ';--x:' + ((i * 37) % 100) + '%;--d:' + (6 + (i * 7) % 9) + 's"></i>'; }).join('') + '</div>' +
           '<a class="wx-back" href="#/course/' + esc(c.id) + '">← ' + esc(tr(c, 'title')) + '</a>' +
@@ -3681,7 +3688,7 @@ function wxInit(c, EC, quiet) {
     var pe = document.getElementById('wxPet'), co = document.querySelector('#wxCoins b');
     if (!s) { if (pe) pe.remove(); if (co) co.parentNode.remove(); return; }
     if (pe) { var TM = window.ECO_TEAM && ECO_TEAM.E === EC ? ECO_TEAM.F : null;
-      pe.innerHTML = ecoPet(EC, {xp:s.xp, equipped:s.equipped, mood:s.mood === 'sleepy' ? 'happy' : s.mood}) + '<span class="wx-say"><small>' + (TM ? tx({uk:'Талісман команди', pl:'Maskotka drużyny', en:'Team mascot'}) + ' ' + esc(wl(TM)) : tx({uk:'Твій спутник', pl:'Twój towarzysz', en:'Your companion'})) + '</small><b>' + esc(wl(EC.pet.name)) + '</b><em>' + tx({uk:'рівень ', pl:'poziom ', en:'level '}) + ecoLevel(s.xp) + '</em></span>'; }
+      pe.innerHTML = ecoPet(EC, {xp:s.xp, equipped:s.equipped, mood:s.mood === 'sleepy' ? 'happy' : s.mood}) + '<span class="wx-say"><small>' + (TM ? tx({uk:'Талісман твоєї команди', pl:'Maskotka twojej drużyny', en:'Your team’s mascot'}) : tx({uk:'Твій спутник', pl:'Twój towarzysz', en:'Your companion'})) + '</small><b>' + esc(wl(EC.pet.name)) + '</b><em>' + tx({uk:'рівень ', pl:'poziom ', en:'level '}) + ecoLevel(s.xp) + '</em></span>'; }
     if (co) { if (s.admin) co.textContent = '∞'; else if (quiet) co.textContent = s.coins; else ecoCount(co, 0, s.coins, 1000); }
   });
   /* легкий паралакс фону героя */
@@ -3878,7 +3885,7 @@ function ecoPetTab(body, c, E, W, F, s, ls, done) {
   var fedAgo = s.fed_at ? (Date.now() - new Date(s.fed_at).getTime()) / 3600000 : 99;
   body.innerHTML = '<div class="eco-home" style="--aura:' + esc(E.pet.aura) + '"><div class="eco-stage">' + ecoPet(E, s, true) +
       (w ? '<div class="eco-talk"><small>' + esc(wl(E.pet.talk)) + '</small><b>' + esc(w.w) + '</b><span class="muted small">' + esc(wordMeaning(w)) + '</span></div>' : '') + '</div>' +
-    '<div class="eco-pinfo"><small class="muted">' + (window.ECO_TEAM ? tx({uk:'Талісман команди', pl:'Maskotka drużyny', en:'Team mascot'}) + ' ' + esc(wl(ECO_TEAM.F)) : tx({uk:'Твій спутник', pl:'Twój towarzysz', en:'Your companion'})) + '</small><h3>' + esc(wl(E.pet.name)) + '</h3>' + ecoXpBar(s) +
+    '<div class="eco-pinfo"><small class="muted">' + (window.ECO_TEAM ? tx({uk:'Талісман твоєї команди', pl:'Maskotka twojej drużyny', en:'Your team’s mascot'}) : tx({uk:'Твій спутник', pl:'Twój towarzysz', en:'Your companion'})) + '</small><h3>' + esc(wl(E.pet.name)) + '</h3>' + ecoXpBar(s) +
       '<p class="eco-mood">' + esc(ecoMoodTxt(E, s.xp > 0 && s.mood === 'new' ? 'happy' : s.mood)) + '</p>' +
       (food ? '<button type="button" class="btn btn-red eco-feed" id="ecoFeed"' + (!s.admin && s.coins < food.price ? ' disabled' : '') + '>' + esc(food.icon) + ' ' + tx({uk:'Нагодувати', pl:'Nakarm', en:'Feed'}) + ' · ' + ecoIco(E) + ' ' + food.price + ' <small>+' + (E.rules.food_xp || 20) + ' XP</small></button>' : '') +
       (fedAgo < 12 ? '<p class="small muted">' + tx({uk:'Нещодавно поїв — дякує!', pl:'Niedawno jadł — dziękuje!', en:'Recently fed — thank you!'}) + '</p>' : '') + '</div></div>' + ecoHead(c, E, s) +
