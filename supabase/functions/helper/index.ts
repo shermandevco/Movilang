@@ -7,7 +7,7 @@ const CORS = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 const NAME: Record<string, string> = { en: "English", pl: "Polish", uk: "Ukrainian" };
-const GO = ["none", "home", "catalog", "test", "team", "pricing", "review", "words", "guide", "chats", "friends", "top", "class", "cabinet", "achievements", "gift", "support"];
+const GO = ["none", "home", "catalog", "test", "team", "pricing", "review", "words", "guide", "chats", "friends", "top", "class", "teacher", "cabinet", "achievements", "gift", "support"];
 function json(b: unknown, s = 200) { return new Response(JSON.stringify(b), { status: s, headers: { ...CORS, "Content-Type": "application/json" } }); }
 const clip = (v: unknown, n: number) => String(v ?? "").replace(/<[^>]+>/g, "").trim().slice(0, n);
 const SCHEMA = { type: "OBJECT", properties: { reply: { type: "STRING" }, go: { type: "STRING", enum: GO }, idea: { type: "STRING" } }, required: ["reply", "go", "idea"] };
@@ -49,7 +49,7 @@ FACTS ABOUT THE SITE (use only these; if something is not here, say you are not 
 - The mascot grows with levels. Its room can be furnished with six things in every course.
 - Words from lessons go to the word list and come back in reviews. There is a grammar guide, chats with film characters, a level test, friends, a weekly ranking, badges, and certificates after course exams.
 - After a lesson or the team test the learner can share a picture card.
-- Teachers can have groups with homework and student progress. The site owner turns on teacher access; to ask for it, write to support. A student joins a group with a code on the My group page.
+- Teachers can have groups with homework, student progress and a report of student mistakes (hardest skills, lessons, exact answers). To get teacher access, send a request on the teacher page; the site owner approves it, and then a short tour appears. Every tour can be opened again from the FAQ button (this helper) on its start screen. A student joins a group with a code on the My group page.
 - The interface works in Ukrainian, Polish and English; light and dark theme are switched in the header.
 - Problems with payment, access or an account: support page.
 

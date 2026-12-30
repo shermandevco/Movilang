@@ -5061,3 +5061,25 @@ html .kr.kx .kx-code{padding:16px 22px!important}html .kr.kx .kx-grp,html .kr .k
 /* кнопка «Грати!» — темний текст на жовтому; кабінет учителя видно одразу під привітанням */
 .kr-cont a.kr-go,.kr-cont a.kr-go span,.kr a.kr-go span{color:#050B1E!important}
 .kx-tch{margin:0 0 18px}
+/* ---- учитель: звіт про помилки, навчання, заявки ---- */
+.kr .kx-er{align-self:flex-start;margin-top:8px}.kr .kx-how{color:#FFD84A}
+.kx-tf{margin-bottom:18px}
+.te-sum{padding:18px 20px;border:3px solid #050B1E;border-radius:18px;background:#FFD84A;color:#050B1E;box-shadow:5px 5px 0 #050B1E}
+.te-sum p{margin:0;font-size:16px}.te-sum p:first-child{font-size:19px;line-height:1.35;margin-bottom:6px}
+.kr .te-h{font-size:18px!important;margin:26px 0 10px!important}
+.te-sk,.te-ls,.te-ms{list-style:none;margin:0;padding:0}
+.te-sk li{display:grid;grid-template-columns:minmax(110px,190px) 1fr auto;align-items:center;gap:12px;padding:8px 0;font-weight:600}
+.te-sk i{display:block;height:16px;border:2.5px solid #050B1E;border-radius:999px;background:#F7F1E1;overflow:hidden}.te-sk u{display:block;height:100%;background:#FF8A78}
+.te-sk b{font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.te-ls li{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:11px 0;border-top:2px solid #26386B}.te-ls small{display:block;color:#B9C2DA;font-size:14px}.te-ls strong{white-space:nowrap;font-size:15px}
+.te-ms{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;margin-bottom:18px}
+.te-ms li{padding:14px 16px;border:3px solid #050B1E;border-radius:16px;background:#F7F1E1;color:#050B1E;box-shadow:4px 4px 0 #050B1E;overflow-wrap:anywhere}
+.te-ms em{display:inline-block;font-style:normal;font-weight:700;font-size:13px;padding:2px 10px;border:2px solid #050B1E;border-radius:999px;background:#B9CDFB}
+.te-ms p{margin:6px 0 0;font-size:15px}.te-ms .q{font-weight:700;font-size:17px;line-height:1.35}.te-ms s{color:#A3281A;text-decoration-thickness:2px}.te-ms p b{color:#0B5B33}.te-ms small{display:block;margin-top:8px;color:#3A4466;font-size:14px}
+.te-n{display:inline-block;min-width:22px;padding:0 6px;border-radius:999px;background:#FF8A78;color:#050B1E;font-weight:800;text-align:center}
+.tt-c{display:flex;flex-direction:column;gap:6px;min-width:210px;padding:20px 24px;border:3px solid #050B1E;border-radius:20px;color:#050B1E;box-shadow:6px 6px 0 #050B1E;text-align:left}
+.tt-c b{font:900 21px/1.2 "Unbounded",sans-serif}.tt-c b.cd{font-size:30px;letter-spacing:.05em}.tt-c.y{background:#FFD84A}.tt-c.g{background:#C8F08F}.tt-c.w{background:#F7F1E1}
+.tt-l{display:flex;gap:14px}.tt-l .tt-c{min-width:0;padding:16px}.tt-b{width:min(340px,82vw);padding:14px 18px!important;border:3px solid #050B1E;border-radius:20px;background:#13234A;color:#F7F1E1;box-shadow:6px 6px 0 #050B1E;text-align:left}.tt-b li{grid-template-columns:130px 1fr}
+.hb-t{margin-top:16px}.hb-t>b{display:block;margin-bottom:8px;font-size:15px}
+@media (max-width:560px){.te-sk li{grid-template-columns:1fr auto;gap:4px 10px}.te-sk li i{grid-column:1/-1;grid-row:2}.tt-b li{grid-template-columns:1fr}}
+.te-ls li>span{flex:1;min-width:0}.te-ls li>strong{flex:none}.kx-f+.kx-e{margin-top:18px}
