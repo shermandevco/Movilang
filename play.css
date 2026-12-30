@@ -228,3 +228,14 @@ html[data-theme=light] .pl-acts .pl-qa .pl-gap:not(.in){border-color:var(--sun)}
 html[data-sub] .tcard[data-play=way],html[data-sub] .tcard[data-play=act]{padding-top:18px!important}
 html[data-sub] .tcard[data-play=way]::before,html[data-sub] .tcard[data-play=act]::before{display:none!important}
 html[data-sub] .tcard[data-play=way],html[data-sub] .tcard[data-play=act]{background:#0B1428!important}
+
+/* ---------- читання: увесь текст одразу ---------- */
+.tcard[data-th] .pl-pg{color:#1f2740!important;font-size:18px;line-height:1.95;min-height:0}
+.pl-nw{white-space:nowrap}.pl-gp{display:inline-grid;place-items:center;min-width:64px;height:30px;margin:0 2px;padding:0 8px;border:0;border-radius:7px;background:#d5dbea;color:#3a4668;font:700 15px/1 var(--x-b);vertical-align:middle;cursor:pointer;position:relative}.pl-gp::after{content:"";position:absolute;inset:-7px 0}
+.pl-gp.on{background:#ffd84a;color:#14213d;box-shadow:0 0 0 2px #14213d}.pl-pg b{font-weight:800}.pl-pg b.bad s{opacity:.75;font-weight:500}
+.tcard[data-th] .pl-pg b.ok{color:#14613d!important}.tcard[data-th] .pl-pg b.bad{color:#a3201c!important}
+.pl-ink{bottom:calc(84px + env(safe-area-inset-bottom,0px))}.pl-ink button.right{background:#7fe0b0!important;color:#14213d!important}.pl-ink button.wrong{background:#ffb3a5!important;color:#14213d!important}
+@media(max-width:860px){.pl-ink{margin:10px -6px 0}}
+/* жуки повзають під рядком, а не по словах */
+.pl-scr{padding-bottom:70px}
+.tcard .pl-rec,.tcard .pl-rec small,.tcard .pl-rec b{color:#33260f!important}
