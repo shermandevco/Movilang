@@ -736,3 +736,6 @@ html .kr.kx .kx-code{padding:16px 22px!important}html .kr.kx .kx-grp,html .kr .k
 .au-open{display:grid;gap:10px}.au-open>div{display:flex;flex-direction:column;gap:3px;padding:12px 14px;border:2.5px solid #050B1E;border-radius:14px;background:#FFD84A;color:#050B1E}.au-open span{font-size:14px;font-weight:600}
 @media (max-width:900px){html[data-kr] .page:has(.v2-adhead)>.tabs{padding:8px!important;gap:6px;scrollbar-width:none}html[data-kr] .page:has(.v2-adhead)>.tabs .tab,html[data-kr] .page:has(.v2-adhead)>.tabs .tab.on{border-radius:10px!important}}
 @media (max-width:900px){html[data-kr] .page:has(>#adminBody)>.tabs{position:static!important}}
+/* кнопка «Грати!» — темний текст на жовтому; кабінет учителя видно одразу під привітанням */
+.kr-cont a.kr-go,.kr-cont a.kr-go span,.kr a.kr-go span{color:#050B1E!important}
+.kx-tch{margin:0 0 18px}
