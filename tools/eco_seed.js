@@ -1,5 +1,5 @@
 // Генерує SQL для eco_rules / eco_items з eco.js: node tools/eco_seed.js > /tmp/eco.sql
-global.window = {}; require('../eco.js');
+global.window = {}; require('../eco.js'); require('../room.js');
 const E = window.MOVILANG_ECO, q = s => "'" + String(s).replace(/'/g, "''") + "'";
 let out = ['begin;'];
 for (const [slug, e] of Object.entries(E)) {

@@ -2135,11 +2135,11 @@ function viewAdmin() {
   if (USER.role === 'admin' && !ADMIN_MODE) { ADMIN_MODE = true; try { localStorage.setItem('ml_admin_mode', '1'); } catch (e) {} renderNav(); }
   if (USER.role !== 'admin') { $app.innerHTML = t('<div class="page"><div class="empty">Ця сторінка доступна лише адміністратору.</div></div>'); return Promise.resolve(); }
   $app.innerHTML = t('<div class="page"><div class="sec-head"><div class="eyebrow">Адмін-панель</div><h2>Керування MoviLang</h2></div><div class="tabs" role="tablist">') +
-    [['stats',t('Статистика')],['users',t('Користувачі')],['courses',t('Курси й уроки')],['keys',t('Ключі доступу')],['site',t('Тексти сайту')],['look',t('Вигляд і кольори')],['analytics','📊 ' + tx({uk:'Аналітика', pl:'Analityka', en:'Analytics'})],['times','⏱ ' + tx({uk:'Час', pl:'Czas', en:'Time'})],['sales','💳 ' + tx({uk:'Продажі', pl:'Sprzedaż', en:'Sales'})]].map(function (t) { return '<button class="tab' + (adminTab === t[0] ? ' on' : '') + '" type="button" role="tab" data-t="' + t[0] + '">' + (document.documentElement.hasAttribute('data-ek') ? t[1].replace(/^[^\p{L}]+/u, '') : t[1]) + '</button>'; }).join('') +
+    [['stats',t('Статистика')],['users',t('Користувачі')],['courses',t('Курси й уроки')],['keys',t('Ключі доступу')],['site',t('Тексти сайту')],['look',t('Вигляд і кольори')],['analytics','📊 ' + tx({uk:'Аналітика', pl:'Analityka', en:'Analytics'})],['times','⏱ ' + tx({uk:'Час', pl:'Czas', en:'Time'})],['sales','💳 ' + tx({uk:'Продажі', pl:'Sprzedaż', en:'Sales'})],['teachers',tx({uk:'Учителі', pl:'Nauczyciele', en:'Teachers'})],['ideas',tx({uk:'Ідеї учнів', pl:'Pomysły uczniów', en:'Ideas'})]].map(function (t) { return '<button class="tab' + (adminTab === t[0] ? ' on' : '') + '" type="button" role="tab" data-t="' + t[0] + '">' + (document.documentElement.hasAttribute('data-ek') ? t[1].replace(/^[^\p{L}]+/u, '') : t[1]) + '</button>'; }).join('') +
     t('</div><div id="adminBody"><p class="muted">Завантаження…</p></div></div>');
   $app.querySelectorAll('.tab').forEach(function (b) { b.onclick = function () { adminTab = b.dataset.t; ADM_UID = null; viewAdmin(); }; });
   var body = document.getElementById('adminBody');
-  var f = {stats:adminStats, users:adminUsers, courses:adminCourses, keys:adminKeys, site:adminSite, look:adminLook, times:adminTimes, analytics:adminAnalytics, sales:adminSales}[adminTab] || function () { return Promise.resolve(); };
+  var f = {stats:adminStats, users:adminUsers, courses:adminCourses, keys:adminKeys, site:adminSite, look:adminLook, times:adminTimes, analytics:adminAnalytics, sales:adminSales, teachers:adminTeachers, ideas:adminIdeas}[adminTab] || function () { return Promise.resolve(); };
   /* запобіжник: якщо вкладка не відповіла за 12 с — показати причину й кнопку «Спробувати ще», а не вічне «Завантаження…» */
   var tab0 = adminTab, slow = setTimeout(function () {
     if (!document.body.contains(body) || adminTab !== tab0 || !/^<p class="muted">/.test(body.innerHTML.trim())) return;
@@ -3478,7 +3478,8 @@ function wRitual(c, onDone, host) {
   function reveal() {
     var best = null; Object.keys(W.factions).forEach(function (f) { if (best == null || (tally[f] || 0) > (tally[best] || 0)) best = f; });
     var F = W.factions[best];
-    body.innerHTML = '<div class="w-reveal" style="--fc:' + esc(F.color) + '"><p class="muted">' + esc(wl(R.reveal)) + '</p>' + '<div class="w-rv-c">' + wCrest(F, true) + (ecoOf(c) ? kPet(ecoOf(c), 2, 'happy', F.color) : '') + '</div><h2>' + esc(wl(F)) + '!</h2><p class="w-motto">' + esc(wl(F.motto)) + '</p><p class="small muted">' + tx({uk:'За кожен урок ти приноситимеш своїй стороні ', pl:'Za każdą lekcję przyniesiesz swojej stronie ', en:'Every lesson earns your side '}) + esc(W.points.icon + ' ' + wl(W.points)) + '.</p><button type="button" class="btn btn-red" id="wrOk">' + tx({uk:'Приєднатися', pl:'Dołącz', en:'Join'}) + '</button></div>';
+    body.innerHTML = '<div class="w-reveal" style="--fc:' + esc(F.color) + '"><p class="muted">' + esc(wl(R.reveal)) + '</p>' + '<div class="w-rv-c">' + wCrest(F, true) + (ecoOf(c) ? kPet(ecoOf(c), 2, 'happy', F.color) : '') + '</div><h2>' + esc(wl(F)) + '!</h2><p class="w-motto">' + esc(wl(F.motto)) + '</p><p class="small muted">' + tx({uk:'За кожен урок ти приноситимеш своїй стороні ', pl:'Za każdą lekcję przyniesiesz swojej stronie ', en:'Every lesson earns your side '}) + esc(W.points.icon + ' ' + wl(W.points)) + '.</p><button type="button" class="btn btn-red" id="wrOk">' + tx({uk:'Приєднатися', pl:'Dołącz', en:'Join'}) + '</button><button type="button" class="w-share" id="wrSh">' + L3('Поділитися', 'Udostępnij', 'Share') + '</button></div>';
+    body.querySelector('#wrSh').onclick = function () { shareOpen({c:c, F:F, kind:'team'}); };
     body.querySelector('#wrOk').onclick = function () { wSetFaction(c, best).then(function (f) { box.remove(); toast(W.factions[f] ? W.factions[f].icon + ' ' + wl(W.factions[f]) : '✓'); if (onDone) onDone(f); }); };
   }
   step();
@@ -3505,8 +3506,8 @@ function worldPanel(c, ls, done, enrolled) {
     el.style.setProperty('--fc', F.color); el.style.setProperty('--fi', wInk(F.color)); el.style.setProperty('--cp', wTone(c));
     el.innerHTML = '<div class="kr wp"><a class="wp-team" href="' + base + '/me">' + wCrest(F) + '<span class="wp-tt"><b>' + esc(wl(F)) + '</b><small>' + esc(wl(F.motto)) + '</small><span class="wp-pts"><b>' + pts + '</b> ' + esc(wl(W.points)) + '</span></span></a>' +
       (E ? '<a class="wp-pet" href="' + base + '/pet" id="wpPet">' + kPet(E, 2, 'happy', F.color) + '<span><b>' + esc(wl(E.pet.name)) + '</b><small>' + L3('Талісман', 'Maskotka', 'Mascot') + '</small></span></a>' : '') +
-      '<div class="wp-g">' + (E ? tile('shop', 'shop', L3('Лавка', 'Sklep', 'Shop'), ecoIco(E)) : '') + tile('rank', 'cup', wl(W.standings), L3('Рейтинг команд', 'Ranking drużyn', 'Team table')) + tile('cards', 'cards', wl(W.collection), nCards + ' / ' + nAll) + tile('journal', 'mail', wl(W.journal.title), nJ + ' / ' + ls.length) + '</div>' + how + '</div>';
-    bindHow();
+      '<div class="wp-g">' + (E ? tile('shop', 'shop', L3('Лавка', 'Sklep', 'Shop'), ecoIco(E)) : '') + tile('rank', 'cup', wl(W.standings), L3('Рейтинг команд', 'Ranking drużyn', 'Team table')) + tile('cards', 'cards', wl(W.collection), nCards + ' / ' + nAll) + tile('journal', 'mail', wl(W.journal.title), nJ + ' / ' + ls.length) + '</div><div class="wp-ft">' + how + '<button type="button" class="wp-how" data-share>' + L3('Поділитися командою', 'Pochwal się drużyną', 'Share my team') + '</button></div></div>';
+    bindHow(); el.querySelector('[data-share]').onclick = function () { shareOpen({c:c, F:F, kind:'team'}); };
     if (E) ecoState(c).then(function (s) {
       var p = el.querySelector('#wpPet'), co = el.querySelector('#wpCoins'); if (!s) { if (p) p.remove(); if (co) co.textContent = ''; return; }
       if (co) co.innerHTML = ecoIco(E) + ' ' + (s.admin ? '∞' : s.coins);
@@ -3724,6 +3725,7 @@ var ECO_KIND = {
   frame: {g:'look', t:{uk:'Рамка навколо твого герба у світі курсу.', pl:'Ramka wokół twojego herbu w świecie kursu.', en:'A frame around your crest in the course world.'}},
   theme: {g:'look', t:{uk:'Оформлення уроків цього курсу.', pl:'Wygląd lekcji tego kursu.', en:'A look for this course\'s lessons.'}},
   outfit: {g:'pet', t:{uk:'Одяг для спутника.', pl:'Strój dla towarzysza.', en:'An outfit for your companion.'}},
+  room: {g:'room', t:{uk:'Для кімнати талісмана.', pl:'Do pokoju maskotki.', en:'For the mascot’s room.'}},
   sticker: {g:'look', t:{uk:'Набір стікерів для чатів із героями.', pl:'Zestaw naklejek do czatów z bohaterami.', en:'A sticker pack for character chats.'}}
 };
 function ecoMoodTxt(E, m) {
@@ -3866,7 +3868,7 @@ function ecoShop(body, c, E, W, F, s) {
     '<div class="eco-twist"><span>' + esc(E.twist.icon) + '</span><div><small>' + tx({uk:'Особливість економіки курсу', pl:'Cecha ekonomii kursu', en:'This course\'s economy'}) + '</small><b>' + esc(wl(E.twist.name)) + '</b><p>' + esc(wl(E.twist.text)) + '</p></div></div>' +
     '<h3 class="w-h">' + tx({uk:'Корисне', pl:'Przydatne', en:'Useful'}) + '</h3><div class="eco-grid">' + grp('use') + '</div>' +
     '<h3 class="w-h">' + tx({uk:'Оформлення', pl:'Wygląd', en:'Looks'}) + '</h3><div class="eco-grid">' + grp('look') + '</div>' +
-    '<h3 class="w-h">' + tx({uk:'Для спутника', pl:'Dla towarzysza', en:'For your companion'}) + '</h3><div class="eco-grid">' + grp('pet') + '</div>' +
+    '<h3 class="w-h">' + tx({uk:'Для спутника', pl:'Dla towarzysza', en:'For your companion'}) + '</h3><div class="eco-grid">' + grp('pet') + '</div>' + (window.MLROOM && MLROOM.has(c.slug) ? '<a class="kr-btn rm-link" href="#/world/' + esc(c.id) + '/pet">' + tx({uk:'Меблі для кімнати талісмана', pl:'Meble do pokoju maskotki', en:'Furniture for the mascot’s room'}) + '</a>' : '') +
     '<details class="eco-how"><summary>' + tx({uk:'Як заробити ', pl:'Jak zarobić ', en:'How to earn '}) + esc(wl(E.cur.name)) + '</summary>' + ecoEarnList(E) + '<p class="small muted">' + tx({uk:'Монети рахує сервер і не продаються за гроші — лише за навчання.', pl:'Monety liczy serwer i nie można ich kupić za pieniądze — tylko za naukę.', en:'Coins are counted on the server and can\'t be bought — only earned by learning.'}) + '</p></details>' + ecoAdminBar(s);
   ecoAdminBind(body, c, function (ns) { ecoShop(body, c, E, W, F, ns); applyEcoTheme(c); });
   body.querySelectorAll('[data-buy]').forEach(function (b) { b.onclick = function () {
@@ -3883,18 +3885,20 @@ function ecoPetTab(body, c, E, W, F, s, ls, done) {
   var lv = ecoLevel(s.xp), st = ecoStage(lv), food = E.items.filter(function (i) { return i.kind === 'food'; })[0], w = st >= 1 ? ecoWord(ls, done) : null;
   var outs = E.items.filter(function (i) { return i.kind === 'outfit' && (s.owned || []).indexOf(i.id) > -1; }), eq = (s.equipped || {}).outfit;
   var fedAgo = s.fed_at ? (Date.now() - new Date(s.fed_at).getTime()) / 3600000 : 99;
-  body.innerHTML = '<div class="eco-home" style="--aura:' + esc(E.pet.aura) + '"><div class="eco-stage">' + ecoPet(E, s, true) +
+  var RM = window.MLROOM && MLROOM.has(c.slug);
+  body.innerHTML = '<div class="eco-home' + (RM ? ' has-room' : '') + '" style="--aura:' + esc(E.pet.aura) + '"><div class="eco-stage">' + (RM ? MLROOM.svg(c.slug, (s.equipped || {}).room, {ghost:true}) : '') + ecoPet(E, s, true) +
       (w ? '<div class="eco-talk"><small>' + esc(wl(E.pet.talk)) + '</small><b>' + esc(w.w) + '</b><span class="muted small">' + esc(wordMeaning(w)) + '</span></div>' : '') + '</div>' +
     '<div class="eco-pinfo"><small class="muted">' + (window.ECO_TEAM ? tx({uk:'Талісман твоєї команди', pl:'Maskotka twojej drużyny', en:'Your team’s mascot'}) : tx({uk:'Твій спутник', pl:'Twój towarzysz', en:'Your companion'})) + '</small><h3>' + esc(wl(E.pet.name)) + '</h3>' + ecoXpBar(s) +
       '<p class="eco-mood">' + esc(ecoMoodTxt(E, s.xp > 0 && s.mood === 'new' ? 'happy' : s.mood)) + '</p>' +
       (food ? '<button type="button" class="btn btn-red eco-feed" id="ecoFeed"' + (!s.admin && s.coins < food.price ? ' disabled' : '') + '>' + esc(food.icon) + ' ' + tx({uk:'Нагодувати', pl:'Nakarm', en:'Feed'}) + ' · ' + ecoIco(E) + ' ' + food.price + ' <small>+' + (E.rules.food_xp || 20) + ' XP</small></button>' : '') +
-      (fedAgo < 12 ? '<p class="small muted">' + tx({uk:'Нещодавно поїв — дякує!', pl:'Niedawno jadł — dziękuje!', en:'Recently fed — thank you!'}) + '</p>' : '') + '</div></div>' + ecoHead(c, E, s) +
+      (fedAgo < 12 ? '<p class="small muted">' + tx({uk:'Нещодавно поїв — дякує!', pl:'Niedawno jadł — dziękuje!', en:'Recently fed — thank you!'}) + '</p>' : '') + '</div></div>' + ecoHead(c, E, s) + roomSec(E, c, s) +
     '<h3 class="w-h">' + tx({uk:'Шлях еволюції', pl:'Ścieżka ewolucji', en:'Evolution path'}) + '</h3><div class="eco-path">' + [1, 3, 6, 10].map(function (L, i) {
       return '<div class="eco-step' + (st >= i ? ' got' : '') + (st === i ? ' now' : '') + '"><span class="eco-step-p">' + (i <= st ? ecoPet(E, {xp:s.xp, mood:'happy', equipped:{}}, false, i) : '<i class="eco-lock">?</i>') + '</span><b>' + tx({uk:'Рівень ', pl:'Poziom ', en:'Level '}) + L + '</b><small>' + [tx({uk:'Народження', pl:'Narodziny', en:'Birth'}), tx({uk:'Говорить слова дня', pl:'Mówi słowa dnia', en:'Says words of the day'}), tx({uk:'Доросла форма', pl:'Dorosła forma', en:'Adult form'}), tx({uk:'Легендарна форма', pl:'Legendarna forma', en:'Legendary form'})][i] + '</small></div>';
     }).join('') + '</div>' +
     '<h3 class="w-h">' + tx({uk:'Гардероб', pl:'Garderoba', en:'Wardrobe'}) + '</h3>' + (outs.length ? '<div class="eco-wardrobe">' + outs.map(function (o) { return '<button type="button" class="eco-wear' + (eq === o.id ? ' on' : '') + '" data-wear="' + esc(o.id) + '"><span class="eco-wear-p">' + ecoPet(E, {xp:Math.max(s.xp, 100), mood:'happy', equipped:{outfit:o.id}}) + '</span><small>' + esc(wl(o.name)) + '</small></button>'; }).join('') + '</div>'
       : '<p class="muted">' + tx({uk:'Поки порожньо. Одяг для спутника — у ', pl:'Na razie pusto. Stroje są w ', en:'Empty for now. Outfits are in the '}) + '<a href="#/world/' + esc(c.id) + '/shop">' + tx({uk:'лавці', pl:'sklepie', en:'shop'}) + '</a>.' + (st < 1 ? ' ' + tx({uk:'Одяг видно з 3-го рівня.', pl:'Strój widać od 3. poziomu.', en:'Outfits show from level 3.'}) : '') + '</p>') + ecoAdminBar(s);
   ecoAdminBind(body, c, function (ns) { ecoPetTab(body, c, E, W, F, ns, ls, done); });
+  roomBind(body, c, E, s, function (ns) { ecoPetTab(body, c, E, W, F, ns, ls, done); });
   var fb = body.querySelector('#ecoFeed'); if (fb) fb.onclick = function () {
     var pet = body.querySelector('.eco-stage .eco-pet'), lv0 = ecoLevel(s.xp), fly = document.createElement('span'); fly.className = 'eco-food'; fly.textContent = food.icon; body.querySelector('.eco-stage').appendChild(fly);
     ecoBuy(c, E, food.id, fb).then(function (ns) { pet.classList.add('eat'); setTimeout(function () { fly.remove(); ecoPetTab(body, c, E, W, F, ns, ls, done); if (ns.level > lv0) ecoLevelUp(E, ns, lv0); }, 1100); }).catch(function () { fly.remove(); });
@@ -4347,6 +4351,9 @@ function route() {
     case 'top': p = viewTop(); break;
     case 'gift': p = viewGift(parts[1]); break;
     case 'support': p = viewSupport(); break;
+    case 'team': p = viewTeam(parts[1]); break;
+    case 'teacher': p = viewTeacher(parts[1]); break;
+    case 'class': p = viewClass(parts[1]); break;
     case 'world': if (!parts[1]) { location.replace('#/catalog'); p = Promise.resolve(); break; } p = viewWorld(parts[1], parts[2]); break;
     default: $app.innerHTML = t('<div class="page"><div class="empty">Сторінку не знайдено. <a href="#/">На головну</a></div></div>'); p = Promise.resolve();
   }
@@ -4643,6 +4650,7 @@ function fxFinish(card, sc, scored, pct, lesson) {
       box.querySelector('#fxAddW').onclick = function () { var b = this; ws.forEach(function (w) { srsSave({word:w.w, meaning:w.m, step:0, due:todayStr()}); }); b.disabled = true; b.textContent = '✓ ' + L3('Додано', 'Dodano', 'Added') + ' (' + ws.length + ')'; };
     }
   } catch (e) {}
+  try { shareLesson(card, pct, lesson); } catch (e) {}
   setTimeout(fxStreakChip, 600);
 }
 
@@ -5498,7 +5506,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') window.addEv
     box.innerHTML = '<header class="cb-pass"><div><p>' + L('Абонемент', 'Karnet', 'Season pass') + '</p><h1>' + esc(name) + '</h1><small>' + esc(USER.email || '') + '</small></div><dl id="cbN"><div><dt>…</dt><dd>' + L('уроків', 'lekcji', 'lessons') + '</dd></div></dl></header>' +
       '<div class="cb-g"><div class="cb-c"><section class="cb-films"><h2>' + L('Твої фільми', 'Twoje filmy', 'Your films') + '</h2></section><section class="cb-rec"><h2>' + L('Останні сеанси', 'Ostatnie seanse', 'Recent screenings') + '</h2></section></div>' +
       '<div class="cb-c"><section class="cb-st"><h2>' + L('Штампи', 'Pieczątki', 'Stamps') + '</h2><div class="cb-sheet"></div><p><a href="#/achievements">' + L('Усі нагороди й сертифікати', 'Wszystkie nagrody i certyfikaty', 'All rewards and certificates') + '</a></p></section><section class="cb-key"><h2>' + L('Є ключ?', 'Masz klucz?', 'Got a key?') + '</h2></section></div><section class="cb-rest"></section></div>' +
-      '<nav class="cb-nav" aria-label="' + esc(L('Ще', 'Więcej', 'More')) + '">' + [['#/friends', L('Друзі', 'Znajomi', 'Friends')], ['#/top', L('Рейтинг', 'Ranking', 'Leaderboard')], ['#/gift', L('Подарувати курс', 'Podaruj kurs', 'Gift a course')], ['#/support', L('Підтримка', 'Pomoc', 'Support')]].map(function (x) { return '<a href="' + x[0] + '">' + x[1] + '</a>'; }).join('') + '</nav>';
+      '<nav class="cb-nav" aria-label="' + esc(L('Ще', 'Więcej', 'More')) + '">' + [['#/friends', L('Друзі', 'Znajomi', 'Friends')], ['#/top', L('Рейтинг', 'Ranking', 'Leaderboard')], ['#/class', L('Моя група', 'Moja grupa', 'My group')], ['#/gift', L('Подарувати курс', 'Podaruj kurs', 'Gift a course')], ['#/support', L('Підтримка', 'Pomoc', 'Support')]].map(function (x) { return '<a href="' + x[0] + '">' + x[1] + '</a>'; }).join('') + '</nav>';
     var fl = box.querySelector('.cb-films'); if (tabs) fl.appendChild(tabs); if (search) fl.appendChild(search);
     if (folds.length) folds.forEach(function (d) { fl.appendChild(d); }); else fl.insertAdjacentHTML('beforeend', '<p class="cb-empty">' + L('Тут з’являться корінці твоїх квитків. ', 'Tu pojawią się odcinki twoich biletów. ', 'Your ticket stubs will appear here. ') + '<a href="#/trial">' + L('Перший урок безкоштовний', 'Pierwsza lekcja jest darmowa', 'The first lesson is free') + '</a></p>');
     if (none) fl.appendChild(none);
@@ -6092,8 +6100,8 @@ document.addEventListener('click', function (e) {
         '</div>' +
         (mine.length ? '<section class="kr-my"><div class="kr-sh"><h3>' + L('Твої фільми', 'Twoje filmy', 'Your films') + '</h3><a href="#/catalog">' + L('Каталог', 'Katalog', 'Catalog') + '</a></div><div class="kr-myr">' + mine.map(function (c) { var s = img(c); return '<a class="kr-mc" href="#/course/' + esc(c.id) + '" data-c="' + esc(c.id) + '"><span class="kr-mi">' + (s ? '<img src="' + s + '" alt="" loading="lazy">' : '') + '</span><b>' + esc(ttl(c)) + '</b><i><em style="width:0"></em></i><small>…</small></a>'; }).join('') + '</div></section>' : '') +
         (other.length ? '<section class="kr-my kr-oth"><div class="kr-sh"><h3>' + L('Ще в прокаті', 'Jeszcze na ekranach', 'Also showing') + '</h3></div><div class="kr-myr">' + other.map(function (c) { var s = img(c); return '<a class="kr-mc" href="#/course/' + esc(c.id) + '"><span class="kr-mi">' + (s ? '<img src="' + s + '" alt="" loading="lazy">' : '') + '</span><b>' + esc(ttl(c)) + '</b><small>' + esc(c.level || '') + '</small></a>'; }).join('') + '</div></section>' : '') +
-        '<nav class="kr-ql" aria-label="' + esc(L('Ще', 'Więcej', 'More')) + '">' + [['#/words', L('Словник', 'Słownik', 'Words')], ['#/chats', L('Чати з героями', 'Czaty z bohaterami', 'Character chats')], ['#/guide', L('Граматика', 'Gramatyka', 'Grammar')], ['#/review', L('Повторення', 'Powtórka', 'Review')], ['#/test', L('Тест рівня', 'Test poziomu', 'Level test')], ['#/cabinet', L('Кабінет', 'Konto', 'Account')]].map(function (x) { return '<a href="' + x[0] + '">' + x[1] + '</a>'; }).join('') + '</nav></div>';
-      $app.innerHTML = ''; $app.appendChild(d);
+        '<nav class="kr-ql" aria-label="' + esc(L('Ще', 'Więcej', 'More')) + '">' + [['#/words', L('Словник', 'Słownik', 'Words')], ['#/chats', L('Чати з героями', 'Czaty z bohaterami', 'Character chats')], ['#/guide', L('Граматика', 'Gramatyka', 'Grammar')], ['#/review', L('Повторення', 'Powtórka', 'Review')], ['#/test', L('Тест рівня', 'Test poziomu', 'Level test')], ['#/class', L('Моя група', 'Moja grupa', 'My group')], ['#/cabinet', L('Кабінет', 'Konto', 'Account')]].map(function (x) { return '<a href="' + x[0] + '">' + x[1] + '</a>'; }).join('') + '</nav></div>';
+      $app.innerHTML = ''; $app.appendChild(d); try { dashClass(d); } catch (e) {}
       /* наступний урок і прогрес курсів */
       var best = null, tot = 0, totD = 0;
       return Promise.all(mine.map(function (c) { return API.listLessonsIdx(c.id).then(function (ls) {
@@ -6126,4 +6134,226 @@ document.addEventListener('click', function (e) {
   var _vh = viewHome;
   viewHome = function () { return (USER ? dashKR() : viewHomeKR()).catch(function (e) { try { console.warn(e); } catch (x) {} return _vh(); }); };
 })();
+/* ================= КІМНАТА ТАЛІСМАНА ================= */
+function roomSec(E, c, s) {
+  if (!window.MLROOM || !MLROOM.has(c.slug)) return '';
+  var own = s.owned || [], rm = (s.equipped || {}).room || {}, its = E.items.filter(function (i) { return i.kind === 'room'; }), n = its.filter(function (i) { return own.indexOf(i.id) > -1; }).length;
+  return '<h3 class="w-h" id="krRoom">' + L3('Кімната талісмана', 'Pokój maskotki', 'Mascot’s room') + ' <span class="rm-n">' + n + ' / ' + its.length + '</span></h3><div class="rm-g">' + its.map(function (i) {
+    var has = own.indexOf(i.id) > -1, on = !!rm[i.id], poor = !s.admin && s.coins < i.price;
+    return '<div class="rm-i eco-item' + (on ? ' on' : '') + '"><span class="rm-t">' + MLROOM.thumb(c.slug, i.id) + '</span><b>' + esc(wl(i.name)) + '</b>' +
+      (has ? '<button type="button" class="kr-btn ' + (on ? 'kr-g' : '') + '" data-rm="' + i.id + '" data-on="' + (on ? 0 : 1) + '">' + (on ? L3('Прибрати', 'Schowaj', 'Put away') : L3('Поставити', 'Postaw', 'Place')) + '</button>'
+        : '<button type="button" class="kr-btn' + (poor ? ' poor' : '') + '" data-rmbuy="' + i.id + '">' + ecoIco(E) + ' ' + i.price + '</button>') + '</div>';
+  }).join('') + '</div>';
+}
+function roomBind(body, c, E, s, redraw) {
+  body.querySelectorAll('[data-rmbuy]').forEach(function (b) { b.onclick = function () {
+    var it = ecoItem(E, b.dataset.rmbuy); if (!s.admin && s.coins < it.price) { toast(L3('Не вистачає монет: ', 'Brakuje monet: ', 'Coins missing: ') + (it.price - s.coins) + '. ' + L3('Їх дають за уроки.', 'Dostaniesz je za lekcje.', 'Lessons pay them.'), 'err'); return; }
+    ecoBuy(c, E, it.id, b).then(function (ns) { redraw(ns); roomShow(); }).catch(function () {});
+  }; });
+  body.querySelectorAll('[data-rm]').forEach(function (b) { b.onclick = function () { b.disabled = true; rpc('eco_room', {p_course:c.id, p_item:b.dataset.rm, p_on:b.dataset.on === '1'}).then(function (ns) { ecoPut(c, ns); redraw(ns); roomShow(); }).catch(function (e) { b.disabled = false; toast(esc(e.message), 'err'); }); }; });
+}
+function roomShow() { var h = document.querySelector('.eco-home'); if (h) h.scrollIntoView({behavior:'smooth', block:'center'}); }
+
+/* ================= КАРТКА «ПОДІЛИТИСЯ» ================= */
+var PET_CSS = '.pe-o1 *,.pe-o2 *,.pe-o3 *{stroke-linejoin:round;stroke-linecap:round;opacity:1}.pe-o1 *{stroke:#050B1E!important;stroke-width:21px!important}.pe-o2 *{stroke:#F7F1E1!important;stroke-width:15px!important}.pe-o3 *{stroke:#050B1E!important;stroke-width:6px!important}.pe-seal{fill:#FFD84A;stroke:#050B1E;stroke-width:4}';
+function svgImg(svg, w, h, css) {
+  return new Promise(function (ok) {
+    var s = svg.replace(/^<svg /, '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" ').replace(/^(<svg[^>]*>)/, '$1' + (css ? '<style>' + css + '</style>' : ''));
+    var im = new Image(); im.onload = function () { ok(im); }; im.onerror = function () { ok(null); }; im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
+  });
+}
+function shareUrl(slug) { return myProf().catch(function () { return null; }).then(function (p) { return siteUrl().replace(/\/$/, '') + '/' + (p && p.friend_code ? '?ref=' + encodeURIComponent(p.friend_code) : '') + '#/team/' + slug; }); }
+/* o: {c, F, kind:'team'|'lesson'|'exam', pct, title, num} → canvas 1080×1920 (сторіз) */
+function shareCanvas(o) {
+  var E = ecoOf(o.c), W = 1080, H = 1920, INK = '#050B1E', CR = '#F7F1E1', all = {}; if (window.MLROOM) MLROOM.ids.forEach(function (i) { all[i] = true; });
+  var fnt = document.fonts && document.fonts.load ? Promise.all([document.fonts.load('900 80px Unbounded', 'Ґя'), document.fonts.load('700 40px Onest', 'Ґя'), document.fonts.load('900 80px Unbounded', 'Aa'), document.fonts.load('700 40px Onest', 'Aa')]).catch(function () {}) : Promise.resolve();
+  return Promise.all([fnt, window.MLROOM && MLROOM.has(o.c.slug) ? svgImg(MLROOM.svg(o.c.slug, all).replace(' slice', ' meet'), 1440, 1040) : null, E ? svgImg(kPet(E, 2, 'happy', o.F && o.F.color), 800, 800, PET_CSS) : null]).then(function (r) {
+    var cv = document.createElement('canvas'); cv.width = W; cv.height = H; var x = cv.getContext('2d');
+    var rr = function (a, b, w, h, q) { x.beginPath(); x.moveTo(a + q, b); x.arcTo(a + w, b, a + w, b + h, q); x.arcTo(a + w, b + h, a, b + h, q); x.arcTo(a, b + h, a, b, q); x.arcTo(a, b, a + w, b, q); x.closePath(); };
+    var box = function (a, b, w, h, q, f) { x.fillStyle = INK; rr(a + 12, b + 12, w, h, q); x.fill(); x.fillStyle = f; rr(a, b, w, h, q); x.fill(); x.lineWidth = 8; x.strokeStyle = INK; x.stroke(); };
+    var fit = function (t, max, size, f) { do { x.font = f.replace('$', size); size -= 2; } while (x.measureText(t).width > max && size > 24); };
+    var wrap = function (t, max) { var ws = String(t).split(/\s+/), ls = [], l = ''; ws.forEach(function (w) { if (l && x.measureText(l + ' ' + w).width > max) { ls.push(l); l = w; } else l = l ? l + ' ' + w : w; }); if (l) ls.push(l); return ls; };
+    x.fillStyle = '#0A1430'; x.fillRect(0, 0, W, H); x.fillStyle = 'rgba(247,241,225,.08)'; for (var i = 30; i < W; i += 54) for (var j = 30; j < H; j += 54) { x.beginPath(); x.arc(i, j, 4, 0, 7); x.fill(); }
+    x.textBaseline = 'middle'; x.textAlign = 'left';
+    x.font = '900 52px Unbounded'; x.fillStyle = CR; x.fillText('Movi', 80, 250); var lw = x.measureText('Movi').width; box(92 + lw, 210, x.measureText('Lang').width + 36, 78, 16, '#FFD84A'); x.fillStyle = INK; x.fillText('Lang', 110 + lw, 251);
+    x.textAlign = 'center';
+    var head = o.kind === 'team' ? L3('Моя команда', 'Moja drużyna', 'My team') : o.kind === 'exam' ? L3('Іспит складено!', 'Egzamin zdany!', 'Exam passed!') : L3('Урок ', 'Lekcja ', 'Lesson ') + (o.num || '') + L3(' пройдено!', ' za mną!', ' done!');
+    fit(head, 920, 82, '900 $px Unbounded'); x.fillStyle = CR; x.fillText(head, W / 2, 385);
+    x.fillStyle = '#C6CEE2'; fit(tr(o.c, 'title'), 920, 42, '700 $px Onest'); x.fillText(tr(o.c, 'title'), W / 2, 465);
+    var bx = 70, by = 530, bw = 940, bh = 680; x.fillStyle = INK; rr(bx + 16, by + 16, bw, bh, 48); x.fill(); x.save(); rr(bx, by, bw, bh, 48); x.clip(); x.fillStyle = wTone(o.c); x.fillRect(bx, by, bw, bh); if (r[1]) x.drawImage(r[1], bx, by, bw, bh); if (r[2]) x.drawImage(r[2], W / 2 - 185, by + bh - 420, 370, 370); x.restore(); x.lineWidth = 10; x.strokeStyle = CR; rr(bx, by, bw, bh, 48); x.stroke();
+    if (o.kind !== 'team' && o.pct != null) { x.save(); x.translate(885, 1165); x.rotate(.14); x.fillStyle = INK; x.beginPath(); x.arc(10, 10, 122, 0, 7); x.fill(); x.fillStyle = '#FFD84A'; x.beginPath(); x.arc(0, 0, 122, 0, 7); x.fill(); x.lineWidth = 8; x.strokeStyle = INK; x.stroke(); x.fillStyle = INK; x.font = '900 66px Unbounded'; x.fillText(o.pct + '%', 0, 4); x.restore(); }
+    var F = o.F, y = o.kind === 'team' ? 1290 : 1315;
+    if (F) { box(120, y, 840, 170, 36, F.color); x.fillStyle = '#0A1430'; x.beginPath(); x.arc(220, y + 85, 58, 0, 7); x.fill(); x.lineWidth = 7; x.strokeStyle = CR; x.stroke(); x.font = '62px sans-serif'; x.fillStyle = '#fff'; x.fillText(wEmo(F.icon), 220, y + 90); x.fillStyle = wInk(F.color); x.textAlign = 'left'; fit(wl(F), 610, 52, '900 $px Unbounded'); x.fillText(wl(F), 310, y + 65); fit(wl(F.motto), 610, 34, '700 $px Onest'); x.fillText(wl(F.motto), 310, y + 122); x.textAlign = 'center'; y += 210; }
+    if (o.kind !== 'team' && o.title) { x.fillStyle = CR; x.font = '700 40px Onest'; wrap('«' + o.title + '»', 860).slice(0, 2).forEach(function (t, k, ar) { x.fillText(t, W / 2, y + 24 + k * 50); if (k === ar.length - 1) y += 60 + k * 50; }); }
+    var ask = F ? L3('А ти за яку команду?', 'A ty w której drużynie?', 'Which team are you?') : L3('А ти зможеш?', 'A ty dasz radę?', 'Can you do it?');
+    y = Math.max(y + 30, 1540); x.save(); x.translate(W / 2, y + 60); x.rotate(-.025); box(-420, -55, 840, 118, 26, '#FFD84A'); x.fillStyle = INK; fit(ask, 760, 48, '900 $px Unbounded'); x.fillText(ask, 0, 5); x.restore();
+    x.fillStyle = CR; x.font = '700 38px Onest'; x.fillText(location.host.replace(/^www\./, '') + ' ' + L3('· тест на 5 питань', '· test, 5 pytań', '· 5-question test').replace('· ', '— '), W / 2, y + 180);
+    return cv;
+  });
+}
+function shareOpen(o) {
+  var w = mbox('<div class="kr sh"><h3>' + L3('Поділитися', 'Udostępnij', 'Share') + '</h3><div class="sh-p"><p>' + L3('Малюю картку…', 'Rysuję kartę…', 'Drawing your card…') + '</p></div><div class="sh-b"><button type="button" class="kr-btn" data-s hidden>' + L3('Поділитися', 'Udostępnij', 'Share') + '</button><button type="button" class="kr-btn kr-g" data-d disabled>' + L3('Зберегти картинку', 'Zapisz obrazek', 'Save image') + '</button><button type="button" class="kr-btn kr-g" data-l>' + L3('Копіювати посилання', 'Kopiuj link', 'Copy link') + '</button></div></div>') || document.getElementById('mBox');
+  w = document.getElementById('mBox'); var url = siteUrl();
+  shareUrl(o.c.slug).then(function (u) { url = u; });
+  w.querySelector('[data-l]').onclick = function () { navigator.clipboard.writeText(url).then(function () { toast(L3('Посилання скопійовано', 'Link skopiowany', 'Link copied')); }).catch(function () { prompt('', url); }); };
+  shareCanvas(o).then(function (cv) {
+    cv.toBlob(function (bl) {
+      if (!bl || !document.body.contains(w)) return; var src = URL.createObjectURL(bl), nm = 'movilang-' + o.c.slug + '.png', file = null; try { file = new File([bl], nm, {type:'image/png'}); } catch (e) {}
+      w.querySelector('.sh-p').innerHTML = '<img src="' + src + '" alt="' + esc(L3('Твоя картка', 'Twoja karta', 'Your card')) + '">';
+      var d = w.querySelector('[data-d]'), s = w.querySelector('[data-s]'); d.disabled = false; d.onclick = function () { var a = document.createElement('a'); a.href = src; a.download = nm; document.body.appendChild(a); a.click(); a.remove(); };
+      if (file && navigator.canShare && navigator.canShare({files:[file]})) { s.hidden = false; s.onclick = function () { navigator.share({files:[file], text:(o.F ? L3('Моя команда: ', 'Moja drużyna: ', 'My team: ') + wl(o.F) + '. ' + L3('А твоя?', 'A twoja?', 'What about yours?') : L3('Вчу мову з фільмів', 'Uczę się języka z filmów', 'Learning a language from films')) + ' ' + url}).catch(function () {}); }; }
+    }, 'image/png');
+  }).catch(function (e) { try { console.warn(e); } catch (x) {} var p = w.querySelector('.sh-p'); if (p) p.innerHTML = '<p>' + L3('Не вдалося намалювати картку. Посилання можна скопіювати.', 'Nie udało się narysować karty. Możesz skopiować link.', 'Could not draw the card. You can still copy the link.') + '</p>'; });
+}
+/* кнопка на екрані результату кожного уроку */
+function shareLesson(card, pct, lesson) {
+  var host = card.querySelector('.tres'); if (!host || !lesson || !lesson.course_id || host.querySelector('.sh-go')) return;
+  var b = document.createElement('button'); b.type = 'button'; b.className = 'sh-go'; b.textContent = L3('Поділитися результатом', 'Udostępnij wynik', 'Share my result'); host.appendChild(b);
+  b.onclick = function () { b.disabled = true; API.getCourse(lesson.course_id).then(function (c) { return (worldOf(c) ? wFaction(c).catch(function () { return null; }) : Promise.resolve(null)).then(function (f) { var ex = !!(lesson.variants && lesson.variants.cert) && pct >= 70; shareOpen({c:c, F:f && worldOf(c).factions[f], kind:ex ? 'exam' : 'lesson', pct:pct, num:lesson.num, title:tr(lesson, 'title')}); }); }).catch(function () {}).then(function () { b.disabled = false; }); };
+}
+/* публічна сторінка тесту: #/team або #/team/<slug>, акаунт не потрібен */
+function viewTeam(slug) {
+  return API.listCourses(false).then(function (cs) {
+    cs = cs.filter(function (c) { return c.published !== false && worldOf(c); }); var c = cs.filter(function (x) { return x.slug === slug; })[0];
+    if (!c) { $app.innerHTML = '<div class="kr kx"><div class="kr-w"><h1>' + L3('За яку команду ти?', 'W której drużynie jesteś?', 'Which team are you?') + '</h1><p class="kx-l">' + L3('Обери фільм і дай відповідь на 5 питань. Акаунт не потрібен.', 'Wybierz film i odpowiedz na 5 pytań. Konto nie jest potrzebne.', 'Pick a film and answer 5 questions. No account needed.') + '</p><div class="tm-g">' + cs.map(function (x) { return '<a href="#/team/' + esc(x.slug) + '" style="--cp:' + wTone(x) + '"><span>' + kPet(ecoOf(x), 2) + '</span><b>' + esc(tr(x, 'title')) + '</b></a>'; }).join('') + '</div></div></div>'; return; }
+    var W = worldOf(c), E = ecoOf(c);
+    return wFaction(c).catch(function () { return null; }).then(function (f) {
+      var F = f && W.factions[f], all = {}; if (window.MLROOM) MLROOM.ids.forEach(function (i) { all[i] = true; });
+      $app.innerHTML = '<div class="kr kx"><div class="kr-w tm"><div class="tm-r">' + (window.MLROOM && MLROOM.has(c.slug) ? MLROOM.svg(c.slug, all) : '') + '<span>' + kPet(E, 2, 'happy', F ? F.color : '') + '</span></div><div class="tm-t"><p class="kx-l">' + esc(tr(c, 'title')) + '</p>' +
+        (F ? '<h1>' + esc(wl(F)) + '</h1><div class="ob-teams">' + wCrest(F) + '</div><p>' + esc(wl(F.motto)) + '</p><div class="kx-r"><button type="button" class="kr-btn" id="tmS">' + L3('Поділитися', 'Udostępnij', 'Share') + '</button><a class="kr-btn kr-g" href="#/course/' + esc(c.id) + '">' + L3('Перший урок безкоштовно', 'Pierwsza lekcja za darmo', 'First lesson free') + '</a></div><p><a href="#/team">' + L3('Тест за іншим фільмом', 'Test z innego filmu', 'Test for another film') + '</a></p>'
+          : '<h1>' + esc(wl(W.ritual.title)) + '</h1><div class="ob-teams">' + Object.keys(W.factions).map(function (k) { return wCrest(W.factions[k]); }).join('') + '</div><p>' + L3('5 питань, і ти знаєш свою команду. Акаунт не потрібен.', '5 pytań i znasz swoją drużynę. Konto nie jest potrzebne.', '5 questions and you know your team. No account needed.') + '</p><button type="button" class="kr-btn" id="tmG">' + L3('Пройти тест', 'Zrób test', 'Take the test') + '</button>') + '</div></div></div>';
+      var g = document.getElementById('tmG'), s = document.getElementById('tmS');
+      if (g) g.onclick = function () { startGate(c, {tut:false, test:true}, 36, function () { viewTeam(slug); }); };
+      if (s) s.onclick = function () { shareOpen({c:c, F:F, kind:'team'}); };
+    });
+  });
+}
+
+/* ================= КАБІНЕТ УЧИТЕЛЯ І ГРУПА УЧНЯ ================= */
+function hwTitle(h) { return (h.num ? h.num + '. ' : '') + (LANG === 'pl' ? h.title_pl || h.title : LANG === 'en' ? h.title_en || h.title : h.title); }
+function dayTxt(d) { if (!d) return ''; try { return new Date(d + 'T12:00:00').toLocaleDateString(LANG === 'uk' ? 'uk-UA' : LANG === 'pl' ? 'pl-PL' : 'en-GB', {day:'numeric', month:'long'}); } catch (e) { return d; } }
+function sure(b, fn) { b.onclick = function () { if (b.dataset.ok) { b.disabled = true; fn(); return; } b.dataset.ok = 1; var o = b.textContent; b.textContent = L3('Точно? Натисни ще раз', 'Na pewno? Kliknij jeszcze raz', 'Sure? Tap again'); setTimeout(function () { if (document.body.contains(b)) { delete b.dataset.ok; b.textContent = o; } }, 4000); }; }
+function xErr(e) { var m = String(e && e.message || e); toast(/no group/.test(m) ? L3('Групи з таким кодом немає', 'Nie ma grupy z takim kodem', 'No group with this code') : /own group/.test(m) ? L3('Це твоя власна група', 'To twoja własna grupa', 'This is your own group') : /too many/.test(m) ? L3('Забагато: досягнуто ліміту', 'Osiągnięto limit', 'Limit reached') : L3('Не вдалося. Спробуй ще раз.', 'Nie udało się. Spróbuj ponownie.', 'That did not work. Try again.'), 'err'); }
+function viewTeacher(gid) {
+  if (!requireUser()) return Promise.resolve(); if (needSb()) return Promise.resolve();
+  if (gid) return viewTeacherGroup(gid);
+  return rpc('t_groups').then(function (gs) {
+    if (!gs) { $app.innerHTML = '<div class="kr kx"><div class="kr-w"><h1>' + L3('Кабінет учителя', 'Panel nauczyciela', 'Teacher area') + '</h1><p class="kx-l">' + L3('Групи, домашні завдання й прогрес учнів в одному місці. Доступ вмикає адміністратор: напиши в підтримку, і ми відкриємо.', 'Grupy, prace domowe i postępy uczniów w jednym miejscu. Dostęp włącza administrator: napisz do pomocy, a go otworzymy.', 'Groups, homework and student progress in one place. An admin turns access on: write to support and we will open it.') + '</p><a class="kr-btn" href="#/support">' + L3('Написати', 'Napisz', 'Write to us') + '</a></div></div>'; return; }
+    $app.innerHTML = '<div class="kr kx"><div class="kr-w"><h1>' + L3('Мої групи', 'Moje grupy', 'My groups') + '</h1><form class="kx-f" id="tgF"><label>' + L3('Назва нової групи', 'Nazwa nowej grupy', 'New group name') + '<input maxlength="60" required id="tgN" placeholder="' + esc(L3('Наприклад: 7-А, англійська', 'Na przykład: 7A, angielski', 'For example: 7A, English')) + '"></label><button class="kr-btn">' + L3('Створити', 'Utwórz', 'Create') + '</button></form>' +
+      (gs.length ? '<div class="kx-g">' + gs.map(function (g) { return '<a class="kx-c" href="#/teacher/' + esc(g.id) + '"><b>' + esc(g.name) + '</b><span><strong>' + g.members + '</strong> ' + L3('учнів', 'uczniów', 'students') + '</span><span><strong>' + g.active + '</strong> ' + L3('активні за тиждень', 'aktywni w tym tygodniu', 'active this week') + '</span><span><strong>' + g.homework + '</strong> ' + L3('завдань', 'zadań', 'assignments') + '</span></a>'; }).join('') + '</div>' : '<p class="kx-e">' + L3('Груп ще немає. Створи першу, і ти отримаєш код для учнів.', 'Nie ma jeszcze grup. Utwórz pierwszą, a dostaniesz kod dla uczniów.', 'No groups yet. Create one and you will get a code for your students.') + '</p>') + '</div></div>';
+    document.getElementById('tgF').onsubmit = function (e) { e.preventDefault(); var n = document.getElementById('tgN').value.trim(); if (!n) return; rpc('t_group_new', {p_name:n}).then(function (id) { location.hash = '#/teacher/' + id; }).catch(xErr); };
+  });
+}
+function viewTeacherGroup(gid) {
+  return Promise.all([rpc('t_group', {p_group:gid}).catch(function () { return null; }), API.listCourses(false)]).then(function (r) {
+    var g = r[0], cs = r[1].filter(function (c) { return c.published !== false; }), CS = {}; cs.forEach(function (c) { CS[c.id] = c; });
+    if (!g) { $app.innerHTML = '<div class="kr kx"><div class="kr-w"><p class="kx-e">' + L3('Групу не знайдено.', 'Nie znaleziono grupy.', 'Group not found.') + ' <a href="#/teacher">' + L3('До моїх груп', 'Do moich grup', 'My groups') + '</a></p></div></div>'; return; }
+    var link = siteUrl().replace(/\/$/, '') + '/#/class/' + g.code, today = todayStr();
+    var cell = function (v, h) { return v == null ? '<em class="' + (h.due && h.due < today ? 'late' : 'no') + '">' + (h.due && h.due < today ? L3('прострочено', 'po terminie', 'overdue') : L3('ще ні', 'jeszcze nie', 'not yet')) + '</em>' : '<em class="yes">' + v + '%</em>'; };
+    $app.innerHTML = '<div class="kr kx"><div class="kr-w"><p><a href="#/teacher">' + L3('Усі групи', 'Wszystkie grupy', 'All groups') + '</a></p><h1>' + esc(g.name) + '</h1>' +
+      '<section class="kx-code"><div><span>' + L3('Код для учнів', 'Kod dla uczniów', 'Student code') + '</span><b>' + esc(g.code) + '</b></div><button type="button" class="kr-btn" id="tCp">' + L3('Копіювати запрошення', 'Kopiuj zaproszenie', 'Copy invite') + '</button></section>' +
+      '<h2>' + L3('Учні', 'Uczniowie', 'Students') + ' <span class="rm-n">' + g.members.length + '</span></h2>' +
+      (g.members.length ? '<div class="kx-m">' + g.members.map(function (m) { return '<div class="kx-st"><b>' + esc(m.name) + '</b><span>' + L3('Уроків: ', 'Lekcje: ', 'Lessons: ') + m.done + (m.avg != null ? ', ' + L3('середній бал ', 'średnio ', 'average ') + m.avg + '%' : '') + '</span><span>' + L3('За тиждень: ', 'W tym tygodniu: ', 'This week: ') + m.week + (m.last ? ', ' + L3('востаннє ', 'ostatnio ', 'last seen ') + dayTxt(m.last) : '') + '</span><button type="button" class="kx-x" data-kick="' + esc(m.id) + '">' + L3('Прибрати з групи', 'Usuń z grupy', 'Remove from group') + '</button></div>'; }).join('') + '</div>' : '<p class="kx-e">' + L3('Надішли учням код або посилання. Вони з’являться тут, щойно приєднаються.', 'Wyślij uczniom kod albo link. Pojawią się tutaj, gdy dołączą.', 'Send students the code or link. They appear here once they join.') + '</p>') +
+      '<h2>' + L3('Домашні завдання', 'Prace domowe', 'Homework') + '</h2><form class="kx-f" id="hwF"><label>' + L3('Курс', 'Kurs', 'Course') + '<select id="hwC">' + cs.map(function (c) { return '<option value="' + esc(c.id) + '">' + esc(tr(c, 'title')) + '</option>'; }).join('') + '</select></label><label>' + L3('Урок', 'Lekcja', 'Lesson') + '<select id="hwL"></select></label><label>' + L3('Здати до', 'Termin', 'Due') + '<input type="date" id="hwD" min="' + today + '"></label><label class="w">' + L3('Коментар для учнів', 'Komentarz dla uczniów', 'Note for students') + '<input id="hwN" maxlength="300"></label><button class="kr-btn">' + L3('Задати', 'Zadaj', 'Assign') + '</button></form><p class="kx-h">' + L3('Перший урок курсу відкритий усім. Для решти учневі потрібен доступ до курсу.', 'Pierwsza lekcja kursu jest otwarta dla wszystkich. Do pozostałych uczeń potrzebuje dostępu do kursu.', 'Lesson one is open to everyone. For the rest, a student needs access to the course.') + '</p>' +
+      g.hw.map(function (h) { var ok = g.members.filter(function (m) { return m.hw[h.id] != null; }).length; return '<details class="kx-hw"><summary><span><b>' + esc(hwTitle(h)) + '</b><small>' + esc(CS[h.course] ? tr(CS[h.course], 'title') : '') + (h.due ? ', ' + L3('до ', 'do ', 'due ') + dayTxt(h.due) : '') + '</small></span><strong>' + ok + ' / ' + g.members.length + '</strong></summary>' + (h.note ? '<p>' + esc(h.note) + '</p>' : '') + '<ul>' + g.members.map(function (m) { return '<li><span>' + esc(m.name) + '</span>' + cell(m.hw[h.id], h) + '</li>'; }).join('') + '</ul><button type="button" class="kx-x" data-hw="' + esc(h.id) + '">' + L3('Скасувати завдання', 'Usuń zadanie', 'Remove assignment') + '</button></details>'; }).join('') +
+      '<p class="kx-end"><button type="button" class="kx-x" id="tDel">' + L3('Видалити групу', 'Usuń grupę', 'Delete group') + '</button></p></div></div>';
+    var re = function () { return viewTeacherGroup(gid); }, sc = document.getElementById('hwC'), sl = document.getElementById('hwL');
+    var fill = function () { var id = sc.value; sl.innerHTML = ''; API.listLessonsIdx(id).then(function (ls) { if (sc.value !== id) return; sl.innerHTML = ls.map(function (l) { return '<option value="' + esc(l.id) + '">' + l.num + '. ' + esc(tr(l, 'title')) + '</option>'; }).join(''); }); };
+    if (sc.options.length) { fill(); sc.onchange = fill; }
+    document.getElementById('hwF').onsubmit = function (e) { e.preventDefault(); if (!sl.value) return; rpc('t_hw_new', {p_group:gid, p_lesson:sl.value, p_due:document.getElementById('hwD').value || null, p_note:document.getElementById('hwN').value}).then(function () { toast(L3('Завдання задано', 'Zadanie dodane', 'Homework assigned')); re(); }).catch(xErr); };
+    document.getElementById('tCp').onclick = function () { navigator.clipboard.writeText(L3('Приєднуйся до групи «', 'Dołącz do grupy „', 'Join the group “') + g.name + L3('» на MoviLang: ', '” na MoviLang: ', '” on MoviLang: ') + link).then(function () { toast(L3('Запрошення скопійовано', 'Zaproszenie skopiowane', 'Invite copied')); }).catch(function () { prompt('', link); }); };
+    $app.querySelectorAll('[data-kick]').forEach(function (b) { sure(b, function () { rpc('t_kick', {p_group:gid, p_user:b.dataset.kick}).then(re).catch(xErr); }); });
+    $app.querySelectorAll('[data-hw]').forEach(function (b) { sure(b, function () { rpc('t_hw_del', {p_hw:b.dataset.hw}).then(re).catch(xErr); }); });
+    sure(document.getElementById('tDel'), function () { rpc('t_group_del', {p_group:gid}).then(function () { location.hash = '#/teacher'; }).catch(xErr); });
+  });
+}
+function hwList(gs) {
+  var today = todayStr();
+  return gs.map(function (g) { return g.hw.map(function (h) { var d = h.score != null; return '<a class="kx-task' + (d ? ' ok' : h.due && h.due < today ? ' late' : '') + '" href="#/lesson/' + esc(h.lesson) + '"><span><b>' + esc(hwTitle(h)) + '</b><small>' + esc(g.name) + (h.due ? ', ' + L3('до ', 'do ', 'due ') + dayTxt(h.due) : '') + (h.note ? '. ' + esc(h.note) : '') + '</small></span><strong>' + (d ? h.score + '%' : L3('Почати', 'Zacznij', 'Start')) + '</strong></a>'; }).join(''); }).join('');
+}
+function viewClass(code) {
+  if (!USER && code) { lsSet('ml_join', code); location.hash = '#/register'; toast(L3('Створи акаунт або увійди, і ми додамо тебе до групи.', 'Załóż konto albo zaloguj się, a dodamy cię do grupy.', 'Create an account or log in and we will add you to the group.'), 'info'); return Promise.resolve(); }
+  if (!requireUser()) return Promise.resolve(); if (needSb()) return Promise.resolve();
+  return Promise.all([rpc('g_mine'), rpc('is_teacher').catch(function () { return false; })]).then(function (r) {
+    var gs = r[0] || [];
+    $app.innerHTML = '<div class="kr kx"><div class="kr-w"><h1>' + L3('Моя група', 'Moja grupa', 'My group') + '</h1>' + (r[1] ? '<p><a href="#/teacher">' + L3('Перейти до кабінету вчителя', 'Przejdź do panelu nauczyciela', 'Go to the teacher area') + '</a></p>' : '') +
+      '<form class="kx-f" id="gjF"><label>' + L3('Код від учителя', 'Kod od nauczyciela', 'Code from your teacher') + '<input id="gjC" maxlength="12" autocapitalize="characters" autocomplete="off" required value="' + esc(code || '') + '"></label><button class="kr-btn">' + L3('Приєднатися', 'Dołącz', 'Join') + '</button></form><p class="kx-h">' + L3('Учитель групи бачитиме твоє ім’я, пройдені уроки, бали й дні занять. Вийти можна будь-коли.', 'Nauczyciel grupy zobaczy twoje imię, ukończone lekcje, wyniki i dni nauki. Możesz wyjść w każdej chwili.', 'The group’s teacher will see your name, finished lessons, scores and study days. You can leave any time.') + '</p>' +
+      gs.map(function (g) { return '<section class="kx-grp"><h2>' + esc(g.name) + '</h2>' + (g.teacher ? '<p class="kx-h">' + L3('Учитель: ', 'Nauczyciel: ', 'Teacher: ') + esc(g.teacher) + '</p>' : '') + (g.hw.length ? hwList([g]) : '<p class="kx-e">' + L3('Завдань поки немає.', 'Na razie brak zadań.', 'No homework yet.') + '</p>') + '<button type="button" class="kx-x" data-lv="' + esc(g.id) + '">' + L3('Вийти з групи', 'Opuść grupę', 'Leave group') + '</button></section>'; }).join('') + '</div></div>';
+    document.getElementById('gjF').onsubmit = function (e) { e.preventDefault(); rpc('g_join', {p_code:document.getElementById('gjC').value}).then(function (n) { lsSet('ml_join', null); toast(L3('Ти в групі: ', 'Jesteś w grupie: ', 'You joined: ') + esc(n)); if (code) location.hash = '#/class'; else viewClass(); }).catch(xErr); };
+    $app.querySelectorAll('[data-lv]').forEach(function (b) { sure(b, function () { rpc('g_leave', {p_group:b.dataset.lv}).then(function () { viewClass(); }).catch(xErr); }); });
+  });
+}
+/* домашка на головній учня; посилання вчителю; повернення до коду після реєстрації */
+function dashClass(d) {
+  if (!USER || !SB()) return; var jc = lsGet('ml_join', null); if (jc) { lsSet('ml_join', null); location.hash = '#/class/' + jc; return; }
+  rpc('g_mine').then(function (gs) { var open = (gs || []).map(function (g) { return Object.assign({}, g, {hw:g.hw.filter(function (h) { return h.score == null; })}); }), n = open.reduce(function (a, g) { return a + g.hw.length; }, 0); if (!n || !document.body.contains(d)) return;
+    var s = document.createElement('section'); s.className = 'kx-dash'; s.innerHTML = '<div class="kr-sh"><h3>' + L3('Домашнє завдання', 'Praca domowa', 'Homework') + ' <span class="kr-cnt">' + n + '</span></h3><a href="#/class">' + L3('Моя група', 'Moja grupa', 'My group') + '</a></div>' + hwList(open); var g = d.querySelector('.kr-dg'); g.parentNode.insertBefore(s, g); }).catch(function () {});
+  rpc('is_teacher').then(function (t) { var q = d.querySelector('.kr-ql'); if (t && q && document.body.contains(d)) q.insertAdjacentHTML('afterbegin', '<a href="#/teacher" class="hot">' + L3('Кабінет учителя', 'Panel nauczyciela', 'Teacher area') + '</a>'); }).catch(function () {});
+}
+function adminTeachers(body) {
+  return Promise.all([rpc('t_list'), API.adminData()]).then(function (r) {
+    var ts = r[0] || [], T = {}; ts.forEach(function (x) { T[x.id] = 1; });
+    body.innerHTML = '<div class="kr kx in"><form class="kx-f" id="atF"><label class="w">' + L3('Пошта користувача', 'E-mail użytkownika', 'User email') + '<input id="atE" type="email" list="atL" required autocomplete="off"><datalist id="atL">' + r[1].users.filter(function (u) { return !T[u.id]; }).map(function (u) { return '<option value="' + esc(u.email) + '">' + esc(u.name || '') + '</option>'; }).join('') + '</datalist></label><button class="kr-btn">' + L3('Зробити вчителем', 'Nadaj rolę nauczyciela', 'Make a teacher') + '</button></form><p class="kx-h">' + L3('Людина має спершу зареєструватися. Якщо забрати доступ, групи збережуться й повернуться разом із ним.', 'Osoba musi najpierw się zarejestrować. Po odebraniu dostępu grupy zostają i wrócą razem z nim.', 'The person must sign up first. If you remove access, groups are kept and come back with it.') + '</p>' +
+      (ts.length ? '<div class="kx-m">' + ts.map(function (x) { return '<div class="kx-st"><b>' + esc(x.name || x.email) + '</b><span>' + esc(x.email) + '</span><span>' + L3('Груп: ', 'Grupy: ', 'Groups: ') + x.groups + ', ' + L3('учнів: ', 'uczniowie: ', 'students: ') + x.students + '</span><button type="button" class="kx-x" data-off="' + esc(x.id) + '">' + L3('Забрати доступ', 'Odbierz dostęp', 'Remove access') + '</button></div>'; }).join('') + '</div>' : '<p class="kx-e">' + L3('Учителів ще немає.', 'Nie ma jeszcze nauczycieli.', 'No teachers yet.') + '</p>') + '</div>';
+    body.querySelector('#atF').onsubmit = function (e) { e.preventDefault(); var m = body.querySelector('#atE').value.trim().toLowerCase(), u = r[1].users.filter(function (x) { return String(x.email).toLowerCase() === m; })[0]; if (!u) { toast(L3('Немає користувача з такою поштою', 'Nie ma użytkownika z takim adresem', 'No user with this email'), 'err'); return; } rpc('t_set', {p_user:u.id, p_on:true}).then(function () { toast(L3('Доступ учителя відкрито', 'Dostęp nauczyciela włączony', 'Teacher access is on')); adminTeachers(body); }).catch(xErr); };
+    body.querySelectorAll('[data-off]').forEach(function (b) { sure(b, function () { rpc('t_set', {p_user:b.dataset.off, p_on:false}).then(function () { adminTeachers(body); }).catch(xErr); }); });
+  });
+}
+function adminIdeas(body) {
+  return rpc('ideas_list').then(function (rows) {
+    var ST = {'new':L3('Нова', 'Nowy', 'New'), plan:L3('У планах', 'W planach', 'Planned'), done:L3('Зроблено', 'Zrobione', 'Done'), no:L3('Не робимо', 'Odrzucone', 'Declined')};
+    body.innerHTML = '<div class="kr kx in">' + (rows.length ? rows.map(function (i) { return '<div class="kx-idea s-' + esc(i.status) + '"><p>' + esc(i.text) + '</p><small>' + esc(i.name || L3('Без імені', 'Bez imienia', 'No name')) + ', ' + fmtDate(i.created_at) + (i.page ? ', ' + esc(i.page) : '') + '</small><select data-id="' + i.id + '" aria-label="' + esc(L3('Стан', 'Status', 'Status')) + '">' + Object.keys(ST).map(function (k) { return '<option value="' + k + '"' + (k === i.status ? ' selected' : '') + '>' + ST[k] + '</option>'; }).join('') + '</select></div>'; }).join('') : '<p class="kx-e">' + L3('Ідей ще немає. Учні надсилають їх через помічника в кутку сайту.', 'Nie ma jeszcze pomysłów. Uczniowie wysyłają je przez pomocnika w rogu strony.', 'No ideas yet. Learners send them through the helper in the corner.') + '</p>') + '</div>';
+    body.querySelectorAll('[data-id]').forEach(function (s) { s.onchange = function () { rpc('idea_status', {p_id:+s.dataset.id, p_status:s.value}).then(function () { s.parentNode.className = 'kx-idea s-' + s.value; toast(L3('Збережено', 'Zapisano', 'Saved')); }).catch(xErr); }; });
+  });
+}
+
+/* ================= БОТ-ПОМІЧНИК ================= */
+var HB = {msgs:[], busy:false};
+var HB_GO = {home:['#/', 'На головну', 'Strona główna', 'Home'], catalog:['#/catalog', 'Каталог', 'Katalog', 'Catalog'], test:['#/test', 'Тест рівня', 'Test poziomu', 'Level test'], team:['#/team', 'Тест на команду', 'Test drużyny', 'Team test'], pricing:['#/pricing', 'Ціни', 'Ceny', 'Pricing'], review:['#/review', 'Повторення', 'Powtórka', 'Review'], words:['#/words', 'Словник', 'Słownik', 'Words'], guide:['#/guide', 'Граматика', 'Gramatyka', 'Grammar'], chats:['#/chats', 'Чати з героями', 'Czaty z bohaterami', 'Character chats'], friends:['#/friends', 'Друзі', 'Znajomi', 'Friends'], top:['#/top', 'Рейтинг', 'Ranking', 'Leaderboard'], 'class':['#/class', 'Моя група', 'Moja grupa', 'My group'], cabinet:['#/cabinet', 'Кабінет', 'Konto', 'Account'], achievements:['#/achievements', 'Нагороди', 'Nagrody', 'Badges'], gift:['#/gift', 'Подарувати курс', 'Podaruj kurs', 'Gift a course'], support:['#/support', 'Підтримка', 'Pomoc', 'Support']};
+function hbFaq() { return [
+  [L3('Як почати?', 'Jak zacząć?', 'How do I start?'), L3('Обери фільм у каталозі. Перший урок кожного курсу безкоштовний. Якщо не знаєш рівень, спершу пройди короткий тест.', 'Wybierz film w katalogu. Pierwsza lekcja każdego kursu jest darmowa. Jeśli nie znasz poziomu, zrób najpierw krótki test.', 'Pick a film in the catalog. The first lesson of every course is free. Not sure of your level? Take the short test first.'), 'catalog'],
+  [L3('Скільки це коштує?', 'Ile to kosztuje?', 'How much is it?'), L3('Курс купується один раз, без підписки, і доступ лишається назавжди. Є й пакет з усіма курсами. Актуальні ціни на сторінці цін.', 'Kurs kupujesz raz, bez subskrypcji, a dostęp zostaje na zawsze. Jest też pakiet ze wszystkimi kursami. Aktualne ceny są na stronie cen.', 'You buy a course once, no subscription, and keep it for good. There is also a bundle with every course. Current prices are on the pricing page.'), 'pricing'],
+  [L3('Навіщо монети?', 'Po co są monety?', 'What are coins for?'), L3('Монети дають за уроки. У світі курсу на них беруть підказки, захист серії, одяг для талісмана й меблі для його кімнати.', 'Monety dostajesz za lekcje. W świecie kursu kupisz za nie podpowiedzi, ochronę serii, stroje dla maskotki i meble do jej pokoju.', 'Lessons pay coins. In the course world they buy hints, streak protection, outfits for your mascot and furniture for its room.'), 'none'],
+  [L3('Я вчитель', 'Uczę innych', 'I am a teacher'), L3('Для вчителів є групи, домашні завдання й прогрес учнів. Напиши в підтримку, і ми відкриємо доступ.', 'Dla nauczycieli są grupy, prace domowe i postępy uczniów. Napisz do pomocy, a otworzymy dostęp.', 'Teachers get groups, homework and student progress. Write to support and we will open access.'), 'support']]; }
+function hbInit() {
+  if (document.getElementById('krHelp')) return;
+  var b = document.createElement('button'); b.type = 'button'; b.id = 'krHelp'; b.className = 'hb-b'; b.setAttribute('aria-label', L3('Помічник', 'Pomocnik', 'Helper')); b.innerHTML = '<svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h22v15H15l-6 5v-5H5z"/><path d="M12 13v3M20 13v3"/></svg>';
+  b.onclick = hbOpen; var place = function () { var th = document.getElementById('v2Theme'), top = window.innerWidth <= 860 && th && th.offsetWidth; b.classList.toggle('in-top', !!top); if (top) { if (b.nextSibling !== th) th.parentNode.insertBefore(b, th); } else if (b.parentNode !== document.body) document.body.appendChild(b); };
+  document.body.appendChild(b); place(); window.addEventListener('resize', place); hbVis(); window.addEventListener('hashchange', function () { hbVis(); });
+}
+function hbVis() { var b = document.getElementById('krHelp'); if (b) b.hidden = /^#\/(lesson|admin|login|register|buy)/.test(location.hash); }
+function hbClose() { var p = document.getElementById('krHelpP'); if (p) p.remove(); var b = document.getElementById('krHelp'); if (b) { hbVis(); b.focus({preventScroll:true}); } }
+function hbOpen() {
+  if (document.getElementById('krHelpP')) return hbClose();
+  var p = document.createElement('div'); p.id = 'krHelpP'; p.className = 'kr hb'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', L3('Помічник', 'Pomocnik', 'Helper'));
+  p.innerHTML = '<div class="hb-h"><b>' + L3('Помічник', 'Pomocnik', 'Helper') + '</b><small>' + L3('ШІ може помилятися', 'AI może się mylić', 'AI can make mistakes') + '</small><button type="button" class="ob-x" aria-label="' + esc(L3('Закрити', 'Zamknij', 'Close')) + '"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="hb-m" aria-live="polite"></div>' +
+    (USER && SB() ? '<form class="hb-f"><input maxlength="600" autocomplete="off" aria-label="' + esc(L3('Твоє питання або ідея', 'Twoje pytanie lub pomysł', 'Your question or idea')) + '" placeholder="' + esc(L3('Питання або ідея', 'Pytanie lub pomysł', 'Question or idea')) + '"><button class="kr-btn" aria-label="' + esc(L3('Надіслати', 'Wyślij', 'Send')) + '"><i></i></button></form>' : '<p class="hb-l"><a href="#/login">' + L3('Увійди', 'Zaloguj się', 'Log in') + '</a> ' + L3('і став свої питання або надсилай ідеї.', 'i zadawaj własne pytania albo wysyłaj pomysły.', 'to ask your own questions or send ideas.') + '</p>');
+  document.body.appendChild(p); document.getElementById('krHelp').hidden = true;
+  p.querySelector('.ob-x').onclick = hbClose; p.addEventListener('keydown', function (e) { if (e.key === 'Escape') hbClose(); });
+  p.addEventListener('click', function (e) { if (e.target.closest('a')) hbClose(); });
+  var f = p.querySelector('.hb-f'); if (f) { f.onsubmit = function (e) { e.preventDefault(); var i = f.querySelector('input'), v = i.value.trim(); if (!v || HB.busy) return; i.value = ''; hbAsk(v); }; if (window.innerWidth > 700) f.querySelector('input').focus(); }
+  hbDraw();
+}
+function hbDraw() {
+  var m = document.querySelector('#krHelpP .hb-m'); if (!m) return; var F = hbFaq();
+  m.innerHTML = '<div class="hb-q bot">' + L3('Привіт! Поясню, як тут усе працює. А якщо чогось бракує, розкажи, і я передам ідею власнику сайту.', 'Cześć! Wyjaśnię, jak tu wszystko działa. A jeśli czegoś brakuje, opowiedz, a przekażę pomysł właścicielowi strony.', 'Hi! I can explain how things work here. If something is missing, tell me and I will pass the idea to the site owner.') + '</div>' +
+    HB.msgs.map(function (x, k) { return '<div class="hb-q ' + (x.r === 'me' ? 'me' : 'bot') + '">' + esc(x.t) + (x.go && HB_GO[x.go] ? '<a class="hb-go" href="' + HB_GO[x.go][0] + '">' + L3(HB_GO[x.go][1], HB_GO[x.go][2], HB_GO[x.go][3]) + '</a>' : '') + (x.idea ? (x.sent ? '<small>' + L3('Ідею надіслано. Дякуємо!', 'Pomysł wysłany. Dziękujemy!', 'Idea sent. Thank you!') + '</small>' : '<span class="hb-i">' + esc(x.idea) + '</span><button type="button" class="kr-btn" data-idea="' + k + '">' + L3('Надіслати ідею', 'Wyślij pomysł', 'Send this idea') + '</button>') : '') + '</div>'; }).join('') +
+    (HB.busy ? '<div class="hb-q bot hb-w"><i></i><i></i><i></i></div>' : '<div class="hb-c">' + F.map(function (x, k) { return HB.msgs.some(function (y) { return y.t === x[0]; }) ? '' : '<button type="button" data-f="' + k + '">' + x[0] + '</button>'; }).join('') + (USER && SB() && !HB.msgs.length ? '<button type="button" data-n>' + L3('Маю ідею для сайту', 'Mam pomysł na stronę', 'I have an idea') + '</button>' : '') + '</div>');
+  m.scrollTop = HB.msgs.length ? m.scrollHeight : 0;
+  m.querySelectorAll('[data-f]').forEach(function (b) { b.onclick = function () { var x = F[+b.dataset.f]; HB.msgs.push({r:'me', t:x[0]}, {r:'bot', t:x[1], go:x[2]}); hbDraw(); }; });
+  var n = m.querySelector('[data-n]'); if (n) n.onclick = function () { HB.msgs.push({r:'bot', t:L3('Розкажи своїми словами: що додати, змінити чи полагодити?', 'Opowiedz własnymi słowami: co dodać, zmienić albo naprawić?', 'Tell me in your own words: what should we add, change or fix?')}); hbDraw(); var i = document.querySelector('.hb-f input'); if (i) i.focus(); };
+  m.querySelectorAll('[data-idea]').forEach(function (b) { b.onclick = function () { var x = HB.msgs[+b.dataset.idea]; b.disabled = true; rpc('idea_add', {p_text:x.idea, p_page:location.hash.slice(0, 100)}).then(function () { x.sent = true; hbDraw(); }).catch(function (e) { b.disabled = false; toast(/limit/.test(e.message) ? L3('На сьогодні досить ідей. Приходь завтра!', 'Na dziś wystarczy pomysłów. Wróć jutro!', 'That is enough ideas for today. Come back tomorrow!') : L3('Не надіслалося. Спробуй ще раз.', 'Nie wysłano. Spróbuj ponownie.', 'Not sent. Try again.'), 'err'); }); }; });
+}
+function hbAsk(text) {
+  var C = window.MOVILANG_CONFIG || {}; HB.msgs.push({r:'me', t:text}); HB.busy = true; hbDraw();
+  var say = function (o) { HB.busy = false; HB.msgs.push(Object.assign({r:'bot'}, o)); hbDraw(); };
+  API.token().then(function (tk) {
+    return fetch(C.SUPABASE_URL + '/functions/v1/helper', {method:'POST', headers:{'Content-Type':'application/json', apikey:C.SUPABASE_ANON_KEY, Authorization:'Bearer ' + tk}, body:JSON.stringify({messages:HB.msgs.slice(-8).map(function (m) { return {r:m.r, t:m.t}; }), lang:LANG, page:location.hash.replace(/[0-9a-f-]{20,}/g, '').slice(0, 60)})});
+  }).then(function (r) { return r.json().then(function (j) { return {s:r.status, j:j}; }); }).then(function (r) {
+    if (r.s === 429) return say({t:L3('На сьогодні ліміт питань вичерпано. Завтра відповім знову, а термінове напиши в підтримку.', 'Dzisiejszy limit pytań się skończył. Jutro znów odpowiem, a pilne sprawy zgłoś do pomocy.', 'You have used up today’s questions. I will be back tomorrow; for anything urgent, write to support.'), go:'support'});
+    if (r.s !== 200 || !r.j.reply) throw new Error(r.j.error || r.s);
+    say({t:r.j.reply, go:r.j.go, idea:String(r.j.idea || '').length >= 5 ? r.j.idea : ''});
+  }).catch(function (e) { try { console.warn('[helper]', e); } catch (x) {} say({t:L3('Зараз не можу відповісти. Спробуй за хвилину або напиши в підтримку.', 'Nie mogę teraz odpowiedzieć. Spróbuj za chwilę albo napisz do pomocy.', 'I cannot answer right now. Try again in a minute or write to support.'), go:'support'}); });
+}
+setTimeout(hbInit, 2500);
 })();
