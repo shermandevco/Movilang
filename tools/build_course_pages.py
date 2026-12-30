@@ -43,7 +43,7 @@ def page(c):
 <span class="mu">Kurs angielskiego · {'serial' if c['k']=='series' else 'film'}</span><h1>Angielski z {kind} „{E(c['t'])}”</h1><p>{E(c['d'])}</p>
 <div class="chips"><span>Poziom {c['lv']}</span><span>36 lekcji</span><span>ok. 6 godzin</span><span>certyfikat</span><span>{c['p']} zł jednorazowo</span></div>
 <a class="btn" href="/#/course/{c['id']}">Zobacz kurs i zacznij</a><a class="btn o" href="/#/trial">Darmowa lekcja próbna</a>
-<p class="mu" style="font-size:14px;margin-top:10px">Pierwsza lekcja za darmo, bez karty. Nie znasz poziomu? <a href="/#/test">Test w 2 minuty</a>.</p></div></div>
+<p class="mu" style="font-size:14px;margin-top:10px">{'Pierwsza lekcja za darmo, bez karty.' if c['url']=='harry-potter' else 'Darmowa lekcja próbna pochodzi z kursu „Harry Potter”.'} Nie znasz poziomu? <a href="/#/test">Test w 2 minuty</a>.</p></div></div>
 <h2>Jak wygląda nauka</h2>{FEAT}
 <h2>Program: 36 lekcji</h2><ol>{lis}</ol>
 <h2>Gramatyka w kursie</h2><p class="mu">{E(' · '.join(gram))} i więcej.</p>
