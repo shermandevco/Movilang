@@ -54,7 +54,7 @@
   11: {
     en: 'Lady Catelyn came to the capital in secret, to show Lord Ned the dagger. Lord Baelish says it was his once, and that he lost it to Tyrion Lannister in a bet. Lord Ned [[recognised]] the danger at once. I have learned to [[hide]] my notes better.',
     pl: 'Lady Catelyn przyjechała do stolicy potajemnie, żeby pokazać lordowi Nedowi sztylet. Lord Baelish mówi, że kiedyś był jego i że przegrał go w zakładzie z Tyrionem Lannisterem. Lord Ned od razu rozpoznał niebezpieczeństwo. Nauczył{em|am} się lepiej ukrywać notatki.',
-    uk: 'Леді Кейтлін таємно приїхала до столиці, щоб показати лордові Неду кинджал. Лорд Бейліш каже, що колись він був його і що він програв його в парі Тиріонові Ланністеру. Лорд Нед одразу впізнав небезпеку. Я навчи{вся|лася} краще ховати свої записи.'
+    uk: 'Леді Кейтлін таємно приїхала до столиці, щоб показати лордові Неду кинджал. Лорд Бейліш каже, що колись він був його і що він програв його в парі Тіріонові Ланністеру. Лорд Нед одразу впізнав небезпеку. Я навчи{вся|лася} краще ховати свої записи.'
   },
   12: {
     en: 'Lord Ned asked me to put together everything about the [[dagger]]: who had it, who saw it, which [[witness]] we trust. We have many stories and no [[proof]]. “Write the questions,” he said, “not the answers. The answers will come.”',
@@ -79,7 +79,7 @@
   16: {
     en: 'News from the [[crossroads]]: Lady Catelyn met Tyrion Lannister at an [[inn]], by pure chance. She stood up and asked the knights there to help her arrest him. He was in the middle of his [[supper]]. Now she is taking him east. This will end badly.',
     pl: 'Wieści z rozstajów: lady Catelyn przypadkiem spotkała Tyriona Lannistera w gospodzie. Wstała i poprosiła obecnych rycerzy, żeby pomogli jej go aresztować. Był w połowie kolacji. Teraz zabiera go na wschód. To się źle skończy.',
-    uk: 'Новини з перехрестя: леді Кейтлін випадково зустріла Тиріона Ланністера в трактирі. Вона встала й попросила лицарів, що там були, допомогти їй заарештувати його. Він саме вечеряв. Тепер вона везе його на схід. Це скінчиться погано.'
+    uk: 'Новини з перехрестя: леді Кейтлін випадково зустріла Тіріона Ланністера в трактирі. Вона встала й попросила лицарів, що там були, допомогти їй заарештувати його. Він саме вечеряв. Тепер вона везе його на схід. Це скінчиться погано.'
   },
   17: {
     en: 'The tourney of the Hand. A [[crowd]] of thousands, [[banners]] everywhere, knights in shining [[armour]]. Ser Loras gave Sansa a red rose and a [[flower]] to every lady. Sansa cried with happiness. A knight was killed in the first joust. Lord Ned did not stay for the end.',
@@ -94,7 +94,7 @@
   19: {
     en: 'A long letter from the east. The [[path]] up to the Eyrie is so narrow that the [[wind]] could push you into the [[abyss]]. Tyrion Lannister is in a sky cell there, with no wall on one side. He keeps asking for a trial by combat. Lady Lysa\'s son wants to see him “fly”.',
     pl: 'Długi list ze wschodu. Ścieżka do Orlego Gniazda jest tak wąska, że wiatr mógłby zepchnąć człowieka w przepaść. Tyrion Lannister siedzi tam w podniebnej celi, bez ściany z jednej strony. Ciągle domaga się próby walki. Syn lady Lysy chce zobaczyć, jak „lata”.',
-    uk: 'Довгий лист зі сходу. Стежка до Орлиного Гнізда така вузька, що вітер може зіштовхнути людину в прірву. Тиріон Ланністер сидить там у небесній камері, без стіни з одного боку. Він постійно вимагає суду поєдинком. Син леді Лізи хоче побачити, як він «літає».'
+    uk: 'Довгий лист зі сходу. Стежка до Орлиного Гнізда така вузька, що вітер може зіштовхнути людину в прірву. Тіріон Ланністер сидить там у небесній камері, без стіни з одного боку. Він постійно вимагає суду поєдинком. Син леді Лізи хоче побачити, як він «літає».'
   },
   20: {
     en: 'From Vaes Dothrak: in the [[holy]] city no [[blood]] may be spilled. The khaleesi ate a raw horse heart in front of everyone, without stopping. The Dothraki shouted that her son will be the Stallion Who Mounts the World. Her brother was not pleased.',
@@ -114,12 +114,12 @@
   23: {
     en: 'The khaleesi\'s brother threatened her at a [[feast]] in the holy city. He wanted his golden crown, and the khal gave it to him: a pot of melted gold. I will not write more than that. Daenerys watched and said only: “He was no dragon.”',
     pl: 'Brat khaleesi zagroził jej podczas uczty w świętym mieście. Chciał złotej korony i khal mu ją dał: kocioł roztopionego złota. Nie napiszę nic więcej. Daenerys patrzyła i powiedziała tylko: „Nie był smokiem”.',
-    uk: 'Брат кхалісі погрожував їй на бенкеті у священному місті. Він хотів золоту корону, і кхал дав йому її — казан розтопленого золота. Більше я не писатиму. Дейенерис дивилася й сказала лише: «Він не був драконом».'
+    uk: 'Брат кхалісі погрожував їй на бенкеті у священному місті. Він хотів золоту корону, і кхал дав йому її — казан розтопленого золота. Більше я не писатиму. Даєнерис дивилася й сказала лише: «Він не був драконом».'
   },
   24: {
     en: 'Maester Luwin\'s letter tested me again, this time on the whole arc: the Eyrie and the sky [[cell]], the [[duel]] Tyrion won, the [[prophecy]] in Vaes Dothrak, the [[ambush]] in the street, the boy everyone calls a [[coward]]. “You are learning to see,” he wrote.',
     pl: 'List maestera Luwina znów mnie sprawdził, tym razem z całego łuku: Orle Gniazdo i podniebna cela, pojedynek, który wygrał Tyrion, proroctwo w Vaes Dothrak, zasadzka na ulicy, chłopak, którego wszyscy nazywają tchórzem. „Uczysz się widzieć” — napisał.',
-    uk: 'Лист мейстра Лювіна знову мене перевірив, цього разу з усієї арки: Орлине Гніздо й небесна камера, поєдинок, який виграв Тиріон, пророцтво у Ваес Дотраку, засідка на вулиці, хлопець, якого всі звуть боягузом. «Ти вчишся бачити», — написав він.'
+    uk: 'Лист мейстра Лювіна знову мене перевірив, цього разу з усієї арки: Орлине Гніздо й небесна камера, поєдинок, який виграв Тіріон, пророцтво у Ваес Дотраку, засідка на вулиці, хлопець, якого всі звуть боягузом. «Ти вчишся бачити», — написав він.'
   },
   25: {
     en: 'Lord Ned met the queen in the godswood, under an old [[tree]]. He told her the [[truth]]: he knows her [[children]] are not the king\'s. He gave her time to leave the city. He offered her [[mercy]]. She answered: “When you play the game of thrones, you win or you die.”',

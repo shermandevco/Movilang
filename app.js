@@ -565,7 +565,7 @@ function cdnPoster(u) { var m = String(u || '').match(/\/storage\/v1\/object\/pu
   /* Легкий покажчик уроків (content/lesson-index.json): назви й теми без завдань. Повний курс важить ~6 МБ, тож
      головна, кабінет, сторінка курсу й адмінка беруть список звідси, а повний урок вантажиться лише коли його відкривають.
      Після додавання курсу або зміни назв: python3 tools/build_lesson_index.py і підняти LIDX_V. */
-  var LIDX_V = '1', lidxP = null;
+  var LIDX_V = '2', lidxP = null;
   API.lessonIndex = function () {
     if (!lidxP) lidxP = API.mode === 'demo' && !window.ML_LIDX ? Promise.resolve({}) : fetch('/content/lesson-index.json?v=' + LIDX_V).then(function (r) { if (!r.ok) throw new Error('idx'); return r.json(); }).catch(function () { lidxP = null; return {}; });
     return lidxP;
@@ -1167,6 +1167,13 @@ function scoreTxt(p) { return p.score + '%' + (p.retry_score != null ? ' (' + p.
 function lf(tk, k) { var v = tk[k + '_' + LANG]; return v != null && v !== '' ? v : tk[k]; }
 var TASK_INS = {vocabulary:'Обери правильне слово', grammar:'Обери правильну форму', listening:'Прочитай і обери відповідь', subtitles:'Заповни пропуск у субтитрах', match:'З\'єднай слова з перекладом', order:'Склади речення з поданих слів', type:'Впиши пропущене слово', tf:'Правда чи неправда?', speaking:'Прочитай речення вголос', quiz:'Питання за сюжетом', final:'Фінальне завдання'};
 function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
+/* друга спроба в завданнях «склади» і «впиши»: перша помилка лише дає підказку */
+function tryAgain(box, ans, kept) {
+  var h = box.querySelector('.try2') || document.createElement('p'); h.className = 'try2'; h.setAttribute('role', 'status');
+  h.textContent = ans ? tx({uk:'Ще одна спроба. Підказка: ', pl:'Jeszcze jedna próba. Podpowiedź: ', en:'One more try. Hint: '}) + String(ans).split(/\s+/).map(function (w) { return w.length < 3 ? w : w[0] + '·'.repeat(w.length - 2) + w[w.length - 1]; }).join(' ')
+    : kept ? tx({uk:'Початок правильний. Склади решту ще раз.', pl:'Początek jest dobry. Ułóż resztę jeszcze raz.', en:'The beginning is right. Try the rest again.'}) : tx({uk:'У цій репліці слова йдуть інакше. Спробуй ще раз.', pl:'W tej kwestii słowa idą inaczej. Spróbuj jeszcze raz.', en:'The words go in a different order here. Try again.'});
+  box.appendChild(h);
+}
 function norm(s) { return String(s || '').toLowerCase().replace(/[’']/g, "'").replace(/[^\p{L}\p{N}' ]+/gu, ' ').replace(/\s+/g, ' ').trim(); }
 /* auto "reading" task: the lesson's own gap sentences joined into one short text with grammar choices */
 /* ===== Стандарт уроку «15 хвилин»: перебудова будь-якого старого уроку в картки-набори =====
@@ -1682,13 +1689,13 @@ function runPlayer(container, lesson, onFinish, ctxLs) {
           var g = row.querySelector('.gap'); if (g) g.textContent = it.options[it.answer];
           finish(ok, '', it.options[j]);
         }; });
-        if (kind === 'type') { var inp = row.querySelector('.dr-in'), chk = function () { if (!inp.value.trim()) return; var ok = (it.options || []).some(function (a) { return norm(a) === norm(inp.value); }); finish(ok, ok ? '' : it.options[0], inp.value); };
+        if (kind === 'type') { var inp = row.querySelector('.dr-in'), chk = function () { if (!inp.value.trim()) return; var ok = (it.options || []).some(function (a) { return norm(a) === norm(inp.value); }); if (!ok && !inp._again) { inp._again = 1; tryAgain(row, it.options[0]); inp.select(); return; } finish(ok, ok ? '' : it.options[0], inp.value); };
           row.querySelector('.dr-chk').onclick = chk; inp.onkeydown = function (e) { if (e.key === 'Enter') chk(); }; }
         if (kind === 'order') { var built = [], box = row.querySelector('.dr-built');
           var draw = function () { box.textContent = built.map(function (j) { return it.options[j]; }).join(' '); row.querySelectorAll('.dr-w').forEach(function (b) { b.classList.toggle('used', built.indexOf(+b.dataset.j) > -1); }); };
           row.querySelectorAll('.dr-w').forEach(function (b) { b.onclick = function () { var j = +b.dataset.j; if (built.indexOf(j) < 0) { built.push(j); draw(); } }; });
           row.querySelector('.dr-clr').onclick = function () { built = []; draw(); };
-          row.querySelector('.dr-chk').onclick = function () { if (built.length < it.options.length) return; var said = built.map(function (j) { return it.options[j]; }).join(' '), ok = norm(said) === norm(it.options.join(' ')); finish(ok, ok ? '' : it.options.join(' '), said); }; }
+          row.querySelector('.dr-chk').onclick = function () { if (built.length < it.options.length) return; var said = built.map(function (j) { return it.options[j]; }).join(' '), ok = norm(said) === norm(it.options.join(' ')); if (!ok && !box._again && it.options.length > 2) { box._again = 1; var g = 0; while (norm(it.options[built[g]]) === norm(it.options[g])) g++; built = built.slice(0, g); draw(); tryAgain(row, '', g); return; } finish(ok, ok ? '' : it.options.join(' '), said); }; }
       });
       if (FREE && cur < tasks.length - 1) { var nbd = card.querySelector('#tnext'); nbd.hidden = false; nbd.textContent = '⏭ ' + tx({uk:'Пропустити (адмін)', pl:'Pomiń (admin)', en:'Skip (admin)'}); nbd.onclick = function () { cur++; render(); }; }
       return;
@@ -1824,13 +1831,13 @@ function runPlayer(container, lesson, onFinish, ctxLs) {
     h += foot(); card.innerHTML = h; bindSay(tk);
     if (FREE && cur < tasks.length - 1) { var nb2 = card.querySelector('#tnext'); nb2.hidden = false; nb2.textContent = '⏭ ' + tx({uk:'Пропустити (адмін)', pl:'Pomiń (admin)', en:'Skip (admin)'}); nb2.onclick = function () { cur++; render(); }; }
     card.querySelectorAll('.topt').forEach(function (b) { b.onclick = function () { answerMC(b); }; });
-    if (type === 'type') { var inp = card.querySelector('#ttype'); inp.focus(); var chk = function () { var ok = (tk.options || []).some(function (a) { return norm(a) === norm(inp.value); }); inp.disabled = true; if (!ok) errAdd(null, lf(tk, 'q'), inp.value, tk.options[0]); done(ok, (ok ? t('Правильно! ') : t('Відповідь: ') + tk.options[0] + '. ') + (lf(tk, 'tip') || '')); }; card.querySelector('#tcheck').onclick = chk; inp.onkeydown = function (e) { if (e.key === 'Enter') chk(); }; }
+    if (type === 'type') { var inp = card.querySelector('#ttype'); inp.focus(); var chk = function () { var ok = (tk.options || []).some(function (a) { return norm(a) === norm(inp.value); }); if (!ok && !inp._again && inp.value.trim()) { inp._again = 1; tryAgain(inp.parentNode, tk.options[0]); inp.select(); return; } inp.disabled = true; if (!ok) errAdd(null, lf(tk, 'q'), inp.value, tk.options[0]); done(ok, (ok ? t('Правильно! ') : t('Відповідь: ') + tk.options[0] + '. ') + (lf(tk, 'tip') || '')); }; card.querySelector('#tcheck').onclick = chk; inp.onkeydown = function (e) { if (e.key === 'Enter') chk(); }; }
     if (type === 'order') {
       var picked = [], line = card.querySelector('#oline');
       var draw = function () { line.innerHTML = picked.length ? picked.map(function (i, pos) { return '<button class="ochip in" type="button" data-pos="' + pos + '">' + esc(tk.options[i]) + '</button>'; }).join('') : '<span class="hint">' + t('Натискай слова в правильному порядку…') + '</span>'; line.querySelectorAll('[data-pos]').forEach(function (b) { b.onclick = function () { var i = picked.splice(+b.dataset.pos, 1)[0]; card.querySelector('[data-oi="' + i + '"]').disabled = false; draw(); }; }); };
       card.querySelectorAll('[data-oi]').forEach(function (b) { b.onclick = function () { picked.push(+b.dataset.oi); b.disabled = true; draw(); }; });
       card.querySelector('#oclear').onclick = function () { picked = []; card.querySelectorAll('[data-oi]').forEach(function (b) { b.disabled = false; }); draw(); };
-      card.querySelector('#tcheck').onclick = function () { var got = picked.map(function (i) { return tk.options[i]; }).join(' '), ok = norm(got) === norm(tk.options.join(' ')); line.classList.add(ok ? 'good' : 'bad'); card.querySelectorAll('.ochip').forEach(function (x) { x.disabled = true; }); if (!ok) errAdd(null, lf(tk, 'q'), got, tk.options.join(' ')); done(ok, (ok ? t('Правильно! ') : t('Правильно: ') + tk.options.join(' ').replace(/[.!?…]+$/, '') + '. ') + (lf(tk, 'tip') || '')); };
+      card.querySelector('#tcheck').onclick = function () { var got = picked.map(function (i) { return tk.options[i]; }).join(' '), ok = norm(got) === norm(tk.options.join(' ')); if (!ok && !line._again && tk.options.length > 2) { line._again = 1; var g = 0; while (g < picked.length && norm(tk.options[picked[g]]) === norm(tk.options[g])) g++; picked = picked.slice(0, g); card.querySelectorAll('[data-oi]').forEach(function (b) { b.disabled = picked.indexOf(+b.dataset.oi) > -1; }); draw(); tryAgain(line.parentNode, '', g); return; } line.classList.add(ok ? 'good' : 'bad'); card.querySelectorAll('.ochip').forEach(function (x) { x.disabled = true; }); if (!ok) errAdd(null, lf(tk, 'q'), got, tk.options.join(' ')); done(ok, (ok ? t('Правильно! ') : t('Правильно: ') + tk.options.join(' ').replace(/[.!?…]+$/, '') + '. ') + (lf(tk, 'tip') || '')); };
     }
     if (type === 'match') {
       var selL = null, matched = 0, errors = 0, total = (lf(tk, 'options') || []).length;
@@ -2070,11 +2077,11 @@ function viewLesson(id) {
 }
 
 /* ігри вантажаться лише там, де вони є; без мережі урок відкриється у звичайному вигляді */
-var PLAY_ON = ['harry-potter-1', 'cars', 'dune-1', 'friends-s1', 'game-of-thrones-1', 'himym-s1', 'home-alone', 'vampire-diaries-1', 'mentalist-1', 'zootopia'], PLAY_V = 11, PLAY_P = null;
+var PLAY_ON = ['harry-potter-1', 'cars', 'dune-1', 'friends-s1', 'game-of-thrones-1', 'himym-s1', 'home-alone', 'vampire-diaries-1', 'mentalist-1', 'zootopia'], PLAY_V = 12, PLAY_P = null;
 /* картка слова: речення (line) і його переклад (who_*) мають бути з однієї трійки.
    У базі line — репліка з фільму, а who — інше речення трьома мовами; content/gloss/<slug>.json = {урок:{значення_en:[en, pl, uk]}} для карток,
    де who не містить слова або не має польської версії. Складено й перевірено 27.12.2026. */
-var GLOSS = {}, GLOSS_V = 1;
+var GLOSS = {}, GLOSS_V = 2;
 function glossLoad(c) { if (!c || !c.slug || GLOSS[c.slug] || PLAY_ON.indexOf(c.slug) < 0) return Promise.resolve(); return fetch('content/gloss/' + c.slug + '.json?v=' + GLOSS_V).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }).then(function (j) { GLOSS[c.slug] = j; }); }
 /* два однакові варіанти відповіді: другий замінюємо словом з іншого пропуску */
 function optFix(tk) {
@@ -3592,7 +3599,7 @@ function wBindCards(root) {
 }
 
 /* dzienniki kursów (300 KB) ładują się po starcie strony, a nie razem z nią */
-var JOURNAL_FILES = ['hp:2', 'tvd:3', 'himym:3', 'friends:2', 'homealone:2', 'zootopia:2', 'cars:2', 'got:1', 'dune:2', 'mentalist:1'], JOURNALS_P = null;
+var JOURNAL_FILES = ['hp:3', 'tvd:4', 'himym:4', 'friends:3', 'homealone:2', 'zootopia:2', 'cars:2', 'got:2', 'dune:2', 'mentalist:1'], JOURNALS_P = null;
 function loadJournals() {
   if (!JOURNALS_P) JOURNALS_P = Promise.all(JOURNAL_FILES.map(function (f) { return new Promise(function (res) { var s = document.createElement('script'), a = f.split(':'); s.src = 'content/journal-' + a[0] + '.js?v=' + a[1]; s.async = true; s.onload = s.onerror = function () { res(); }; document.head.appendChild(s); }); }));
   return JOURNALS_P;

@@ -14,7 +14,7 @@
   3: {
     en: 'Ross\'s [[ex-wife]] Carol is [[pregnant]], and the [[baby]] is his! Carol and her [[partner]] Susan [[invited]] Ross to the first [[appointment]]. He was so [[shocked]] that he spilled his coffee on me. I didn\'t mind. Ross is going to be a dad!',
     pl: 'Była żona Rossa, Carol, jest w ciąży, a dziecko jest jego! Carol i jej partnerka Susan zaprosiły Rossa na pierwszą wizytę u lekarza. Był tak zszokowany, że wylał na mnie kawę. Nie miał{em|am} nic przeciwko. Ross zostanie tatą!',
-    uk: 'Колишня дружина Росса, Керол, вагітна, і дитина — його! Керол і її партнерка Сьюзен запросили Росса на перший прийом. Він був такий шокований, що вилив на мене каву. Я не {був|була} проти. Росс стане татом!'
+    uk: 'Колишня дружина Росса, Керол, вагітна, і дитина — його! Керол і її партнерка Сюзан запросили Росса на перший прийом. Він був такий шокований, що вилив на мене каву. Я не {був|була} проти. Росс стане татом!'
   },
   4: {
     en: 'Phoebe is the most [[honest]] person I know. The [[bank]] made a [[mistake]] and put five hundred extra [[dollars]] in her [[account]]. She went to [[pay]] it [[back]], and they gave her a [[free]] football phone as a thank you. Then she found a thumb in her soda. Only Phoebe.',
@@ -24,7 +24,7 @@
   5: {
     en: 'Today is a [[sad]] [[anniversary]] for Ross: the day his divorce became final. To [[cheer]] him [[up]], Joey and Chandler got [[tickets]] to a [[hockey]] [[game]]. I came too. We were the loudest [[fans]] in the stadium, until a puck hit Ross in the face. Hospital, again.',
     pl: 'Dziś dla Rossa smutna rocznica: dzień, w którym rozwód stał się ostateczny. Żeby go pocieszyć, Joey i Chandler zdobyli bilety na mecz hokeja. Też poszedł{em|am}. Byliśmy najgłośniejszymi kibicami na stadionie, dopóki krążek nie trafił Rossa w twarz. Znowu szpital.',
-    uk: 'Сьогодні в Росса сумна річниця: день, коли його розлучення остаточно оформили. Щоб розвеселити його, Джої й Чендлер дістали квитки на хокейний матч. Я теж піш{ов|ла}. Ми були найгучнішими вболівальниками на стадіоні, поки шайба не влучила Россові в обличчя. Знову лікарня.'
+    uk: 'Сьогодні в Росса сумна річниця: день, коли його розлучення остаточно оформили. Щоб розвеселити його, Джоуї й Чендлер дістали квитки на хокейний матч. Я теж піш{ов|ла}. Ми були найгучнішими вболівальниками на стадіоні, поки шайба не влучила Россові в обличчя. Знову лікарня.'
   },
   6: {
     en: 'One week ago Rachel was a [[bride]]. Now she\'s a waitress, Monica\'s roommate, and part of our gang. She [[ran away]] from a wedding, from her father\'s money and from her old life. I [[got]] her a coffee mug that says "Day One". She laughed and cried at the same time.',
@@ -39,7 +39,7 @@
   8: {
     en: 'Joey got a [[role]] in a [[play]]! We all went to see it. It was [[terrible]]: three hours long, and the actor next to Joey forgot his lines. But when Joey came on [[stage]], the whole [[audience]] — well, the five of us — started to [[clap]]. Best friends [[ever]].',
     pl: 'Joey dostał rolę w sztuce! Wszyscy poszliśmy ją zobaczyć. Była okropna: trwała trzy godziny, a aktor obok Joeya zapomniał tekstu. Ale kiedy Joey wszedł na scenę, cała publiczność — no dobra, nasza piątka — zaczęła klaskać. Najlepsi przyjaciele na świecie.',
-    uk: 'Джої отримав роль у виставі! Ми всі пішли подивитися. Вона була жахлива: три години, а актор поруч із Джої забув текст. Але коли Джої вийшов на сцену, уся публіка — ну, нас п\'ятеро — почала аплодувати. Найкращі друзі в історії.'
+    uk: 'Джоуї отримав роль у виставі! Ми всі пішли подивитися. Вона була жахлива: три години, а актор поруч із Джоуї забув текст. Але коли Джоуї вийшов на сцену, уся публіка — ну, нас п\'ятеро — почала аплодувати. Найкращі друзі в історії.'
   },
   9: {
     en: '[[Blackout]] in New York! No [[electricity]] anywhere, so we lit [[candles]] in Monica\'s apartment. In the [[dark]] Ross [[decided]] to tell Rachel how he feels. It was his [[chance]]! It was so [[romantic]]… and then an Italian guy from the balcony next door started talking to her. Poor Ross.',
@@ -54,7 +54,7 @@
   11: {
     en: '[[Thanksgiving]] at Monica\'s. She wanted everything perfect: the [[turkey]] in the [[oven]], three kinds of [[potatoes]]. But we all went to the roof to look at Joey\'s face on a poster, and we locked ourselves out. The turkey burned. "You [[should]] set a timer," was my [[advice]]. Best [[holiday]] ever, honestly.',
     pl: 'Święto Dziękczynienia u Moniki. Chciała, żeby wszystko było idealne: indyk w piekarniku, trzy rodzaje ziemniaków. Ale wszyscy poszliśmy na dach popatrzeć na twarz Joeya na plakacie i zatrzasnęliśmy drzwi. Indyk się spalił. „Powinnaś nastawić minutnik” — taka była moja rada. Szczerze? Najlepsze święto w życiu.',
-    uk: 'День подяки в Моніки. Вона хотіла, щоб усе було ідеально: індичка в духовці, три види картоплі. Але ми всі пішли на дах подивитися на обличчя Джої на плакаті й захряснули двері. Індичка згоріла. «Треба ставити таймер», — така була моя порада. Чесно? Найкраще свято в житті.'
+    uk: 'День подяки в Моніки. Вона хотіла, щоб усе було ідеально: індичка в духовці, три види картоплі. Але ми всі пішли на дах подивитися на обличчя Джоуї на плакаті й захряснули двері. Індичка згоріла. «Треба ставити таймер», — така була моя порада. Чесно? Найкраще свято в житті.'
   },
   12: {
     en: 'What a week of disasters: [[pink]] [[laundry]], a [[terrible]] play, a [[blackout]], a funeral and a burnt turkey. But every evening we sat on the couch and laughed. I [[never]] thought a bad week could feel so good.',
@@ -94,7 +94,7 @@
   19: {
     en: 'Phoebe has a [[twin]] [[sister]], Ursula! They [[look]] exactly [[like]] each other — [[identical]] — but they\'re very [[different]]. Ursula is [[rude]] and never remembers anyone\'s name. Joey started to [[date]] her. I ordered food in her restaurant and waited an hour.',
     pl: 'Phoebe ma siostrę bliźniaczkę, Ursulę! Wyglądają dokładnie tak samo — są identyczne — ale bardzo się różnią. Ursula jest niegrzeczna i nigdy nie pamięta niczyjego imienia. Joey zaczął się z nią spotykać. Zamówił{em|am} jedzenie w jej restauracji i czekał{em|am} godzinę.',
-    uk: 'У Фібі є сестра-близнючка Урсула! Вони схожі як дві краплі води — ідентичні, — але дуже різні. Урсула груба й ніколи не пам\'ятає нічиїх імен. Джої почав із нею зустрічатися. Я замов{ив|ила} їжу в її ресторані й чека{в|ла} годину.'
+    uk: 'У Фібі є сестра-близнючка Урсула! Вони схожі як дві краплі води — ідентичні, — але дуже різні. Урсула груба й ніколи не пам\'ятає нічиїх імен. Джоуї почав із нею зустрічатися. Я замов{ив|ила} їжу в її ресторані й чека{в|ла} годину.'
   },
   20: {
     en: 'Rachel [[twisted]] her [[ankle]], and it was really [[painful]]. She has no [[insurance]], and a hospital is so [[expensive]]! So she [[borrowed]] Monica\'s name and insurance. It\'s [[illegal]], so we were all nervous in the waiting room. Then two cute doctors came in. Chaos.',
@@ -139,7 +139,7 @@
   28: {
     en: 'Carol went into [[labor]]! We all ran to the hospital. Ross and Susan argued in the [[delivery room]] [[until]] Carol shouted at them. [[Before]] the baby came, they got stuck in a closet together. [[As soon as]] they got out, they were friends. I bought too many balloons.',
     pl: 'Carol zaczęła rodzić! Wszyscy pobiegliśmy do szpitala. Ross i Susan kłócili się na sali porodowej, dopóki Carol na nich nie krzyknęła. Zanim dziecko przyszło na świat, utknęli razem w schowku. Jak tylko wyszli, byli przyjaciółmi. Kupił{em|am} za dużo balonów.',
-    uk: 'У Керол почалися пологи! Ми всі побігли до лікарні. Росс і Сьюзен сварилися в пологовій залі, доки Керол на них не накричала. Перш ніж народилася дитина, вони разом застрягли в комірчині. Щойно вони вийшли, то стали друзями. Я купи{в|ла} забагато кульок.'
+    uk: 'У Керол почалися пологи! Ми всі побігли до лікарні. Росс і Сюзан сварилися в пологовій залі, доки Керол на них не накричала. Перш ніж народилася дитина, вони разом застрягли в комірчині. Щойно вони вийшли, то стали друзями. Я купи{в|ла} забагато кульок.'
   },
   29: {
     en: 'Ben is born! We stood at the [[nursery]] window trying to guess [[whose]] baby was [[ours]]. "That one\'s [[mine]]!" Ross said, holding him in a blue [[blanket]]. Then he let me [[hold]] Ben for a minute. He\'s so tiny. I\'m an honorary aunt or uncle now.',

@@ -239,3 +239,4 @@ html[data-sub] .tcard[data-play=way],html[data-sub] .tcard[data-play=act]{backgr
 /* жуки повзають під рядком, а не по словах */
 .pl-scr{padding-bottom:70px}
 .tcard .pl-rec,.tcard .pl-rec small,.tcard .pl-rec b{color:#33260f!important}
+.pl-h2{margin:10px 0 0;padding:9px 12px;border-radius:10px;font:600 15px/1.35 var(--x-b);color:var(--x-fg);background:rgba(138,180,255,.16)}
