@@ -22,3 +22,8 @@
   `python3 gen_creative.py <slug> <prefix>` → tools/fixes/creative-<slug>.json → push → w bazie
   `select public.apply_creative('<slug>','<raw url @sha>')` (kopia note='pre-creative', pomija lekcje z „cx”). Potem podbij BUST w functions/l.
   UWAGA: NIE importuj ponownie content/std dla tych kursów (nadpisze karty „cx”). Baza po wszystkim: ~26% limitu.
+
+## Podnoszenie kursów B2 (decyzja właściciela 2026-12-30)
+Kursy: game-of-thrones-1, himym-s1, dune-1, mentalist-1. Nowe słówka, sceny, czytanie, pytania + `rtext` w 3 językach. Wzorzec: `game-of-thrones-1/b2/l33.py`; składanie `python3 b2/build.py NN` (potrzebny odczyt żywej lekcji w /tmp/lv/live/NN.json), dane do bazy w `tools/fixes/b2/`, kopie `lesson_backups` note `pre-b2-2026-12-30`. Po zapisie w bazie podnieś `BUST` w `functions/l`.
+- Zasady: 18 nowych słów B2 bez powtórek w kursie, zdania scen 2 mają 3–9 słów, zdania w 3 językach znaczą to samo, czytanie ok. 14 słów/zdanie PL/UA, `rtext` 180–260 słów w innym gatunku niż czytanie, wypracowanie 120+.
+- GOTOWE i w bazie: Gra o tron 1–5, 33. DO ZROBIENIA: 7–11, 13–17, 19–23, 25–29, 31, 32, 34, potem powtórki 6, 12, 18, 24, 30, 35 i egzamin 36.
