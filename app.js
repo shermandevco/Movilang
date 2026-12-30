@@ -170,7 +170,8 @@ function langModal(first) {
 }
 var THEME = 'dark';
 try { THEME = localStorage.getItem('ml_theme') || 'dark'; } catch (e) {}
-function applyTheme() { document.documentElement.setAttribute('data-theme', THEME); }
+/* урок завжди темний: картка й ігри намальовані під темне тло */
+function applyTheme() { document.documentElement.setAttribute('data-theme', /^#\/lesson\//.test(location.hash) ? 'dark' : THEME); }
 function toggleTheme() { THEME = THEME === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('ml_theme', THEME); } catch (e) {} applyTheme(); renderNav(); }
 applyTheme();
 function legalLinks() { var f = document.querySelector('footer'), o = document.getElementById('legalLinks'); if (!f) return; var h = '<span id="legalLinks" class="legal"><a href="/privacy.html">' + tx({uk:'Політика приватності', pl:'Polityka prywatności', en:'Privacy'}) + '</a> · <a href="/terms.html">' + tx({uk:'Умови', pl:'Regulamin', en:'Terms'}) + '</a> · <a href="/blog/">Blog</a> · <a href="#/support">' + tx({uk:'Допомога', pl:'Pomoc', en:'Help'}) + '</a> · <a href="#/gift">' + tx({uk:'Подарувати курс', pl:'Podaruj kurs', en:'Gift a course'}) + '</a></span>'; if (o) o.outerHTML = h; else f.insertAdjacentHTML('beforeend', h); }
@@ -1619,19 +1620,25 @@ function runPlayer(container, lesson, onFinish, ctxLs) {
   function skipMsg() { return '⚠ ' + tx({uk:'Завдання пропущено — зараховано як помилку. Можна повернутися до нього, пройшовши урок ще раз.', pl:'Zadanie pominięte — liczy się jako błąd. Możesz do niego wrócić, przechodząc lekcję jeszcze raz.', en:'Task skipped — it counts as a mistake. You can come back to it by retaking the lesson.'}); }
   var firstR = true;
   function render() {
-    render0(); if (PLAY && MLPLAY.dress) try { MLPLAY.dress(papi()); } catch (e) { console.warn('dress', e); }
+    render0(); if (PLAY && MLPLAY.dress) try { MLPLAY.dress(papi({rule:isRuleText(tasks[cur])})); } catch (e) { console.warn('dress', e); }
     if (typeof sessTrack === 'function') sessTrack(lesson.id, cur, tasks.length, false); ASK_CTX = {lid:lesson.id, tasks:tasks};
     var sk = card.querySelector('#skipErr'); if (sk) sk.onclick = function () { if (snaps[cur] || res[cur] != null) return; sk.disabled = true; done(false, skipMsg()); };
     if (firstR) { firstR = false; return; }
     var r = card.getBoundingClientRect(); if (r.top < 70 || r.top > window.innerHeight * 0.35) window.scrollTo({top:window.pageYOffset + r.top - 84, behavior:'smooth'});
   }
   function render0() {
-    card.classList.remove('tin'); void card.offsetWidth; card.classList.add('tin'); card.removeAttribute('data-play'); card.removeAttribute('data-dress');
+    card.classList.remove('tin'); void card.offsetWidth; card.classList.add('tin'); card.removeAttribute('data-play'); card.removeAttribute('data-dress'); card.removeAttribute('data-rule');
     var tk = tasks[cur]; window.PLAYER_CUR = {tk:tk, card:card}; if (cur > maxReached) maxReached = cur; if (!snaps[cur] && tStart[cur] == null) tStart[cur] = Date.now(); renderSide(); lpSave();
     if (snaps[cur]) { card.innerHTML = '<div class="tlock">🔒 ' + t('Відповідь уже дано. Щоб змінити, пройди урок ще раз.') + '</div>' + snaps[cur]; bindSay(tk); var nb = card.querySelector('#tnext'); if (nb) { nb.hidden = false; nb.disabled = false; nb.textContent = cur < tasks.length - 1 ? t('Далі') : t('Показати результат'); nb.onclick = next; } return; }
     var h = head(tk), type = tk.type;
     card.setAttribute('data-fx', tk.fx || type || '');
     if (PLAY) try { if (MLPLAY.render(papi())) return; } catch (e) { console.warn('play', e); }
+    if (type === 'intro' && isRuleText(tk)) {
+      var rt = lGram(lesson), own = LANG === TARGET, sen = function (x) { return String(x).split(/(?<=[.!?…»”)])\s+(?=[A-ZА-ЯІЇЄҐŁŚŻŹĆÓ„«“])/).map(function (y) { return '<p>' + esc(y) + '</p>'; }).join(''); };
+      card.setAttribute('data-rule', '1'); card.innerHTML = '<div class="rl"><span class="rl-k">' + L3x('Правило', 'Zasada', 'The rule') + '</span><h3>' + esc(rt) + '</h3>' + (own ? '' : '<div class="rl-t" aria-live="polite"><p class="rl-w">' + L3x('Перекладаю правило…', 'Tłumaczę zasadę…', 'Translating the rule…') + '</p></div><div class="rl-h">' + {en:L3x('Англійською, з прикладами', 'Po angielsku, z przykładami', 'In English, with examples'), pl:L3x('Польською, з прикладами', 'Po polsku, z przykładami', 'In Polish, with examples'), uk:L3x('Українською, з прикладами', 'Po ukraińsku, z przykładami', 'In Ukrainian, with examples')}[TARGET] + '</div>') + '<div class="rl-o' + (own ? ' own' : '') + '">' + sen(tk.q) + '</div></div><div class="row"><button class="btn btn-red" type="button" id="tstart">' + tx({uk:'Далі', pl:'Dalej', en:'Next'}) + '</button></div>';
+      card.querySelector('#tstart').onclick = function () { res[cur] = null; next(); };
+      if (!own) ruleTr(tk.q).then(function (x) { var b = card.querySelector('.rl-t'); if (!b) return; if (x) b.innerHTML = sen(x); else { b.remove(); card.querySelector('.rl-h').remove(); } }); return;
+    }
     if (type === 'intro') {
       h += '<ul class="goals">' + (lf(tk, 'options') || []).map(function (o) { return '<li>' + esc(o) + '</li>'; }).join('') + '</ul><div class="row"><button class="btn btn-red" type="button" id="tstart"><span class="play"></span>' + (tk.tip ? esc(lf(tk, 'tip')) : 'Start') + '</button><span class="hint">' + scored + ' ' + t('завдань') + ' · ~' + Math.max(5, Math.round(scored * 1.5)) + ' ' + t('хв') + '</span></div>';
       card.innerHTML = h; card.querySelector('#tstart').onclick = function () { res[cur] = null; next(); }; bindSay(tk); return;
@@ -2063,15 +2070,22 @@ function viewLesson(id) {
 }
 
 /* ігри вантажаться лише там, де вони є; без мережі урок відкриється у звичайному вигляді */
-var PLAY_ON = ['harry-potter-1', 'cars', 'dune-1', 'friends-s1', 'game-of-thrones-1', 'himym-s1', 'home-alone', 'vampire-diaries-1', 'mentalist-1', 'zootopia'], PLAY_V = 10, PLAY_P = null;
+var PLAY_ON = ['harry-potter-1', 'cars', 'dune-1', 'friends-s1', 'game-of-thrones-1', 'himym-s1', 'home-alone', 'vampire-diaries-1', 'mentalist-1', 'zootopia'], PLAY_V = 11, PLAY_P = null;
 /* картка слова: речення (line) і його переклад (who_*) мають бути з однієї трійки.
    У базі line — репліка з фільму, а who — інше речення трьома мовами; content/gloss/<slug>.json = {урок:{значення_en:[en, pl, uk]}} для карток,
    де who не містить слова або не має польської версії. Складено й перевірено 27.12.2026. */
 var GLOSS = {}, GLOSS_V = 1;
 function glossLoad(c) { if (!c || !c.slug || GLOSS[c.slug] || PLAY_ON.indexOf(c.slug) < 0) return Promise.resolve(); return fetch('content/gloss/' + c.slug + '.json?v=' + GLOSS_V).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }).then(function (j) { GLOSS[c.slug] = j; }); }
+/* два однакові варіанти відповіді: другий замінюємо словом з іншого пропуску */
+function optFix(tk) {
+  if (!tk.items || (tk.type !== 'reading' && tk.type !== 'drill')) return tk;
+  return Object.assign({}, tk, {items:tk.items.map(function (it, n) { var o = it.options; if (!o || (it.k || 'mc') !== 'mc') return it; var lo = o.map(function (x) { return String(x).trim(); }); if (lo.every(function (x, i) { return lo.indexOf(x) === i; })) return it;
+    var pool = tk.items.map(function (z, m) { return m !== n && z.options && (z.k || 'mc') === 'mc' && z.answer != null ? String(z.options[+z.answer]) : ''; }).filter(function (x) { return x && x.length < 24 && lo.indexOf(x) < 0; });
+    return Object.assign({}, it, {options:o.map(function (x, i) { var f = lo.indexOf(lo[i]); if (f === i && !(lo.lastIndexOf(lo[i]) === +it.answer && i !== +it.answer) || i === +it.answer) return x; return pool.shift() || x; })}); })});
+}
 function glossFix(tasks, slug, num) {
   var m = (GLOSS[slug] || {})[num] || {}, F = {en:'who_en', pl:'who_pl', uk:'who'}[TARGET];
-  return (tasks || []).map(function (tk) { if (tk.type !== 'glossary' || !tk.items) return tk; return Object.assign({}, tk, {items:tk.items.map(function (w) {
+  return (tasks || []).map(optFix).map(function (tk) { if (tk.type !== 'glossary' || !tk.items) return tk; return Object.assign({}, tk, {items:tk.items.map(function (w) {
     var t = m[w.uk_en || w.w], o = Object.assign({}, w); if (t) { o.who_en = t[0]; o.who_pl = t[1]; o.who = o.who_uk = t[2]; }
     if (!o[F] || !o.who || !o.who_en || !o.who_pl) return w; o.line = o[F];
     if (LANG === TARGET || o['who_' + LANG] === o.line) o.who = o.who_en = o.who_pl = o.who_uk = '';
@@ -3957,7 +3971,7 @@ function ecoLessonTools(c) {
   if (!E || !USER || !SB()) { applyEcoTheme(null); return; }
   ecoState(c).then(function (s) {
     applyEcoTheme(c); if (!s || !/^#\/lesson\//.test(location.hash)) return;
-    var n = (s.inv && s.inv.hint) || 0, b = document.createElement('button'); b.type = 'button'; b.className = 'eco-hintbtn' + (n ? '' : ' empty');
+    var n = (s.inv && s.inv.hint) || 0, b = document.createElement('button'); if (!n) return; b.type = 'button'; b.className = 'eco-hintbtn' + (n ? '' : ' empty');
     var hi = ecoItem(E, E.items.filter(function (i) { return i.kind === 'hint'; })[0].id);
     b.innerHTML = '<span>' + esc(hi.icon) + '</span><b>' + n + '</b>'; b.title = wl(hi.name);
     b.onclick = function () {
@@ -3971,9 +3985,11 @@ function ecoLessonTools(c) {
         wrong.sort(function () { return Math.random() - .5; }).slice(0, Math.max(1, Math.floor(wrong.length / 2))).forEach(function (o, i) { setTimeout(function () { o.classList.add('eco-off'); o.disabled = true; }, i * 160); });
       }).catch(function () { b.disabled = false; });
     };
-    document.body.appendChild(b); requestAnimationFrame(function () { b.classList.add('on'); });
+    document.body.appendChild(b); barDock(); requestAnimationFrame(function () { b.classList.add('on'); });
   });
 }
+/* на телефоні талісман і підказки стоять у смузі зверху, а не поверх завдання */
+function barDock() { var bar = document.getElementById('fxFocusBar'), sb = bar && bar.querySelector('#fxSideB'); if (!sb || window.innerWidth > 860) return; ['.eco-hintbtn', '#arcLPet'].forEach(function (q) { var e = document.querySelector(q); if (e && e.parentNode !== bar) bar.insertBefore(e, sb); }); }
 /* чіп гаманця на сторінці курсу */
 function ecoChip(host, c) {
   var E = ecoOf(c); if (!E || !host || !USER || !SB()) return;
@@ -4051,6 +4067,9 @@ function wtApi(text, ctx, src, dst) {
     .then(function (j) { var t = j && j.text; if (!t) return null; WT.cache[k] = t; var ks = Object.keys(WT.cache); if (ks.length > 800) delete WT.cache[ks[0]]; lsSet('ml_wt_cache', WT.cache); return t; })
     .catch(function () { return null; });
 }
+/* правило уроку в базі є лише мовою навчання: показуємо переклад мовою інтерфейсу (кеш у браузері й у tr_cache) */
+function isRuleText(tk) { return !!tk && tk.type === 'intro' && !!tk.q && tk.q_en === tk.q && tk.q_pl === tk.q; }
+function ruleTr(q) { var parts = [], c = ''; String(q).split(/(?<=[.!?…])\s+/).forEach(function (s) { if (c && (c + ' ' + s).length > 580) { parts.push(c); c = s; } else c = c ? c + ' ' + s : s; }); if (c) parts.push(c); return Promise.all(parts.map(function (p) { return wtApi(p, '', TARGET, LANG); })).then(function (a) { return a.every(Boolean) ? a.join(' ') : ''; }); }
 function wtShow(hit) {
   wtClose();
   var raw = hit.w, low = raw.toLowerCase(), scr = wtLangOf(raw), src, dst, sent = hit.sent && hit.sent.length > raw.length + 2 ? hit.sent : '';
@@ -4622,7 +4641,7 @@ function arcPetEl() {
   el = document.createElement('div'); el.id = 'arcLPet'; el.className = 'arc-lpet';
   el.innerHTML = '<div class="arc-lpet-b"></div><div class="arc-combo" aria-live="polite"></div>';
   el.dataset.sp = E && E.pet && E.pet.sp ? E.pet.sp : '';
-  arcPetDraw(el, 'happy'); (document.getElementById('app') || document.body).appendChild(el); return el;
+  arcPetDraw(el, 'happy'); (document.getElementById('app') || document.body).appendChild(el); barDock(); return el;
 }
 function arcPetDraw(el, mood) { var b = el.querySelector('.arc-lpet-b'); b.innerHTML = el.dataset.sp && window.MLPET ? MLPET.svg(el.dataset.sp, 2, mood, null) : '<span>🎬</span>'; }
 function arcHit(ok) {
@@ -4727,7 +4746,7 @@ function fxCourse(c) {
 }
 function fxRoute() {
   var h = location.hash, r = document.documentElement, les = /^#\/lesson\//.test(h);
-  r.classList.toggle('fx-focus', les); r.classList.toggle('fx-side', les && window.innerWidth > 900 && lsGet('ml_fx_side', '1') !== '0');
+  applyTheme(); r.classList.toggle('fx-focus', les); r.classList.toggle('fx-side', les && window.innerWidth > 900 && lsGet('ml_fx_side', '1') !== '0');
   if (!les && !/^#\/course\//.test(h)) fxCourse(null);
   var n = document.querySelector('nav.top'); if (n) n.classList.remove('nav-peek');
 }
@@ -4753,7 +4772,7 @@ function fxEnhance() {
       bar = document.createElement('div'); bar.id = 'fxFocusBar'; bar.className = 'fx-fbar';
       bar.innerHTML = '<a class="fx-x" href="' + (back ? back.getAttribute('href') : '#/') + '" aria-label="' + esc(L3('Вийти з уроку', 'Wyjdź z lekcji', 'Leave the lesson')) + '">✕</a><div class="fx-fprog"><i></i></div><button type="button" class="fx-side-b" id="fxSideB" aria-label="' + esc(L3('Завдання', 'Zadania', 'Tasks')) + '"><span aria-hidden="true">☰</span> <span>' + L3('Завдання', 'Zadania', 'Tasks') + '</span></button>';
       pl.parentNode.insertBefore(bar, pl.parentNode.firstChild);
-      bar.querySelector('#fxSideB').onclick = function () { var on = document.documentElement.classList.toggle('fx-side'); if (window.innerWidth > 900) lsSet('ml_fx_side', on ? '1' : '0'); };
+      barDock(); bar.querySelector('#fxSideB').onclick = function () { var on = document.documentElement.classList.toggle('fx-side'); if (window.innerWidth > 900) lsSet('ml_fx_side', on ? '1' : '0'); };
     }
     if (bar) { var steps = app.querySelectorAll('.tside .tstep'), done = app.querySelectorAll('.tside .tstep.ok,.tside .tstep.bad').length; var fi = bar.querySelector('.fx-fprog i'); if (fi && steps.length) fi.style.width = Math.round(done / steps.length * 100) + '%'; }
   }

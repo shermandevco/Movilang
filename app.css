@@ -5083,3 +5083,33 @@ html .kr.kx .kx-code{padding:16px 22px!important}html .kr.kx .kx-grp,html .kr .k
 .hb-t{margin-top:16px}.hb-t>b{display:block;margin-bottom:8px;font-size:15px}
 @media (max-width:560px){.te-sk li{grid-template-columns:1fr auto;gap:4px 10px}.te-sk li i{grid-column:1/-1;grid-row:2}.tt-b li{grid-template-columns:1fr}}
 .te-ls li>span{flex:1;min-width:0}.te-ls li>strong{flex:none}.kx-f+.kx-e{margin-top:18px}
+
+/* ================= екран уроку: нічого не накладається на текст ================= */
+html[data-sub] .fx-fbar{background:var(--s-bg,#0A1430)!important;z-index:30!important;border-bottom:1px solid var(--s-ln,#22335f)!important;border-radius:0!important;margin:0 calc(-1*clamp(16px,4vw,48px)) 8px!important;padding:8px clamp(16px,4vw,48px)!important}
+html[data-sub] .tcard{overflow:clip!important}
+html[data-sub] .fx-side-b{display:inline-flex;align-items:center;gap:8px;min-width:42px;min-height:42px;justify-content:center;border:1px solid var(--s-ln2,#3A4C80)!important;border-radius:10px!important;color:#F7F1E1!important}
+html[data-sub] .fx-side-b::before{content:"";width:18px;height:14px;background:linear-gradient(currentColor 0 0) 0 0/100% 2px no-repeat,linear-gradient(currentColor 0 0) 0 50%/100% 2px no-repeat,linear-gradient(currentColor 0 0) 0 100%/100% 2px no-repeat}
+html[data-sub] .fx-fbar .eco-hintbtn{position:static;flex:none;min-height:40px;padding:0 10px;border-radius:10px;transform:none;opacity:1;box-shadow:none}
+html[data-sub] .fx-fbar .arc-lpet{position:relative;inset:auto;flex:none;width:42px;height:42px;margin:0;filter:none}
+html[data-sub] .fx-fbar .arc-combo{right:auto;left:50%;top:100%;translate:-50% 0}
+.pl-scr .fx-cv{z-index:0!important}.pl-scr .pl-n,.pl-scr .pl-ln{position:relative;z-index:1}
+html[data-sub].fx-focus .tcard:has(.tfb.ok:not(:empty)) .tnav .skipb,html[data-sub].fx-focus .tcard:has(.tfb.err:not(:empty)) .tnav .skipb{background:#fff!important;border:2px solid #14213d!important;color:#14213d!important}
+html[data-sub].fx-focus .tcard:has(.tfb:not(:empty)) .tnav .hint{color:#14213d!important}
+.rl{display:grid;gap:14px}.rl-k{justify-self:start;padding:5px 12px;border-radius:999px;background:#FFD84A;color:#050B1E;font:800 14px "Onest",sans-serif}
+html .tcard .rl h3{margin:0;font:900 clamp(22px,5.6vw,32px)/1.2 "Unbounded",sans-serif!important;color:#fff;overflow-wrap:break-word}
+.rl p{margin:0 0 10px;font:500 17px/1.55 "Onest",sans-serif}.rl p:last-child{margin:0}
+.rl-t{padding:16px 18px;border-radius:14px;background:#F7F1E1;color:#14213d}.rl-w{opacity:.7}
+.rl-h{font:700 14px "Onest",sans-serif;color:#B9C2DA}.rl-o{padding-left:14px;border-left:3px solid #8FB4FF;color:#D8DDEB}.rl-o p{font-size:16px}.rl-o.own{padding:16px 18px;border:0;border-radius:14px;background:#F7F1E1;color:#14213d}.rl-o.own p{font-size:17px}.tcard[data-rule] .row{margin-top:20px}
+@media (max-width:860px){
+  .admnav{display:none}
+  html[data-sub] .tcard{padding:56px 18px 24px!important}
+  html[data-sub] .tcard[data-play],html[data-sub] .tcard[data-dress],html[data-sub] .tcard[data-rule]{padding-top:18px!important}
+}
+html[data-sub].fx-focus .tcard:has(#tnext) .tfb:not(:empty){position:static!important}
+@media (max-width:860px){
+  html[data-sub] .tcard{background:#0B1428!important}
+  html[data-sub].fx-focus .tnav:has(#tnext){background:#0B1428!important;backdrop-filter:none!important;border-top:1px solid #22335f!important}
+  html[data-sub].fx-focus .tcard:has(.tfb.ok:not(:empty)) .tnav:has(#tnext){background:#7fe0b0!important}
+  html[data-sub].fx-focus .tcard:has(.tfb.err:not(:empty)) .tnav:has(#tnext){background:#ffb3a5!important}
+}
+html[data-sub] .xch-o small,html[data-sub] .xch small{color:#D8DDEB!important}

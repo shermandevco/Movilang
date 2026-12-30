@@ -113,7 +113,7 @@ function log(root, rows, big) {
 }
 function rowOf(it, ok) {
   var a = rightText(it), k = it.k || 'mc', loc = A.lf(it, 'q'), q = /_{3,}/.test(it.q || '') ? it.q : loc;
-  return {ok:ok, h: k === 'order' ? '<b>' + esc(a) + '</b>' : /_{3,}/.test(q || '') ? esc(plain(q)).replace(/_{3,}/, '<b>' + esc(a) + '</b>') : esc(plain(q)) + ' <b>' + esc(a) + '</b>'};
+  return {ok:ok, h: k === 'order' ? '<b>' + esc(a) + '</b>' : /_{3,}/.test(q || '') ? esc(plain(q)).replace(/([^\s_«„“"(]*)_{3,}/, function (_, pre) { return (pre && String(a).toLowerCase().indexOf(pre.toLowerCase()) === 0 ? '' : pre) + '<b>' + esc(a) + '</b>'; }) : esc(plain(q)) + ' <b>' + esc(a) + '</b>'};
 }
 
 /* ---------- відповідь на один пункт: варіанти, плитки слів, літери, клавіатура ---------- */
@@ -217,9 +217,11 @@ function run(root, items, name, o) {
 /* ---------- «дії»: відповідь — жестом у сцені курсу (play-acts.js). which: 'a' — вибір, 'b' — складання речення ---------- */
 function acts() { return MLFX.acts && MLFX.acts(A.slug); }
 function atx(w, i) { var z = (window.MLAT || {})[A.slug]; return z ? tri(z[w][i]) : ''; }
+/* друга механіка складає речення; коли треба знайти лише одне слово, пояснення інше */
+var ONE = {'harry-potter-1':'Стрибни на плиту з правильним словом.|Wskocz na płytę z właściwym słowem.|Jump onto the slab with the right word.', cars:'Торкнись правильного слова, і машина поїде до нього.|Dotknij właściwego słowa, a auto do niego podjedzie.|Tap the right word and the car will drive to it.', 'dune-1':'Зітри пісок пальцем і торкнись правильного слова.|Zetrzyj piasek palcem i dotknij właściwego słowa.|Brush the sand away and tap the right word.', 'friends-s1':'Торкнись правильного слова, і воно впаде на бутерброд.|Dotknij właściwego słowa, a spadnie na kanapkę.|Tap the right word and it drops onto the sandwich.', 'game-of-thrones-1':'Торкнись замку з правильним словом.|Dotknij zamku z właściwym słowem.|Tap the castle with the right word.', 'himym-s1':'Торкнись кадру з правильним словом або перетягни його на плівку.|Dotknij klatki z właściwym słowem albo przeciągnij ją na taśmę.|Tap the frame with the right word, or drag it onto the film.', 'home-alone':'Торкнись кісточки доміно з правильним словом.|Dotknij klocka z właściwym słowem.|Tap the domino with the right word.', 'vampire-diaries-1':'Злови ворона з правильним словом.|Złap kruka z właściwym słowem.|Catch the crow with the right word.', 'mentalist-1':'Натисни клавішу з правильним словом.|Naciśnij klawisz z właściwym słowem.|Press the key with the right word.', zootopia:'Запроси до вагона пасажира з правильним словом.|Zaproś do wagonu pasażera z właściwym słowem.|Invite the passenger with the right word on board.'};
 function runAct(root, items, w) {
   var res = [], n = items.length, HD = {el:null};
-  root.innerHTML = '<div class="pl-t"><h3>' + esc(atx(w, 0)) + '</h3>' + (once('act' + w + A.slug, 1) ? '<p>' + esc(atx(w, 1)) + '</p>' : '') + '</div><div class="pl-w"><div class="pl-qw pl-qa" aria-live="polite"></div><div class="pl-scn"></div><div class="pl-b"><div class="pl-a"></div><div class="pl-fb"></div></div></div>'; root.classList.add('pl-acts');
+  root.innerHTML = '<div class="pl-t"><h3>' + esc(atx(w, 0)) + '</h3>' + (once('act' + w + A.slug, 1) ? '<p>' + esc(w === 'b' && items.every(function (i) { return (i.k || 'mc') === 'mc'; }) && ONE[A.slug] ? tri(ONE[A.slug]) : atx(w, 1)) + '</p>' : '') + '</div><div class="pl-w"><div class="pl-qw pl-qa" aria-live="polite"></div><div class="pl-scn"></div><div class="pl-b"><div class="pl-a"></div><div class="pl-fb"></div></div></div>'; root.classList.add('pl-acts');
   var host = root.querySelector('.pl-scn'), qw = root.querySelector('.pl-qw'), a = root.querySelector('.pl-a'), fb = root.querySelector('.pl-fb'), m = MLFX.scene(host, acts()[w], {n:n}), st = m.st, pd = false;
   if (m.pan) host.style.touchAction = 'pan-y';
   function xy(e) { var z = host.getBoundingClientRect(); return [e.clientX - z.left, e.clientY - z.top]; }
@@ -240,7 +242,7 @@ function runAct(root, items, w) {
   }
   function hid(ops, cls, f) { var d = document.createElement('div'); d.className = cls === 'pl-tile' ? 'pl-tiles vh' : 'pl-ops vh'; ops.forEach(function (x) { var b = document.createElement('button'); b.type = 'button'; b.className = cls; b.dataset.i = x.i; b.textContent = x.o; b.onclick = function () { f(x.i); }; d.appendChild(b); }); a.appendChild(d); return d; }
   function one(it) { return new Promise(function (done) {
-    var ops = shuf(it.options.map(function (o, i) { return {o:String(o), i:i}; })), mx = Math.max.apply(null, ops.map(function (x) { return x.o.length; })), lt = mx > (host.clientWidth < 560 ? 26 : 44), used = false;
+    var ops = shuf(it.options.map(function (o, i) { return {o:String(o), i:i}; })), mx = Math.max.apply(null, ops.map(function (x) { return x.o.length; })), lw = Math.max.apply(null, ops.map(function (x) { return Math.max.apply(null, x.o.split(/\s+/).map(function (y) { return y.length; })); })), lt = mx > (host.clientWidth < 560 ? 26 : 44) || (w === 'b' ? lw * 8 > host.clientWidth / 2 - 34 : lw * 7.8 > host.clientWidth / ops.length - 26), used = false;
     if (lt) { var g = document.createElement('div'); g.className = 'pl-abc'; g.innerHTML = ops.map(function (x, j) { return '<div><b>' + 'ABCDEF'[j] + '</b><span>' + esc(x.o) + '</span></div>'; }).join(''); qw.appendChild(g); }
     var pick = function (i) { if (used) return; used = true; var ok = i === +it.answer; [].forEach.call(a.querySelectorAll('button'), function (b) { b.disabled = true; }); m.ops.lock = true; m.ops.sel = m.ops.ops.filter(function (p) { return p.i === i; })[0].n;
       Promise.race([m.res(ok, i, +it.answer), wait(4200)]).then(function () { var gp = qw.querySelector('.pl-gap'); if (gp) { gp.textContent = it.options[+it.answer]; gp.classList.add('in'); } done({ok:ok, v:it.options[i]}); }); setTimeout(function () { A.sound(ok ? 'ok' : 'bad'); }, RM ? 0 : 420); };
@@ -256,8 +258,8 @@ function runAct(root, items, w) {
   }); }
   return step(0);
 }
-function actMatch(w) { var ps = A.pairs(), its = shuf(ps).map(function (p) { var o = shuf(ps.filter(function (x) { return x !== p; })).slice(0, 2).concat(p), z = shuf(o); return {k:'mc', q:p.r, options:z.map(function (x) { return x.l; }), answer:z.indexOf(p), _p:p}; }), root = frame('act', '', '', '');
-  runAct(root, its, w).then(function (r) { if (!alive(root)) return; pairEnd(root, ps, its.filter(function (_, i) { return !r[i]; }).map(function (x) { return x._p; }), L('Усі слова на місці', 'Wszystkie słowa na miejscu', 'Every word in place'), r.filter(function (x) { return !x; }).length <= 1); }); }
+function actMatch(w) { var ps = A.pairs(), its = shuf(ps).map(function (p) { var o = shuf(ps.filter(function (x) { return x !== p; })).slice(0, 2).concat(p), z = shuf(o); return {k:'mc', q:p.r, tag:L('Знайди переклад', 'Znajdź tłumaczenie', 'Find the translation'), options:z.map(function (x) { return x.l; }), answer:z.indexOf(p), _p:p}; }), root = frame('act', '', '', '');
+  runAct(root, its, w).then(function (r) { if (!alive(root)) return; pairEnd(root, ps, its.filter(function (_, i) { return !r[i]; }).map(function (x) { return x._p; }), r.filter(function (x) { return !x; }).length <= 1 ? L('Усі слова на місці', 'Wszystkie słowa na miejscu', 'Every word in place') : L('Ці слова ще повторимо', 'Te słowa jeszcze powtórzymy', 'We will come back to these words'), r.filter(function (x) { return !x; }).length <= 1); }); }
 function drill(name) {
   var its = A.tk.items; var kd = name, nth = 0; for (var q = 0; q < A.cur; q++) if (A.tasks[q].type === 'drill' && drillKind(A.tasks[q]) === kd) nth++; name = role(name, nth); if ((name === 'A' || name === 'B') && acts()) { var w = name.toLowerCase(), rt = frame('act', '', '', ''); if (w === 'a' && its.some(function (i) { return i.k === 'order'; })) w = 'b'; runAct(rt, its, w).then(function (res) { if (!alive(rt)) return; var g = res.filter(Boolean).length, win = g / its.length >= .7; log(rt, its.map(function (it, i) { return rowOf(it, res[i]); }), win ? atx(w, 2) : L('Ще трохи, і вийде', 'Jeszcze trochę i się uda', 'Almost there')); A.done(win, g + ' / ' + its.length); }); return; } if (name === 'lanes' && its.some(function (i) { return (i.k || 'mc') !== 'mc' || i.options.length > 3; })) name = 'rings'; if (name === 'rings' && its.some(function (i) { return (i.k || 'mc') !== 'mc'; })) name = 'duel'; var root = frame(name, '', '', '');
   run(root, its, name).then(function (res) { if (!alive(root)) return; var g = res.filter(Boolean).length, win = g / its.length >= .7;
@@ -409,23 +411,22 @@ function deck() {
   dn.querySelector('.pl-no').onclick = function () { go(false); }; dn.querySelector('.pl-yes').onclick = function () { go(true); }; A.card.querySelector('#plSkip').onclick = A.pass; draw(); return true;
 }
 
-/* ---------- читання: сторінка пише себе сама ---------- */
+/* ---------- читання: увесь текст видно одразу, пропуски можна заповнювати в будь-якому порядку ---------- */
 function page() {
-  var its = A.tk.items || [], gaps = its.filter(function (x) { return (x.options || []).length; }), g = 0, n = 0; if (!gaps.length) return false;
-  var root = frame('page', tx('page', 0), tx('page', 1), (A.lf(A.tk, 'title') ? '<h4>' + esc(A.lf(A.tk, 'title')) + '</h4>' : '') + '<div class="pl-pg" aria-live="polite"></div><div class="pl-ink"></div>');
-  var pg = root.querySelector('.pl-pg'), qi = document.createElement('i'); qi.className = 'pl-quill'; qi.setAttribute('aria-hidden', 'true'); qi.innerHTML = th().dsk && A.slug !== 'game-of-thrones-1' ? '<svg viewBox="0 0 60 60"><path d="M4 57 8 43 46 5a4 4 0 0 1 6 0l4 4a4 4 0 0 1 0 6L18 53z" fill="' + (th().acc || '#ffd84a') + '"/><path d="M4 57 8 43 18 53z" fill="#f3cfa4"/><path d="M4 57l2-6 4 4z" fill="#26283a"/><path d="m42 9 10 10" stroke="#fff" stroke-width="4"/></svg>' : '<svg viewBox="0 0 60 60"><path d="M4 57 13 41C15 20 32 5 57 3c-1 25-15 41-36 44L6 58z" fill="#fff"/><path d="M4 57C16 38 32 21 57 3M17 37l-3-9M25 29l-3-11M33 22l-1-9M20 40l14 1M28 32l14-1M36 25l12-3" fill="none" stroke="#a9b6dc" stroke-width="1.600"/><path d="M4 57l9-16 5 5z" fill="#5a3420"/></svg>'; root.querySelector('.pl-pg').parentNode.appendChild(qi);
-  function pen(el, busy) { var rr = document.createRange(); rr.selectNodeContents(el); rr.collapse(false); var a = rr.getClientRects(); a = a[a.length - 1] || el.getBoundingClientRect(); var z = qi.offsetParent.getBoundingClientRect(); qi.style.transform = 'translate(' + (a.right - z.left - 3) + 'px,' + (a.bottom - z.top - 52) + 'px)'; qi.classList.toggle('wr', busy); }
-  var ink = root.querySelector('.pl-ink');
-  function write(t) { var s = document.createElement('span'); pg.appendChild(s); if (RM) { s.textContent = t; return Promise.resolve(); } var w = t.split(/(\s+)/), i = 0; return new Promise(function (r) { (function f() { if (!alive(pg)) return; if (i >= w.length) return r(); var sp = document.createElement('span'); sp.className = 'iw'; sp.textContent = w[i++]; s.appendChild(sp); pen(sp, true); setTimeout(f, 34); })(); }); }
-  function step(k) {
-    if (!alive(root)) return; if (k >= its.length) { ink.remove(); qi.remove(); var ok = n >= Math.ceil(gaps.length * .67); A.done(ok, n + ' / ' + gaps.length); return; }
-    var it = its[k], p = plain(it.q).split(/_{3,}/); if (!(it.options || []).length) return write(p.join('') + ' ').then(function () { step(k + 1); });
-    write(p[0]).then(function () { if (!alive(root)) return; var b = document.createElement('b'); b.className = 'wait'; b.textContent = '   '; pg.appendChild(b); pen(pg.lastChild.previousSibling || b, false); b.scrollIntoView({block:'center', behavior:'smooth'});
-      ink.innerHTML = '<small>' + (g + 1) + ' / ' + gaps.length + '</small>' + it.options.map(function (o, j) { return '<button type="button" data-j="' + j + '">' + esc(o) + '</button>'; }).join('');
-      ink.querySelectorAll('button').forEach(function (x) { x.onclick = function () { var ok = +x.dataset.j === +it.answer; ink.querySelectorAll('button').forEach(function (y) { y.disabled = true; }); g++; if (ok) n++; else { hurt(); miss({k:'mc', q:plain(it.q).trim(), options:it.options, answer:it.answer}); note(it, it.options[+x.dataset.j]); x.classList.add('wrong'); }
-        A.sound(ok ? 'ok' : 'bad'); b.className = ok ? 'ok' : 'bad'; b.innerHTML = (ok ? '' : '<s>' + esc(it.options[+x.dataset.j]) + '</s> ') + esc(it.options[+it.answer]); an(b, [{opacity:.2}, {opacity:1}], {duration:300}); wait(ok ? 220 : 900).then(function () { ink.querySelectorAll('button').forEach(function (y) { y.style.visibility = 'hidden'; }); return write((p[1] || '') + ' '); }).then(function () { step(k + 1); }); }; }); });
-  }
-  step(0); return true;
+  var its = A.tk.items || [], gaps = its.filter(function (x) { return (x.options || []).length && /_{3,}/.test(x.q || ''); }), n = 0, dn = 0, cur = 0, lock = false; if (!gaps.length) return false;
+  var root = frame('page', tx('page', 0), L('Спершу прочитай увесь текст. Потім обери слово для кожного пропуску. Торкнись будь-якого пропуску, щоб почати з нього.', 'Najpierw przeczytaj cały tekst. Potem wybierz słowo do każdej luki. Dotknij dowolnej luki, aby zacząć od niej.', 'Read the whole text first. Then choose a word for each gap. Tap any gap to start with it.'), (A.lf(A.tk, 'title') ? '<h4>' + esc(A.lf(A.tk, 'title')) + '</h4>' : '') + '<div class="pl-pg"></div><div class="pl-ink" aria-live="polite"></div>');
+  var pg = root.querySelector('.pl-pg'), ink = root.querySelector('.pl-ink'), g = 0;
+  pg.innerHTML = its.map(function (it) { var i = gaps.indexOf(it); if (i < 0) return esc(plain(it.q)); var p = plain(it.q).split(/_{3,}/), m = /^[^\s]*/.exec(p[1] || '')[0]; g++; return esc(p[0]) + '<span class="pl-nw"><button type="button" class="pl-gp" data-g="' + i + '" aria-label="' + esc(L('Пропуск ', 'Luka ', 'Gap ')) + (i + 1) + '">' + (i + 1) + '</button>' + esc(m) + '</span>' + esc((p[1] || '').slice(m.length)) + esc(p.slice(2).join(' ')); }).join(' ');
+  var gb = [].slice.call(pg.querySelectorAll('.pl-gp')), ord = gaps.map(function (it) { return shuf(it.options.map(function (o, j) { return {o:o, j:j}; })); });
+  function sel(i, mv) { cur = i; gb.forEach(function (x, j) { x.classList.toggle('on', j === i); }); var it = gaps[i];
+    ink.innerHTML = '<small>' + L('Пропуск ', 'Luka ', 'Gap ') + (i + 1) + ' / ' + gaps.length + '</small>' + ord[i].map(function (x) { return '<button type="button" data-j="' + x.j + '">' + esc(x.o) + '</button>'; }).join('');
+    ink.querySelectorAll('button').forEach(function (x) { x.onclick = function () { put(it, +x.dataset.j, x); }; });
+    if (mv) { var r = gb[i].getBoundingClientRect(), z = ink.getBoundingClientRect(); if (r.top < 90 || r.bottom > Math.min(window.innerHeight, z.top) - 12) gb[i].scrollIntoView({block:'center', behavior:RM ? 'auto' : 'smooth'}); } }
+  function put(it, j, x) { if (lock) return; lock = true; var ok = j === +it.answer, q = gb[cur], w = document.createElement('b'); dn++; if (ok) n++; else { hurt(); miss({k:'mc', q:plain(it.q).trim(), options:it.options, answer:it.answer}); note(it, it.options[j]); }
+    ink.querySelectorAll('button').forEach(function (y) { y.disabled = true; if (+y.dataset.j === +it.answer) y.classList.add('right'); }); if (!ok) x.classList.add('wrong'); A.sound(ok ? 'ok' : 'bad');
+    w.className = ok ? 'ok' : 'bad'; w.innerHTML = (ok ? '' : '<s>' + esc(it.options[j]) + '</s> ') + esc(it.options[+it.answer]); q.replaceWith(w); gb[cur] = w; w._d = 1;
+    wait(ok ? 420 : 1300).then(function () { if (!alive(root)) return; lock = false; if (dn >= gaps.length) { ink.remove(); var win = n >= Math.ceil(gaps.length * .67); A.done(win, n + ' / ' + gaps.length); return; } for (var k = 1; k <= gb.length; k++) { var i = (cur + k) % gb.length; if (!gb[i]._d) return sel(i, true); } }); }
+  gb.forEach(function (x, i) { x.onclick = function () { if (!lock) sel(i); }; }); sel(0); return true;
 }
 
 /* ---------- лікування і реванш між завданнями ---------- */
@@ -481,7 +482,7 @@ function memories() {
 var DR = null;
 function dress(api) {
   A = api; dressUp(); DR = null; var c = api.card, tk = api.tk, t = tk.type, nm = {cold:'owl', cliff:'owl', intro:api.cur > 4 ? 'book' : 'letter', choice:'fork', quest:'path', speaking:'voice', final:'desk'}[t];
-  if (!nm || c.querySelector('.tlock') || c.getAttribute('data-play') || c.querySelector('.pl-dress')) return;
+  if (!nm || api.rule || c.querySelector('.tlock') || c.getAttribute('data-play') || c.querySelector('.pl-dress')) return;
   var d = document.createElement('div'); d.className = 'pl-st pl-dress pl-d-' + t; c.insertBefore(d, c.firstChild); c.setAttribute('data-dress', t);
   var fx = MLFX.scene(d, nm, {n:(tk.opts || []).length, away:t === 'cliff'}); DR = {t:t, fx:fx, el:d};
   if (t === 'choice') c.addEventListener('click', function f(e) { var b = e.target.closest && e.target.closest('.xch-o'); if (!alive(d)) return c.removeEventListener('click', f); if (b) { c.removeEventListener('click', f); fx.pick(+b.dataset.i); A.sound('ok'); d.scrollIntoView({block:'nearest', behavior:'smooth'}); } });
