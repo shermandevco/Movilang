@@ -74,9 +74,13 @@ for tg in('en','pl','uk'):
             i=int(m.group(1))-1; n=dict(t,items=G[i]); lab=sp(N.SC[i][0])
             n['label'],n['label_pl'],n['label_en']='Сцена %d · %s'%(i+1,lab[0]),'Scena %d · %s'%(i+1,lab[1]),'Scene %d · %s'%(i+1,lab[2])
         elif ty=='match' : n=by[le]
+        elif REV and ty=='drill' and re.match(r'SCENE [23] ·',le): n=None  # powtórka: gramatyka i fabuła łuku bez zmian
         elif ty=='drill' and re.match(r'SCENE \d ·',le): n=next(x for x in new if x.get('type')=='drill' and x.get('label_en','').startswith(le[:9]))
-        elif le in('GRAMMAR','READING CHECK','WRITE AND BUILD','LESSON WORDS') or ty=='reading': n=by['READING' if ty=='reading' else le]
-        elif ty=='final': n=dict(t,**by['FINAL']); 
+        elif le in('READING CHECK','WRITE AND BUILD','LESSON WORDS') or ty=='reading': n=by['READING' if ty=='reading' else le]
+        elif ty=='final':
+            W='150+' if NUM==36 else '120+'
+            up=lambda x: re.sub(r'\b\d+\+',W,x) if isinstance(x,str) else ({k:up(v) for k,v in x.items()} if isinstance(x,dict) else ([up(v) for v in x] if isinstance(x,list) else x))
+            n=dict(up(t),answer=type(t['answer'])(W[:3])) if t.get('answer') else up(t)
         elif t.get('fx')=='dub':
             g=allg[:]; rnd.shuffle(g); its=[]
             for x in g[:6]:
@@ -89,7 +93,7 @@ for tg in('en','pl','uk'):
             n=dict(t,pairs=[pr(a,0) for a in v],pairs_pl=[pr(a,1) for a in v],pairs_en=[pr(a,2) for a in v])
         elif ty=='montage' and not any(x['type']=='reading' for x in out): n=None  # przed czytaniem zostaje stary montaż
         elif ty=='montage': n=dict(t,items=[clean(sp(x)[k]) for x in N.READ[1:7]])
-        elif ty=='rtext': continue
+        elif ty=='rtext': continue  # GRAMMAR i reszta: bez zmian, prosto z bazy (są tam poprawki)
         if n is None: n=t; mark='='
         else: mark='*'
         out.append(n)

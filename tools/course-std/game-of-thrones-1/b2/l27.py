@@ -14,7 +14,7 @@ SC=[("Тронна зала|Sala tronowa|The throne room","узурпатор|uz
 "Такої [зради] він не чекав ні від кого.|Takiej [zdrady] nie spodziewał się po nikim.|Never had he expected such a [betrayal]."]),
 ("Втеча|Ucieczka|The escape","вислизнути|wymknąć się|to slip away;гвинтовий|kręcony|spiral;віддихатися|złapać oddech|to catch one's breath;сховок|kryjówka|hiding place;терміновий|pilny|urgent;погоня|pościg|pursuit",[
 "У метушні ти зумів [вислизнути].|W zamieszaniu udało ci się [wymknąć].|In the confusion you managed to [slip away].",
-"[Гвинтові] сходи ведуть до воронятні.|[Kręcone] schody prowadzą do ptaszarni.|A [spiral] staircase leads up to the rookery.",
+"[Гвинтові] сходи ведуть до крукарні.|[Kręcone] schody prowadzą do ptaszarni.|A [spiral] staircase leads up to the rookery.",
 "Лише нагорі ти можеш [віддихатися].|Dopiero na górze możesz [złapać oddech].|Only at the top can you [catch your breath].",
 "Унизу чути кроки: це [погоня].|Z dołu słychać kroki: to [pościg].|There are footsteps below: the [pursuit] has begun.",
 "Ти пишеш три [термінові] листи.|Piszesz trzy [pilne] listy.|You write three [urgent] letters.",
