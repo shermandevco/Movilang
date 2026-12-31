@@ -2083,7 +2083,7 @@ function viewLesson(id) {
 }
 
 /* ігри вантажаться лише там, де вони є; без мережі урок відкриється у звичайному вигляді */
-var PLAY_ON = ['harry-potter-1', 'cars', 'dune-1', 'friends-s1', 'game-of-thrones-1', 'himym-s1', 'home-alone', 'vampire-diaries-1', 'mentalist-1', 'zootopia'], PLAY_V = 14, PLAY_P = null;
+var PLAY_ON = ['harry-potter-1', 'cars', 'dune-1', 'friends-s1', 'game-of-thrones-1', 'himym-s1', 'home-alone', 'vampire-diaries-1', 'mentalist-1', 'zootopia'], PLAY_V = 15, PLAY_P = null;
 /* картка слова: речення (line) і його переклад (who_*) мають бути з однієї трійки.
    У базі line — репліка з фільму, а who — інше речення трьома мовами; content/gloss/<slug>.json = {урок:{значення_en:[en, pl, uk]}} для карток,
    де who не містить слова або не має польської версії. Складено й перевірено 27.12.2026. */

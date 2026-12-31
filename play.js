@@ -100,8 +100,11 @@ function frame(kind, title, sub, inner) {
 }
 function alive(el) { return document.body.contains(el); }
 function gapQ(q) { return esc(q).replace(/&lt;(\/?)(b|i)&gt;/g, '<$1$2>').replace(/_{3,}/g, '<span class="pl-gap"></span>'); }
+function preN(it, q) { if (it.k !== 'type') return 0; var m = /([^\s_«„“"(]+)_{3,}/.exec(String(q || it.q || '').replace(/<[^>]+>/g, '')); return m && String(it.options[0]).toLowerCase().indexOf(m[1].toLowerCase()) === 0 ? m[1].length : 0; }
 function qBlock(it) {
   var loc = A.lf(it, 'q'), q = /_{3,}/.test(it.q || '') && !/_{3,}/.test(loc || '') ? it.q : loc, tr = A.lf(it, 'tr');
+  /* «Х____ тут головний?»: перша літера вже стоїть у клітинці відповіді, тож у реченні її не повторюємо */
+  var pr = preN(it, q); if (pr) q = q.replace(/([^\s_«„“"(]+)(_{3,})/, '$2');
   return '<div class="pl-q">' + gapQ(q) + '</div>' + (tr && !foreign(tr) && plain(q).indexOf(plain(tr).replace(/[.!?]+$/, '')) < 0 ? '<div class="pl-tr">' + esc(tr) + '</div>' : '');
 }
 /* у частині курсів поля *_en лишились українською — не показуємо їх не-українцям */
@@ -166,12 +169,12 @@ function ask(box, it, look) {
         if (!ok && !again) { again = true; A.sound('bad'); hint2(box, L('Ще одна спроба. Підказка: ', 'Jeszcze jedna próba. Podpowiedź: ', 'One more try. Hint: ') + hintW(ans)); inp.select(); return; } inp.classList.add(ok ? 'good' : 'bad'); end(ok, inp, inp.value); };
       box.querySelector('.pl-go').onclick = go; inp.onkeydown = function (e) { if (e.key === 'Enter') go(); }; if (matchMedia('(hover:hover)').matches) inp.focus(); return;
     }
-    var chars = ans.split(''), LT = /[\p{L}\p{N}]/u, need = chars.filter(function (c) { return LT.test(c); }), abc = {en:'aeiorstnl', pl:'aeiorznwy', uk:'аеиорнтвс'}[A.TARGET] || 'aeiorst';
+    var chars = ans.split(''), pre = preN(it), LT = {test:function (c, i) { return i >= pre && /[\p{L}\p{N}]/u.test(c); }}, need = chars.filter(function (c, i) { return LT.test(c, i); }), abc = {en:'aeiorstnl', pl:'aeiorznwy', uk:'аеиорнтвс'}[A.TARGET] || 'aeiorst';
     var pool = need.map(function (c) { return c.toLowerCase(); }); shuf(abc.split('')).slice(0, need.length < 8 ? 3 : 2).forEach(function (c) { pool.push(c); });
     var got = [], again2 = false;
-    box.innerHTML = '<div class="pl-slots" aria-live="polite">' + chars.map(function (c) { return LT.test(c) ? '<i></i>' : '<u>' + (/\S/.test(c) ? esc(c) : '') + '</u>'; }).join('') + '</div><div class="pl-runes">' + shuf(pool).map(function (c, n) { return '<button type="button" class="pl-rune" style="--n:' + n + '">' + esc(c) + '</button>'; }).join('') + '<button type="button" class="pl-back" aria-label="' + esc(L('Стерти', 'Usuń', 'Delete')) + '">⌫</button></div>';
+    box.innerHTML = '<div class="pl-slots" aria-live="polite">' + chars.map(function (c, i) { return LT.test(c, i) ? '<i></i>' : '<u>' + (/\S/.test(c) ? esc(c) : '') + '</u>'; }).join('') + '</div><div class="pl-runes">' + shuf(pool).map(function (c, n) { return '<button type="button" class="pl-rune" style="--n:' + n + '">' + esc(c) + '</button>'; }).join('') + '<button type="button" class="pl-back" aria-label="' + esc(L('Стерти', 'Usuń', 'Delete')) + '">⌫</button></div>';
     var slots = box.querySelectorAll('.pl-slots i'), paint = function () { slots.forEach(function (s, i) { s.textContent = got[i] ? got[i].textContent : ''; s.classList.toggle('on', !!got[i]); }); };
-    var spell = function () { var j = 0; return chars.map(function (c) { return LT.test(c) ? got[j++].textContent : c; }).join(''); };
+    var spell = function () { var j = 0; return chars.map(function (c, i) { return LT.test(c, i) ? got[j++].textContent : c; }).join(''); };
     box.querySelectorAll('.pl-rune').forEach(function (b) { b.onclick = function () { if (got.length >= need.length) return; got.push(b); b.disabled = true; b.classList.add('gone'); paint(); A.sound('tick'); if (got.length === need.length) setTimeout(function () { if (fin || got.length !== need.length) return; var ok = check(spell());
       /* перша помилка: правильний початок лишається, решта літер повертається */
       if (!ok && !again2) { again2 = true; A.sound('bad'); var k = 0; while (k < need.length && got[k].textContent === need[k].toLowerCase()) k++; while (got.length > k) { var q = got.pop(); q.disabled = false; q.classList.remove('gone'); } paint(); hint2(box, k ? L('Початок правильний. Спробуй далі', 'Początek jest dobry. Spróbuj dalej', 'The start is right. Try the rest') : L('Ще одна спроба. Перша літера: ', 'Jeszcze jedna próba. Pierwsza litera: ', 'One more try. First letter: ') + need[0]); return; }
