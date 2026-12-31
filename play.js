@@ -169,7 +169,7 @@ function ask(box, it, look) {
         if (!ok && !again) { again = true; A.sound('bad'); hint2(box, L('Ще одна спроба. Підказка: ', 'Jeszcze jedna próba. Podpowiedź: ', 'One more try. Hint: ') + hintW(ans)); inp.select(); return; } inp.classList.add(ok ? 'good' : 'bad'); end(ok, inp, inp.value); };
       box.querySelector('.pl-go').onclick = go; inp.onkeydown = function (e) { if (e.key === 'Enter') go(); }; if (matchMedia('(hover:hover)').matches) inp.focus(); return;
     }
-    var chars = ans.split(''), pre = preN(it), LT = {test:function (c, i) { return i >= pre && /[\p{L}\p{N}]/u.test(c); }}, need = chars.filter(function (c, i) { return LT.test(c, i); }), abc = {en:'aeiorstnl', pl:'aeiorznwy', uk:'аеиорнтвс'}[A.TARGET] || 'aeiorst';
+    var chars = ans.split(''), p0 = preN(it), pre = p0 < ans.trim().length ? p0 : 0, LT = {test:function (c, i) { return i >= pre && /[\p{L}\p{N}]/u.test(c); }}, need = chars.filter(function (c, i) { return LT.test(c, i); }), abc = {en:'aeiorstnl', pl:'aeiorznwy', uk:'аеиорнтвс'}[A.TARGET] || 'aeiorst';
     var pool = need.map(function (c) { return c.toLowerCase(); }); shuf(abc.split('')).slice(0, need.length < 8 ? 3 : 2).forEach(function (c) { pool.push(c); });
     var got = [], again2 = false;
     box.innerHTML = '<div class="pl-slots" aria-live="polite">' + chars.map(function (c, i) { return LT.test(c, i) ? '<i></i>' : '<u>' + (/\S/.test(c) ? esc(c) : '') + '</u>'; }).join('') + '</div><div class="pl-runes">' + shuf(pool).map(function (c, n) { return '<button type="button" class="pl-rune" style="--n:' + n + '">' + esc(c) + '</button>'; }).join('') + '<button type="button" class="pl-back" aria-label="' + esc(L('Стерти', 'Usuń', 'Delete')) + '">⌫</button></div>';
