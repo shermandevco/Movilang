@@ -12,7 +12,7 @@ SC=[("Пропозиція|Oświadczyny|The proposal","освідчитися|o�
 "Йому вдалося [зав'язати розмову].|Udało mu się [zagaić rozmowę].|He managed to [strike up a conversation].",
 "Робін дотепна й трохи [саркастична].|Robin jest dowcipna i trochę [sarkastyczna].|Robin is witty and slightly [sarcastic].",
 "Коли Тед хвилюється, він навіть [чарівний].|Kiedy Ted się denerwuje, bywa nawet [czarujący].|When Ted is nervous, he can actually be [charming]."]),
-("Синій валторн|Niebieski róg|The blue French horn","імпульсивний|impulsywny|impulsive;зійти з рук|ujść na sucho|to get away with;вагатися|wahać się|to hesitate;поріг|próg|doorstep;пошкодувати|pożałować|to regret;переслідувати|ścigać|to chase",[
+("Синя валторна|Niebieski róg|The blue French horn","імпульсивний|impulsywny|impulsive;зійти з рук|ujść na sucho|to get away with;вагатися|wahać się|to hesitate;поріг|próg|doorstep;пошкодувати|pożałować|to regret;переслідувати|ścigać|to chase",[
 "Учинок був [імпульсивний], але гарний.|Czyn był [impulsywny], ale piękny.|It was an [impulsive] thing to do, but a beautiful one.",
 "Тед навіть не [вагався]: зняв валторну й побіг.|Ted nawet się nie [wahał]: zdjął róg i pobiegł.|Ted didn't even [hesitate]: he took the horn down and ran.",
 "Офіціант [переслідував] його два квартали.|Kelner [ścigał] go przez dwie przecznice.|A waiter [chased] him for two blocks.",
