@@ -9,17 +9,17 @@
   2: {
     en: 'Tonight a [[comet]] [[passed over]] the town for the first time in 145 years. We went to the [[candlelight vigil]] in the square, and everyone [[lit]] a candle. Bonnie says the comet is a [[sign]] that something bad is coming. Vicki is in hospital and keeps talking about a vampire. Nobody believes her. I\'m not so sure.',
     pl: 'Dziś w nocy nad miastem po raz pierwszy od 145 lat przeleciała kometa. Poszliśmy na czuwanie przy świecach na rynku i każdy zapalił świeczkę. Bonnie mówi, że kometa to znak, że nadchodzi coś złego. Vicki leży w szpitalu i ciągle mówi o wampirze. Nikt jej nie wierzy. Ja nie jestem {pewien|pewna}.',
-    uk: 'Сьогодні ввечері над містом уперше за 145 років пролетіла комета. Ми пішли на вечір пам\'яті зі свічками на площі, і кожен запалив свічку. Бонні каже, що комета — знак, що наближається щось погане. Вікі в лікарні й постійно говорить про вампіра. Ніхто їй не вірить. Я не {впевнений|впевнена}.'
+    uk: 'Сьогодні ввечері над містом уперше за 145 років пролетіла комета. Ми пішли на вечір пам\'яті зі свічками на площі, і кожен запалив свічку. Бонні каже, що комета — знак, що наближається щось погане. Віккі в лікарні й постійно говорить про вампіра. Ніхто їй не вірить. Я не {впевнений|впевнена}.'
   },
   3: {
     en: 'Football [[tryouts]] today. Stefan made the team in five minutes, and the coach looked shocked. Caroline is [[captain]] of the [[cheer squad]] and she\'s [[totally]] annoyed that Elena wants to [[quit]] cheerleading. Then Damon showed up at the Gilberts\' house, smiling. Too much [[drama]] for one Friday.',
     pl: 'Dziś nabór do drużyny futbolowej. Stefan dostał się w pięć minut, a trener wyglądał na zszokowanego. Caroline jest kapitanką cheerleaderek i jest totalnie wkurzona, że Elena chce rzucić cheerleading. Potem w domu Gilbertów pojawił się uśmiechnięty Damon. Za dużo dramatu jak na jeden piątek.',
-    uk: 'Сьогодні відбір до футбольної команди. Стефана взяли за п\'ять хвилин, і тренер був шокований. Керолайн — капітанка групи підтримки, і вона страшенно роздратована, що Олена хоче кинути черлідинг. Потім у будинку Гілбертів з\'явився усміхнений Деймон. Забагато драми як на одну п\'ятницю.'
+    uk: 'Сьогодні відбір до футбольної команди. Стефана взяли за п\'ять хвилин, і тренер був шокований. Керолайн — капітанка групи підтримки, і вона страшенно роздратована, що Олена хоче кинути чирлідинг. Потім у будинку Гілбертів з\'явився усміхнений Деймон. Забагато драми як на одну п\'ятницю.'
   },
   4: {
     en: 'I worked a shift at the Grill with Vicki, the [[waitress]]. Jeremy has a [[crush]] on her and he [[is jealous of]] Tyler, who keeps [[hanging out]] with her. Jeremy said he\'s [[moving on]], but he kept watching the door all night. Love in Mystic Falls is [[worse]] than any vampire.',
     pl: 'Przepracował{em|am} zmianę w Grillu z Vicki, kelnerką. Jeremy się w niej podkochuje i jest zazdrosny o Tylera, który ciągle z nią przesiaduje. Jeremy powiedział, że już o niej zapomina, ale cały wieczór patrzył na drzwi. Miłość w Mystic Falls jest gorsza niż każdy wampir.',
-    uk: 'Я відпрацюва{в|ла} зміну в «Ґриллі» з Вікі, офіціанткою. Джеремі в неї закоханий і ревнує її до Тайлера, який постійно з нею тусується. Джеремі сказав, що вже її відпустив, але весь вечір дивився на двері. Кохання в Містик Фоллс гірше за будь-якого вампіра.'
+    uk: 'Я відпрацюва{в|ла} зміну в «Ґрилі» з Віккі, офіціанткою. Джеремі в неї закоханий і ревнує її до Тайлера, який постійно з нею тусується. Джеремі сказав, що вже її відпустив, але весь вечір дивився на двері. Кохання в Містик Фоллс гірше за будь-якого вампіра.'
   },
   5: {
     en: 'The [[Founders\' Party]] at the Lockwood mansion! I wore my best clothes and pretended I [[belonged to]] the old families. In the [[registry]] Elena found Stefan\'s name… from 1864. Damon asked me to [[dance]] and asked strange questions about an old [[crystal]]. I said nothing. I don\'t trust him.',
@@ -44,12 +44,12 @@
   9: {
     en: 'Elena told me the truth tonight, and I promised to [[keep a secret]]. Stefan [[was born]] in 1847. He and Damon both [[fell in love]] with a girl called Katherine, and she [[turned]] them. Stefan only drinks [[animal blood]] to [[survive]]. Damon doesn\'t. I locked my window twice.',
     pl: 'Elena powiedziała mi dziś prawdę, a ja obiecał{em|am} dochować tajemnicy. Stefan urodził się w 1847 roku. On i Damon zakochali się w dziewczynie o imieniu Katherine, a ona ich przemieniła. Stefan pije tylko zwierzęcą krew, żeby przeżyć. Damon nie. Dwa razy sprawdził{em|am}, czy okno jest zamknięte.',
-    uk: 'Сьогодні Олена розповіла мені правду, і я пообіця{в|ла} зберегти таємницю. Стефан народився в 1847 році. Вони з Деймоном обидва закохалися в дівчину на ім\'я Кетрін, і вона їх обернула. Стефан п\'є тільки кров тварин, щоб вижити. Деймон — ні. Я двічі перевіри{в|ла}, чи зачинене вікно.'
+    uk: 'Сьогодні Олена розповіла мені правду, і я пообіця{в|ла} зберегти таємницю. Стефан народився в 1847 році. Вони з Деймоном обидва закохалися в дівчину на ім\'я Катерина, і вона їх обернула. Стефан п\'є тільки кров тварин, щоб вижити. Деймон — ні. Я двічі перевіри{в|ла}, чи зачинене вікно.'
   },
   10: {
     en: 'Halloween at school, and I was dressed as a witch. Vicki is changing and she can\'t [[control]] the [[craving]]. Stefan tried to teach her to [[calm down]] and hunt [[deer]] in the woods, but she\'s scared of [[sunlight]] and of herself. She doesn\'t want to [[hurt]] anyone. That makes her more [[dangerous]], not less.',
     pl: 'Halloween w szkole, a ja był{em|am} przebran{y|a} za czarownicę. Vicki się zmienia i nie potrafi opanować głodu. Stefan próbował nauczyć ją się uspokajać i polować na jelenie w lesie, ale ona boi się słońca i samej siebie. Nie chce nikogo skrzywdzić. To czyni ją bardziej niebezpieczną, a nie mniej.',
-    uk: 'Гелловін у школі, і я {був|була} в костюмі відьми. Вікі змінюється й не може контролювати жагу. Стефан намагався навчити її заспокоюватися й полювати на оленів у лісі, але вона боїться сонця й самої себе. Вона не хоче нікому зашкодити. Через це вона ще небезпечніша, а не навпаки.'
+    uk: 'Гелловін у школі, і я {був|була} в костюмі відьми. Віккі змінюється й не може контролювати жагу. Стефан намагався навчити її заспокоюватися й полювати на оленів у лісі, але вона боїться сонця й самої себе. Вона не хоче нікому зашкодити. Через це вона ще небезпечніша, а не навпаки.'
   },
   11: {
     en: 'At Bonnie\'s house the candles lit by themselves while we were talking. Grams told us the Bennetts are [[witches]], and their [[ancestor]] came from Salem. Bonnie thinks it\'s [[crazy]]. Then she made a [[feather]] float above the table. I [[believe]] her now.',
@@ -104,17 +104,17 @@
   21: {
     en: 'We found Emily\'s grimoire. Inside was a drawing of Katherine — the [[resemblance]] to Elena is scary. A [[look-alike]], 145 years apart. Damon wants to open the tomb, and that makes Elena [[vulnerable]]. Bonnie read one line out of the book and the candles in the room went out.',
     pl: 'Znaleźliśmy grymuar Emily. W środku był rysunek Katherine — podobieństwo do Eleny jest przerażające. Sobowtór, 145 lat różnicy. Damon chce otworzyć grobowiec, a to sprawia, że Elena jest bezbronna. Bonnie przeczytała jedną linijkę z księgi i świece w pokoju zgasły.',
-    uk: 'Ми знайшли гримуар Емілі. Усередині був малюнок Кетрін — схожість з Оленою лякає. Двійник, різниця в 145 років. Деймон хоче відкрити склеп, і через це Олена вразлива. Бонні прочитала один рядок із книжки, і свічки в кімнаті згасли.'
+    uk: 'Ми знайшли гримуар Емілі. Усередині був малюнок Катерина — схожість з Оленою лякає. Двійник, різниця в 145 років. Деймон хоче відкрити склеп, і через це Олена вразлива. Бонні прочитала один рядок із книжки, і свічки в кімнаті згасли.'
   },
   22: {
     en: 'Tonight Bonnie and Grams [[cast a spell]] and the tomb opened. I held a [[torch]] at the entrance and my hands were shaking. Damon went down to find Katherine after 145 years… and she wasn\'t there. The spell took all of Grams\' [[power]]. I have a terrible feeling about her.',
     pl: 'Dziś w nocy Bonnie i babcia rzuciły zaklęcie i grobowiec się otworzył. Trzymał{em|am} pochodnię przy wejściu i trzęsły mi się ręce. Damon zszedł na dół, żeby po 145 latach znaleźć Katherine… a jej tam nie było. Zaklęcie odebrało babci całą moc. Mam co do niej straszne przeczucie.',
-    uk: 'Сьогодні вночі Бонні з бабусею наклали закляття, і склеп відчинився. Я трима{в|ла} смолоскип біля входу, і в мене тремтіли руки. Деймон спустився, щоб знайти Кетрін після 145 років… а її там не було. Закляття забрало всю силу бабусі. У мене жахливе передчуття щодо неї.'
+    uk: 'Сьогодні вночі Бонні з бабусею наклали закляття, і склеп відчинився. Я трима{в|ла} смолоскип біля входу, і в мене тремтіли руки. Деймон спустився, щоб знайти Катерина після 145 років… а її там не було. Закляття забрало всю силу бабусі. У мене жахливе передчуття щодо неї.'
   },
   23: {
     en: 'Grams is gone. Bonnie can\'t stop crying, and Damon is at the Grill [[drowning his sorrows]] in [[bourbon]]. He [[lashed out]] at everyone, and then said he doesn\'t [[care]]. It sounded [[pathetic]], and sad. Elena started looking for her birth mother. Everybody here is looking for someone.',
     pl: 'Babci już nie ma. Bonnie nie może przestać płakać, a Damon w Grillu topi smutki w burbonie. Naskoczył na wszystkich, a potem powiedział, że mu nie zależy. Brzmiało to żałośnie i smutno. Elena zaczęła szukać swojej biologicznej matki. Każdy tu kogoś szuka.',
-    uk: 'Бабусі більше немає. Бонні не може перестати плакати, а Деймон у «Ґриллі» топить горе в бурбоні. Він накинувся на всіх, а потім сказав, що йому байдуже. Це звучало жалюгідно й сумно. Олена почала шукати свою біологічну матір. Кожен тут когось шукає.'
+    uk: 'Бабусі більше немає. Бонні не може перестати плакати, а Деймон у «Ґрилі» топить горе в бурбоні. Він накинувся на всіх, а потім сказав, що йому байдуже. Це звучало жалюгідно й сумно. Олена почала шукати свою біологічну матір. Кожен тут когось шукає.'
   },
   24: {
     en: 'Elena invited me on a [[double date]] with her and Stefan, "to [[hang out]] like [[normal]] people". We made [[small talk]] and tried to [[enjoy]] the evening, and I [[got to know]] Stefan better. He laughs more than I thought. But the tomb vampires are in town now, and they remember who locked them in.',
@@ -139,7 +139,7 @@
   28: {
     en: 'Everyone is [[exhausted]]. The tomb vampires want revenge, Damon is [[heartbroken]] because Katherine [[is gone]], and Stefan tasted human blood again. Every spell has its [[price]], Bonnie says. I wish this town would stop trying to [[fool]] us with its quiet streets.',
     pl: 'Wszyscy są wykończeni. Wampiry z grobowca chcą zemsty, Damon ma złamane serce, bo Katherine zniknęła, a Stefan znowu spróbował ludzkiej krwi. Każde zaklęcie ma swoją cenę, mówi Bonnie. Chciał{bym|abym}, żeby to miasto przestało nas oszukiwać swoimi cichymi ulicami.',
-    uk: 'Усі виснажені. Вампіри зі склепу хочуть помсти, у Деймона розбите серце, бо Кетрін зникла, а Стефан знову скуштував людської крові. Кожне закляття має свою ціну, каже Бонні. Хоті{в|ла} б я, щоб це місто перестало обманювати нас своїми тихими вулицями.'
+    uk: 'Усі виснажені. Вампіри зі склепу хочуть помсти, у Деймона розбите серце, бо Катерина зникла, а Стефан знову скуштував людської крові. Кожне закляття має свою ціну, каже Бонні. Хоті{в|ла} б я, щоб це місто перестало обманювати нас своїми тихими вулицями.'
   },
   29: {
     en: 'The Miss Mystic Falls [[pageant]]! I helped Caroline with her [[sash]] at the [[rehearsal]]. Elena wore her mother\'s blue [[gown]], but her [[escort]] Stefan didn\'t come. Then Damon walked down the stairs and took her arm. Maybe some things [[are meant to be]].',
@@ -149,7 +149,7 @@
   30: {
     en: 'Stefan finally told me about 1864. Their [[father]] [[disowned]] them, and Damon was a [[soldier]] who came home. They tried to [[rescue]] Katherine, and their own father [[shot]] them. That [[gunshot]] made them vampires. I understand Damon\'s anger now. It\'s a very old [[betrayal]].',
     pl: 'Stefan w końcu opowiedział mi o 1864 roku. Ich ojciec się ich wyrzekł, a Damon był żołnierzem, który wrócił do domu. Próbowali ratować Katherine i ich własny ojciec ich zastrzelił. Ten strzał zrobił z nich wampiry. Teraz rozumiem gniew Damona. To bardzo stara zdrada.',
-    uk: 'Стефан нарешті розповів мені про 1864 рік. Їхній батько зрікся їх, а Деймон був солдатом, який повернувся додому. Вони намагалися врятувати Кетрін, і їхній власний батько їх застрелив. Цей постріл зробив їх вампірами. Тепер я розумію гнів Деймона. Це дуже давня зрада.'
+    uk: 'Стефан нарешті розповів мені про 1864 рік. Їхній батько зрікся їх, а Деймон був солдатом, який повернувся додому. Вони намагалися врятувати Катерину, і їхній власний батько їх застрелив. Цей постріл зробив їх вампірами. Тепер я розумію гнів Деймона. Це дуже давня зрада.'
   },
   31: {
     en: 'I saw Uncle John with an old [[drawing]] of a strange [[device]] — Johnathan Gilbert\'s [[invention]]. He\'s [[secretly]] [[planning]] something for Founder\'s Day. If the device still [[works]], it could [[destroy]] every vampire in town. Including our friends.',

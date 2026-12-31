@@ -68,3 +68,4 @@ html[data-ek] .xch-o,html[data-ek] .xfx-l,html[data-ek] .xmo-f,html[data-ek] .xs
 html[data-ek] .xsp-b,html[data-ek] .xdi-b{border-color:var(--x-line2);border-radius:8px}html[data-ek] .xfx-s{font-family:var(--x-b);font-size:18px}html[data-ek] .xfx-ok,html[data-ek] .xfx-c{min-height:44px;font-size:15px}
 html[data-ek][data-theme="light"] .xfx-w{border-bottom-color:#14213d55}html[data-ek][data-theme="light"] .xfx-w:hover:not(:disabled),html[data-ek][data-theme="light"] .xfx-w.miss,html[data-ek][data-theme="light"] .xsp-bar{background:#14213d1c}html[data-ek][data-theme="light"] .xmo-n{background:#14213d10;border-color:#14213d44}html[data-ek][data-theme="light"] .xmo-f.on .xmo-n{color:#fff}
 html[data-ek][data-theme="light"] .xsp .btn-red{color:#fff!important}
+.try2{flex-basis:100%;margin:10px 0 0;padding:9px 12px;border-radius:10px;font-weight:600;font-size:15px;line-height:1.35;background:rgba(138,180,255,.16)}

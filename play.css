@@ -36,7 +36,7 @@ html[data-theme=light] .pl-gap:not(.in){border-color:#1f4fc4}
 .pl-line.good .pl-tile{background:var(--mint);color:var(--ink);box-shadow:none}.pl-line.bad .pl-tile{background:#f3b0a4;box-shadow:none}
 @keyframes plFloat{from{transform:translateY(-3px) rotate(-.8deg)}to{transform:translateY(4px) rotate(.8deg)}}
 /* літери */
-.pl-slots{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;min-height:44px}.pl-slots i{width:clamp(20px,6.400vw,34px);height:42px;display:grid;place-items:center;font:700 22px/1 var(--x-b);font-style:normal;border-bottom:3px solid var(--x-line2);color:var(--x-fg)}.pl-slots u{width:10px}.pl-slots i.on{border-color:var(--sun)}.pl-slots.good i{color:#0f5a38;background:var(--mint);border-color:var(--mint)}.pl-slots.bad i{border-color:var(--red)}
+.pl-slots{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;min-height:44px}.pl-slots i{width:clamp(20px,6.400vw,34px);height:42px;display:grid;place-items:center;font:700 22px/1 var(--x-b);font-style:normal;border-bottom:3px solid var(--x-line2);color:var(--x-fg)}.pl-slots u{min-width:10px;display:grid;place-items:center;font:700 22px/42px var(--x-b);text-decoration:none;color:var(--x-fg)}.pl-slots i.on{border-color:var(--sun)}.pl-slots.good i{color:#0f5a38;background:var(--mint);border-color:var(--mint)}.pl-slots.bad i{border-color:var(--red)}
 html[data-theme=light] .pl-slots i.on{border-color:#1f4fc4}
 .pl-runes{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}
 .pl-rune,.pl-back{width:46px;height:50px;padding:0;border:0;border-radius:9px;font:700 21px/1 var(--x-b)!important}.pl-rune{background:#dfe3ee;color:#1a2442;box-shadow:0 3px 0 #98a2bf}.pl-rune.gone{opacity:.16;box-shadow:none}.pl-rune:active{translate:0 2px}.pl-back{background:var(--x-card2);color:var(--x-fg)}
@@ -94,7 +94,7 @@ html[data-theme=light] .pl-slots i.on{border-color:#1f4fc4}
 /* лазарет і підсумок */
 .pl-ward{height:130px;background:linear-gradient(180deg,#274a5e,#1a3344)}.pl-hs{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:22px}.pl-hs i{width:58px;height:58px}.pl-hs i.no svg{stroke:#8fa3b3}.pl-hs i.on{animation:plBeat .5s}@keyframes plBeat{40%{transform:scale(1.35)}}
 .pl-big{display:block;padding:20px 18px;border-radius:14px;background:var(--acc,#ffd84a);color:#14213d;font:850 30px/1 var(--x-d)}.pl-log{margin:12px 0 0;padding:0;list-style:none}.pl-log li{position:relative;padding:9px 0 9px 26px;border-top:1px solid var(--x-line);font:500 16px/1.4 var(--x-b);color:var(--x-mu)}.pl-log li:first-child{border:0}.pl-log b{color:var(--x-fg);font-weight:700}.pl-log li::before{content:"";position:absolute;left:2px;top:15px;width:11px;height:11px;border-radius:50%;background:#7fe0b0}.pl-log li.bad::before{border-radius:2px;background:#ff7d6b;transform:rotate(45deg)}
-@media(min-width:861px){.pl-st{height:230px}.pl-lab{height:250px}.pl-ing{flex-basis:15%;max-width:19%}.pl-fk span{font-size:18px}.pl-ink{bottom:12px}.pl-ring{width:104px}}
+@media(min-width:861px){.pl-st{height:230px}.pl-lab{height:250px}.pl-ing{flex-basis:15%;max-width:19%}.pl-fk span{font-size:18px}.pl-ring{width:104px}}
 @media(prefers-reduced-motion:reduce){.pl *,.pl{animation:none!important;transition-duration:.01s!important}}
 
 /* у грі екран належить грі: заголовок уроку й службові написи сховані */
@@ -234,8 +234,13 @@ html[data-sub] .tcard[data-play=way],html[data-sub] .tcard[data-play=act]{backgr
 .pl-nw{white-space:nowrap}.pl-gp{display:inline-grid;place-items:center;min-width:64px;height:30px;margin:0 2px;padding:0 8px;border:0;border-radius:7px;background:#d5dbea;color:#3a4668;font:700 15px/1 var(--x-b);vertical-align:middle;cursor:pointer;position:relative}.pl-gp::after{content:"";position:absolute;inset:-7px 0}
 .pl-gp.on{background:#ffd84a;color:#14213d;box-shadow:0 0 0 2px #14213d}.pl-pg b{font-weight:800}.pl-pg b.bad s{opacity:.75;font-weight:500}
 .tcard[data-th] .pl-pg b.ok{color:#14613d!important}.tcard[data-th] .pl-pg b.bad{color:#a3201c!important}
-.pl-ink{bottom:calc(84px + env(safe-area-inset-bottom,0px))}.pl-ink button.right{background:#7fe0b0!important;color:#14213d!important}.pl-ink button.wrong{background:#ffb3a5!important;color:#14213d!important}
+@media(max-width:860px){.pl-ink{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}.pl-ink button.right{background:#7fe0b0!important;color:#14213d!important}.pl-ink button.wrong{background:#ffb3a5!important;color:#14213d!important}
 @media(max-width:860px){.pl-ink{margin:10px -6px 0}}
 /* жуки повзають під рядком, а не по словах */
 .pl-scr{padding-bottom:70px}
 .tcard .pl-rec,.tcard .pl-rec small,.tcard .pl-rec b{color:#33260f!important}
+.pl-h2{margin:10px 0 0;padding:9px 12px;border-radius:10px;font:600 15px/1.35 var(--x-b);color:var(--x-fg);background:rgba(138,180,255,.16)}
+/* комп'ютер: картинка-смуга нижча, щоб завдання й відповіді вміщалися на екран; панель слів у читанні стоїть унизу вікна й не ріже текст */
+@media(min-width:861px){.pl-ink{bottom:0;margin-top:0;border-radius:12px 12px 0 0;box-shadow:0 -10px 24px rgba(0,0,0,.35)}
+html[data-sub] .tcard[data-play]:not([data-play=way]):not([data-play=act]),html[data-sub] .tcard[data-rule]{padding-top:clamp(64px,14vh,140px)!important;background:linear-gradient(180deg,rgba(14,26,51,.1) 0,rgba(10,18,38,.6) clamp(38px,8vh,85px),#0B1428 clamp(76px,16vh,155px)),var(--sub-frame,linear-gradient(160deg,#2a3a73,#141d3d)) top center/cover no-repeat,#0B1428!important}
+html[data-sub] .tcard[data-dress]{padding-top:26px!important;background:#0B1428!important}}

@@ -29,7 +29,7 @@
   6: {
     en: 'Looking back at this month: a blue French horn, a purple giraffe, a [[nervous]] proposal and a pumpkin on the roof. Ted is still looking for [[the one]]. Marshall and Lily are [[engaged]] and happy. And I have a favourite booth at MacLaren\'s now. I think I\'m part of the gang.',
     pl: 'Podsumowanie tego miesiąca: niebieski róg, fioletowa żyrafa, nerwowe oświadczyny i dynia na dachu. Ted wciąż szuka tej jedynej. Marshall i Lily są zaręczeni i szczęśliwi. A ja mam teraz ulubiony stolik w MacLaren\'s. Chyba należę już do paczki.',
-    uk: 'Підсумок місяця: синій валторн, фіолетовий жираф, нервове освідчення й гарбуз на даху. Тед досі шукає ту саму. Маршалл і Лілі заручені й щасливі. А в мене тепер є улюблений столик у MacLaren\'s. Здається, я вже частина банди.'
+    uk: 'Підсумок місяця: синю валторну, фіолетовий жираф, нервове освідчення й гарбуз на даху. Тед досі шукає ту саму. Маршалл і Лілі заручені й щасливі. А в мене тепер є улюблений столик у MacLaren\'s. Здається, я вже частина банди.'
   },
   7: {
     en: 'Marshall and Lily are "[[grown-ups]]" now, so they invited me to a [[wine tasting]] with [[cheese]]. It was so [[boring]]! "If I were you, I\'d leave," Barney whispered. We all wanted to [[stay in]] and be [[mature]], but after an hour we ran to the club.',
@@ -179,6 +179,6 @@
   36: {
     en: 'Kids — no, future me — that was my first year at MacLaren\'s. A blue French horn, a pineapple, Victoria, a rain dance, San Francisco. I came for one beer and found a second family. Some stories are [[legendary]]. This was one of them.',
     pl: 'Dzieci — nie, przyszł{y|a} ja — to był mój pierwszy rok w MacLaren\'s. Niebieski róg, ananas, Victoria, taniec deszczu, San Francisco. Przysz{edłem|łam} na jedno piwo, a znalazł{em|am} drugą rodzinę. Niektóre historie są legendarne. Ta była jedną z nich.',
-    uk: 'Діти — ні, майбутн{ій|я} я — це був мій перший рік у MacLaren\'s. Синій валторн, ананас, Вікторія, танець дощу, Сан-Франциско. Я прийш{ов|ла} на одне пиво, а знайш{ов|ла} другу родину. Деякі історії легендарні. Ця була однією з них.'
+    uk: 'Діти — ні, майбутн{ій|я} я — це був мій перший рік у MacLaren\'s. Синя валторна, ананас, Вікторія, танець дощу, Сан-Франциско. Я прийш{ов|ла} на одне пиво, а знайш{ов|ла} другу родину. Деякі історії легендарні. Ця була однією з них.'
   }
 };

@@ -100,8 +100,11 @@ function frame(kind, title, sub, inner) {
 }
 function alive(el) { return document.body.contains(el); }
 function gapQ(q) { return esc(q).replace(/&lt;(\/?)(b|i)&gt;/g, '<$1$2>').replace(/_{3,}/g, '<span class="pl-gap"></span>'); }
+function preN(it, q) { if (it.k !== 'type') return 0; var m = /([^\s_«„“"(]+)_{3,}/.exec(String(q || it.q || '').replace(/<[^>]+>/g, '')); return m && String(it.options[0]).toLowerCase().indexOf(m[1].toLowerCase()) === 0 ? m[1].length : 0; }
 function qBlock(it) {
   var loc = A.lf(it, 'q'), q = /_{3,}/.test(it.q || '') && !/_{3,}/.test(loc || '') ? it.q : loc, tr = A.lf(it, 'tr');
+  /* «Х____ тут головний?»: перша літера вже стоїть у клітинці відповіді, тож у реченні її не повторюємо */
+  var pr = preN(it, q); if (pr) q = q.replace(/([^\s_«„“"(]+)(_{3,})/, '$2');
   return '<div class="pl-q">' + gapQ(q) + '</div>' + (tr && !foreign(tr) && plain(q).indexOf(plain(tr).replace(/[.!?]+$/, '')) < 0 ? '<div class="pl-tr">' + esc(tr) + '</div>' : '');
 }
 /* у частині курсів поля *_en лишились українською — не показуємо їх не-українцям */
@@ -116,11 +119,24 @@ function rowOf(it, ok) {
   return {ok:ok, h: k === 'order' ? '<b>' + esc(a) + '</b>' : /_{3,}/.test(q || '') ? esc(plain(q)).replace(/([^\s_«„“"(]*)_{3,}/, function (_, pre) { return (pre && String(a).toLowerCase().indexOf(pre.toLowerCase()) === 0 ? '' : pre) + '<b>' + esc(a) + '</b>'; }) : esc(plain(q)) + ' <b>' + esc(a) + '</b>'};
 }
 
+/* друга спроба: інший порядок слів чи одруківка не має одразу ставати помилкою */
+function hint2(box, txt) { var h = box.querySelector('.pl-h2') || document.createElement('p'); h.className = 'pl-h2'; h.setAttribute('role', 'status'); h.textContent = txt; var sl = box.querySelector('.pl-slots'); if (sl) sl.after(h); else box.appendChild(h); fitView(box); }
+/* відповіді не вмістилися над нижньою панеллю → м'яко підкрутити сторінку, але питання лишити на екрані */
+function fitView(box) {
+  setTimeout(function () {
+    if (!box.isConnected || !box.firstChild || (box.contains(document.activeElement) && innerWidth < 861)) return;
+    var r = box.getBoundingClientRect(), nav = A.card && A.card.querySelector('.tnav'), lim = innerHeight, q = box.closest('.pl') && box.closest('.pl').querySelector('.pl-qw'), top = q ? q.getBoundingClientRect().top : r.top;
+    if (nav && /fixed|sticky/.test(getComputedStyle(nav).position)) lim = Math.min(lim, nav.getBoundingClientRect().top);
+    var d = Math.min(r.bottom + 12 - lim, top - 72); if (d > 6) scrollBy({top:d, behavior:RM ? 'auto' : 'smooth'});
+  }, 480);
+}
+function hintW(a) { return String(a).split(/\s+/).map(function (w) { return w.length < 3 ? w : w[0] + '·'.repeat(w.length - 2) + w[w.length - 1]; }).join(' '); }
 /* ---------- відповідь на один пункт: варіанти, плитки слів, літери, клавіатура ---------- */
 function ask(box, it, look) {
   return new Promise(function (res) {
     var k = it.k || 'mc', fin = false, end = function (ok, el, v) { if (fin) return; fin = true; box.querySelectorAll('button,input').forEach(function (x) { x.disabled = true; }); res({ok:ok, el:el, v:v}); };
     box._end = end;
+    fitView(box);
     if (k === 'mc') {
       var mx = Math.max.apply(null, it.options.map(function (o) { return String(o).length; }));
       var ops = it.options.map(function (o, i) { return {o:o, i:i}; }); ops = shuf(ops);
@@ -129,7 +145,7 @@ function ask(box, it, look) {
       return;
     }
     if (k === 'order') {
-      var words = it.options, order = shuf(words.map(function (_, i) { return i; })), pick = [];
+      var words = it.options, order = shuf(words.map(function (_, i) { return i; })), pick = [], again = false;
       if (words.length > 1 && order.every(function (x, i) { return x === i; })) order.reverse();
       box.innerHTML = '<div class="pl-line" aria-live="polite"></div><div class="pl-tiles">' + order.map(function (i, n) { return '<button type="button" class="pl-tile" data-i="' + i + '" style="--n:' + n + '">' + esc(words[i]) + '</button>'; }).join('') + '</div>';
       var line = box.querySelector('.pl-line');
@@ -137,7 +153,9 @@ function ask(box, it, look) {
         var i = +b.dataset.i, a = b.getBoundingClientRect(), c = document.createElement('button'); c.type = 'button'; c.className = 'pl-tile up'; c.textContent = words[i]; c.dataset.i = i; line.appendChild(c); pick.push(i); b.classList.add('gone'); b.disabled = true;
         var z = c.getBoundingClientRect(); an(c, [{transform:'translate(' + (a.left - z.left) + 'px,' + (a.top - z.top) + 'px)'}, {transform:'translate(0,-10px)', offset:.75}, {transform:'none'}], {duration:380, easing:'cubic-bezier(.2,.8,.3,1)'}); A.sound('tick');
         c.onclick = function () { if (fin) return; pick.splice([].indexOf.call(line.children, c), 1); c.remove(); b.classList.remove('gone'); b.disabled = false; };
-        if (pick.length === words.length) setTimeout(function () { if (fin || pick.length !== words.length) return; var ok = A.norm(pick.map(function (j) { return words[j]; }).join(' ')) === A.norm(words.join(' ')); line.classList.add(ok ? 'good' : 'bad'); end(ok, line, pick.map(function (j) { return words[j]; }).join(' ')); }, 480);
+        if (pick.length === words.length) setTimeout(function () { if (fin || pick.length !== words.length) return; var ok = A.norm(pick.map(function (j) { return words[j]; }).join(' ')) === A.norm(words.join(' '));
+          if (!ok && !again && words.length > 2) { again = true; A.sound('bad'); an(line, [{transform:'none'}, {transform:'translateX(-7px)'}, {transform:'translateX(6px)'}, {transform:'none'}], {duration:320}); var g = 0; while (A.norm(words[pick[g]]) === A.norm(words[g])) g++; [].slice.call(line.children, g).reverse().forEach(function (c) { c.click(); }); hint2(box, g ? L('Початок правильний. Склади решту ще раз.', 'Początek jest dobry. Ułóż resztę jeszcze raz.', 'The beginning is right. Try the rest again.') : L('У цій репліці слова йдуть інакше. Спробуй ще раз.', 'W tej kwestii słowa idą inaczej. Spróbuj jeszcze raz.', 'The words go in a different order here. Try again.')); return; }
+          line.classList.add(ok ? 'good' : 'bad'); end(ok, line, pick.map(function (j) { return words[j]; }).join(' ')); }, 480);
       };
       box.querySelectorAll('.pl-tiles .pl-tile').forEach(function (b) { b.onclick = function () { put(b); }; });
       return;
@@ -147,16 +165,20 @@ function ask(box, it, look) {
     var check = function (v) { return it.options.some(function (o) { return A.norm(o) === A.norm(v); }); };
     if (!short) {
       box.innerHTML = '<div class="pl-kb"><input class="inp-s" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + esc(L('Напиши сам(а)…', 'Napisz sam(a)…', 'Type it yourself…')) + '"><button type="button" class="pl-go">' + L('Готово', 'Gotowe', 'Done') + '</button></div>';
-      var inp = box.querySelector('input'), go = function () { if (!inp.value.trim()) { inp.focus(); return; } var ok = check(inp.value); inp.classList.add(ok ? 'good' : 'bad'); end(ok, inp, inp.value); };
+      var inp = box.querySelector('input'), again = false, go = function () { if (!inp.value.trim()) { inp.focus(); return; } var ok = check(inp.value);
+        if (!ok && !again) { again = true; A.sound('bad'); hint2(box, L('Ще одна спроба. Підказка: ', 'Jeszcze jedna próba. Podpowiedź: ', 'One more try. Hint: ') + hintW(ans)); inp.select(); return; } inp.classList.add(ok ? 'good' : 'bad'); end(ok, inp, inp.value); };
       box.querySelector('.pl-go').onclick = go; inp.onkeydown = function (e) { if (e.key === 'Enter') go(); }; if (matchMedia('(hover:hover)').matches) inp.focus(); return;
     }
-    var chars = ans.split(''), need = chars.filter(function (c) { return /\S/.test(c); }), abc = {en:'aeiorstnl', pl:'aeiorznwy', uk:'аеиорнтвс'}[A.TARGET] || 'aeiorst';
+    var chars = ans.split(''), pre = preN(it), LT = {test:function (c, i) { return i >= pre && /[\p{L}\p{N}]/u.test(c); }}, need = chars.filter(function (c, i) { return LT.test(c, i); }), abc = {en:'aeiorstnl', pl:'aeiorznwy', uk:'аеиорнтвс'}[A.TARGET] || 'aeiorst';
     var pool = need.map(function (c) { return c.toLowerCase(); }); shuf(abc.split('')).slice(0, need.length < 8 ? 3 : 2).forEach(function (c) { pool.push(c); });
-    var got = [];
-    box.innerHTML = '<div class="pl-slots" aria-live="polite">' + chars.map(function (c) { return /\S/.test(c) ? '<i></i>' : '<u></u>'; }).join('') + '</div><div class="pl-runes">' + shuf(pool).map(function (c, n) { return '<button type="button" class="pl-rune" style="--n:' + n + '">' + esc(c) + '</button>'; }).join('') + '<button type="button" class="pl-back" aria-label="' + esc(L('Стерти', 'Usuń', 'Delete')) + '">⌫</button></div>';
+    var got = [], again2 = false;
+    box.innerHTML = '<div class="pl-slots" aria-live="polite">' + chars.map(function (c, i) { return LT.test(c, i) ? '<i></i>' : '<u>' + (/\S/.test(c) ? esc(c) : '') + '</u>'; }).join('') + '</div><div class="pl-runes">' + shuf(pool).map(function (c, n) { return '<button type="button" class="pl-rune" style="--n:' + n + '">' + esc(c) + '</button>'; }).join('') + '<button type="button" class="pl-back" aria-label="' + esc(L('Стерти', 'Usuń', 'Delete')) + '">⌫</button></div>';
     var slots = box.querySelectorAll('.pl-slots i'), paint = function () { slots.forEach(function (s, i) { s.textContent = got[i] ? got[i].textContent : ''; s.classList.toggle('on', !!got[i]); }); };
-    var spell = function () { var j = 0; return chars.map(function (c) { return /\S/.test(c) ? got[j++].textContent : c; }).join(''); };
-    box.querySelectorAll('.pl-rune').forEach(function (b) { b.onclick = function () { if (got.length >= need.length) return; got.push(b); b.disabled = true; b.classList.add('gone'); paint(); A.sound('tick'); if (got.length === need.length) setTimeout(function () { if (fin || got.length !== need.length) return; var ok = check(spell()); box.querySelector('.pl-slots').classList.add(ok ? 'good' : 'bad'); end(ok, box.querySelector('.pl-slots'), spell()); }, 260); }; });
+    var spell = function () { var j = 0; return chars.map(function (c, i) { return LT.test(c, i) ? got[j++].textContent : c; }).join(''); };
+    box.querySelectorAll('.pl-rune').forEach(function (b) { b.onclick = function () { if (got.length >= need.length) return; got.push(b); b.disabled = true; b.classList.add('gone'); paint(); A.sound('tick'); if (got.length === need.length) setTimeout(function () { if (fin || got.length !== need.length) return; var ok = check(spell());
+      /* перша помилка: правильний початок лишається, решта літер повертається */
+      if (!ok && !again2) { again2 = true; A.sound('bad'); var k = 0; while (k < need.length && got[k].textContent === need[k].toLowerCase()) k++; while (got.length > k) { var q = got.pop(); q.disabled = false; q.classList.remove('gone'); } paint(); hint2(box, k ? L('Початок правильний. Спробуй далі', 'Początek jest dobry. Spróbuj dalej', 'The start is right. Try the rest') : L('Ще одна спроба. Почни з літери: ', 'Jeszcze jedna próba. Zacznij od litery: ', 'One more try. Start with: ') + need[0]); return; }
+      box.querySelector('.pl-slots').classList.add(ok ? 'good' : 'bad'); end(ok, box.querySelector('.pl-slots'), spell()); }, 260); }; });
     box.querySelector('.pl-back').onclick = function () { var b = got.pop(); if (b) { b.disabled = false; b.classList.remove('gone'); paint(); } };
     box._key = function (e) { if (fin || e.ctrlKey || e.metaKey) return; if (e.key === 'Backspace') { box.querySelector('.pl-back').click(); e.preventDefault(); return; } var ch = e.key.toLowerCase(); if (ch.length !== 1) return; var f = [].filter.call(box.querySelectorAll('.pl-rune'), function (b) { return !b.disabled && b.textContent === ch; })[0]; if (f) { f.click(); e.preventDefault(); } };
   });

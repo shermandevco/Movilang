@@ -591,7 +591,7 @@ html{scroll-behavior:smooth}
 .pcard{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:6px}
 .pcard.upd{border-color:var(--gold)}
 .pc-n b{color:var(--fg)} .pc-r{font-size:14px;color:var(--muted);line-height:1.45}
-.pc-u{font:600 11px var(--f-mono);color:var(--gold);text-transform:uppercase;letter-spacing:.08em}
+.pc-u{font:600 12px var(--f-mono);color:var(--gold);text-transform:uppercase;letter-spacing:.08em}
 .gloss{display:grid;gap:6px}
 .gw{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .gw summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline;list-style:none}

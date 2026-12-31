@@ -45,7 +45,7 @@
   9: {
     en: 'I was [[lost]] at King\'s Cross for twenty minutes! My [[ticket]] said [[platform]] nine and three-quarters, and the [[guard]] said it didn\'t [[exist]]. Then a red-haired family showed me the trick: you walk straight at the [[barrier]] between nine and ten. I closed my eyes and ran.',
     pl: 'Przez dwadzieścia minut błąkał{em|am} się po King\'s Cross! Na bilecie był peron dziewięć i trzy czwarte, a konduktor mówił, że taki nie istnieje. Potem rudowłosa rodzina pokazała mi sztuczkę: trzeba iść prosto na barierkę między dziewiątką a dziesiątką. Zamkn{ąłem|ęłam} oczy i pobiegł{em|am}.',
-    uk: 'Я двадцять хвилин блука{в|ла} вокзалом Кінґс-Крос! У квитку була платформа дев\'ять і три чверті, а черговий казав, що такої не існує. Потім руда родина показала мені хитрість: треба йти просто на бар\'єр між дев\'ятою і десятою. Я заплющи{в|ла} очі й {побіг|побігла}.'
+    uk: 'Я двадцять хвилин блука{в|ла} вокзалом Кінґс-Кросс! У квитку була платформа дев\'ять і три чверті, а черговий казав, що такої не існує. Потім руда родина показала мені хитрість: треба йти просто на бар\'єр між дев\'ятою і десятою. Я заплющи{в|ла} очі й {побіг|побігла}.'
   },
   10: {
     en: 'On the Hogwarts Express I shared a compartment with Harry and a boy called Ron. Ron has a [[rat]] and lots of [[hand-me-down]] things, but he is really funny. We bought half the [[trolley]]! A girl came in and showed us a [[spell]]. She has already read all the books.',
@@ -180,6 +180,6 @@
   36: {
     en: 'This is my last letter from Hogwarts this year. I passed all my exams, I have real friends and a broom I can almost fly. Tomorrow the Hogwarts Express takes us back to King\'s Cross. See you on platform nine and three-quarters. I have so much to tell you!',
     pl: 'To mój ostatni list z Hogwartu w tym roku. Zdał{em|am} wszystkie egzaminy, mam prawdziwych przyjaciół i miotłę, na której prawie umiem latać. Jutro Ekspres do Hogwartu zawiezie nas z powrotem na King\'s Cross. Do zobaczenia na peronie dziewięć i trzy czwarte. Mam wam tyle do opowiedzenia!',
-    uk: 'Це мій останній лист із Гоґвортсу цього року. Я скла{в|ла} усі іспити, у мене є справжні друзі й мітла, на якій я майже вмію літати. Завтра Гоґвортс-експрес повезе нас назад на Кінґс-Крос. До зустрічі на платформі дев\'ять і три чверті. Мені стільки треба вам розповісти!'
+    uk: 'Це мій останній лист із Гоґвортсу цього року. Я скла{в|ла} усі іспити, у мене є справжні друзі й мітла, на якій я майже вмію літати. Завтра Гоґвортс-експрес повезе нас назад на Кінґс-Кросс. До зустрічі на платформі дев\'ять і три чверті. Мені стільки треба вам розповісти!'
   }
 };
