@@ -22,6 +22,13 @@ function bestVoice(lang) {
 }
 try { speechSynthesis.onvoiceschanged = function () { VOICE_CACHE = {}; }; } catch (e) {}
 var TTS_OK = false, TTS_URLS = {}, TTS_AUDIO = null, TTS_SET = null;
+/* цитата в цитаті: „„Tak”, mówi.” → „»Tak«, mówi.” (PL), “‘…’ …” (EN), «„…“ …» (UK) */
+function nestQ(s) {
+  var m = /^([^„“«]*:\s*)([„“«])([\s\S]*)([”»])(\s*)$/.exec(s = String(s == null ? '' : s)); if (!m || !/[„“«”»]/.test(m[3])) return s;
+  var p = m[2] === '„' ? '»«' : m[2] === '«' ? '„“' : '‘’', o = 0;
+  return m[1] + m[2] + m[3].replace(/[„“«”»]/g, function (c) { if (c === '„' || c === '«' || (c === '“' && !o)) { o = 1; return p[0]; } o = 0; return p[1]; }) + m[4] + m[5];
+}
+window.nestQ = nestQ;
 function ttsClean(t) { return String(t || '').replace(/<[^>]+>/g, '').replace(/_{2,}/g, '…').replace(/\s+/g, ' ').trim(); }
 function ttsHash(str) { var h1 = 0xdeadbeef, h2 = 0x41c6ce57; for (var i = 0, ch; i < str.length; i++) { ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909); return (h2 >>> 0).toString(16).padStart(8, '0') + (h1 >>> 0).toString(16).padStart(8, '0'); }
 function ttsPath(code, clean) { return 'g/' + code + '/' + ttsHash(code + '|v3|' + clean) + '.wav'; }
@@ -1616,7 +1623,7 @@ function runPlayer(container, lesson, onFinish, ctxLs) {
   function renderSide() { side.innerHTML = tasks.map(function (tk, i) { var c = i === cur ? 'on' : '', fg = WJ && MLWAY.fogged(WJ, i) && !FREE; if (res[i] === true) c += ' ok'; if (res[i] === false) c += ' bad'; return '<button type="button" class="tstep ' + c + (i <= maxReached && i !== cur ? ' nav' : '') + '" data-go="' + i + '"' + (i > maxReached ? ' disabled' : '') + '><i>' + (tk.type === 'intro' ? '▶' : isInfo(tk.type) ? '📖' : numOf(i)) + '</i>' + (fg ? '· · ·' : esc(tag(tk))) + (res[i] != null ? '' : '') + '</button>'; }).join('');
     side.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { var i = +b.dataset.go; if (i <= maxReached && i !== cur) { cur = i; render(); } }; }); }
   function plainQ(s) { return String(s || '').replace(/<[^>]+>/g, '').replace(/_{2,}/g, '…'); }
-  function qFmt(v) { return esc(v).replace(/&lt;(\/?)(b|i)&gt;/g, '<$1$2>').replace(/_{3,}/g, '<span class="gap">____</span>'); }
+  function qFmt(v) { return esc(nestQ(v)).replace(/&lt;(\/?)(b|i)&gt;/g, '<$1$2>').replace(/_{3,}/g, '<span class="gap">____</span>'); }
   // Якщо репліка з пропуском є лише в q (мовою навчання), а переклад q_xx — без пропуску, показуємо обидва: репліку і переклад під нею.
   function qHtml(tk) { var loc = lf(tk, 'q'); if (/_{3,}/.test(tk.q || '') && loc !== tk.q && !/_{3,}/.test(loc || '')) return '<span class="q-line">' + qFmt(tk.q) + '</span><span class="q-sub">' + qFmt(loc) + '</span>'; return qFmt(loc); }
   function head(tk) {
@@ -2083,7 +2090,7 @@ function viewLesson(id) {
 }
 
 /* ігри вантажаться лише там, де вони є; без мережі урок відкриється у звичайному вигляді */
-var PLAY_ON = ['harry-potter-1', 'cars', 'dune-1', 'friends-s1', 'game-of-thrones-1', 'himym-s1', 'home-alone', 'vampire-diaries-1', 'mentalist-1', 'zootopia'], PLAY_V = 15, PLAY_P = null;
+var PLAY_ON = ['harry-potter-1', 'cars', 'dune-1', 'friends-s1', 'game-of-thrones-1', 'himym-s1', 'home-alone', 'vampire-diaries-1', 'mentalist-1', 'zootopia'], PLAY_V = 16, PLAY_P = null;
 /* картка слова: речення (line) і його переклад (who_*) мають бути з однієї трійки.
    У базі line — репліка з фільму, а who — інше речення трьома мовами; content/gloss/<slug>.json = {урок:{значення_en:[en, pl, uk]}} для карток,
    де who не містить слова або не має польської версії. Складено й перевірено 27.12.2026. */

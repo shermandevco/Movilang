@@ -99,7 +99,7 @@ function frame(kind, title, sub, inner) {
   return A.card.querySelector('.pl');
 }
 function alive(el) { return document.body.contains(el); }
-function gapQ(q) { return esc(q).replace(/&lt;(\/?)(b|i)&gt;/g, '<$1$2>').replace(/_{3,}/g, '<span class="pl-gap"></span>'); }
+function gapQ(q) { return esc(window.nestQ ? nestQ(q) : q).replace(/&lt;(\/?)(b|i)&gt;/g, '<$1$2>').replace(/_{3,}/g, '<span class="pl-gap"></span>'); }
 function preN(it, q) { if (it.k !== 'type') return 0; var m = /([^\s_«„“"(]+)_{3,}/.exec(String(q || it.q || '').replace(/<[^>]+>/g, '')); return m && String(it.options[0]).toLowerCase().indexOf(m[1].toLowerCase()) === 0 ? m[1].length : 0; }
 function qBlock(it) {
   var loc = A.lf(it, 'q'), q = /_{3,}/.test(it.q || '') && !/_{3,}/.test(loc || '') ? it.q : loc, tr = A.lf(it, 'tr');
